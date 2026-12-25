@@ -20,6 +20,10 @@ const opposite: Record<Side, Side> = { north: 'south', south: 'north', east: 'we
 const leftOf: Record<Side, Side> = { north: 'west', west: 'south', south: 'east', east: 'north' };
 const GLASS = 0.01;
 const ENTRANCE = 0.56;
+/** So much floor in front of the entrance is needed by somebody who steps in. */
+const STEP_IN = 0.46;
+/** Nobody builds a narrower pane. */
+const PANE = 0.12;
 export const SCREEN_HEIGHT = 2;
 
 const range = ({ rect: [x0, y0, x1, y1] }: Fixture, side: Side): Vec2 => (side === 'north' || side === 'south' ? [x0, x1] : [y0, y1]);
@@ -44,15 +48,22 @@ export function pipeOf(home: Home, f: Fixture): { place: number; point: Vec2 } {
   return { place, point: middleOf(besideMiddle(f, sides[place])) };
 }
 
-/** Glass panes on the sides of a shower that have no wall. The front keeps an entrance. */
+/** How much of the floor in front of an entrance that begins at `from` is taken by other fixtures. */
+function inTheWay(home: Home, f: Fixture, front: Side, from: number): number {
+  const floor = strip(f, front, from, from + ENTRANCE, 0, STEP_IN);
+  return home.fixtures.reduce((sum, { rect }) => sum + Math.max(0, Math.min(rect[2], floor[2]) - Math.max(rect[0], floor[0])) * Math.max(0, Math.min(rect[3], floor[3]) - Math.max(rect[1], floor[1])), 0);
+}
+
+/** Glass panes on the sides of a shower that have no wall. The front keeps an entrance, where the least stands in the way. */
 export function showerScreens(home: Home, f: Fixture): Rect[] {
   if (f.kind !== 'shower') return [];
   const walls = walledSides(home, f), front = opposite[f.back];
   const free = SIDES.filter(s => s !== f.back && s !== front && !walls.includes(s)), panes = free.map(s => strip(f, s, ...range(f, s), -GLASS, 0));
-  if (!walls.includes(front)) {
-    const [lo, hi] = range(f, front), pane = hi - lo - ENTRANCE;
-    // the front pane meets the side pane at the open corner
-    if (pane >= 0.12) panes.push(free[0] === 'east' || free[0] === 'south' ? strip(f, front, hi - pane, hi, -GLASS, 0) : strip(f, front, lo, lo + pane, -GLASS, 0));
-  }
-  return panes;
+  const [lo, hi] = range(f, front), pane = hi - lo - ENTRANCE;
+  if (walls.includes(front) || pane < PANE) return panes;
+  // the glass in front meets the pane at an open side, so the entrance is at the other end when it can be there
+  const steps = Math.round(pane * 100), places = Array.from({ length: steps + 1 }, (_, i) => lo + (pane * i) / steps);
+  if (free[0] !== 'east' && free[0] !== 'south') places.reverse();
+  const taken = places.map(from => inTheWay(home, f, front, from)), least = Math.min(...taken), from = places[taken.findIndex(area => area < least + 1e-6)];
+  return [...panes, ...[[lo, from], [from + ENTRANCE, hi]].filter(([a, b]) => b - a > PANE - 1e-6).map(([a, b]) => strip(f, front, a, b, -GLASS, 0))];
 }
