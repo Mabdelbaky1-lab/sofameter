@@ -116,6 +116,15 @@ test('doors move without a step, and undo leaves them as they are', () => {
   s().setDoors(true); assert.equal(s().design.openDoors.length, 2); s().setDoors(false); assert.equal(s().design.openDoors.length, 0);
 });
 
+test('a door that was removed comes back as it was, open or closed', () => {
+  const store = open(), s = store.getState;
+  s().toggleDoor('between'); s().toggleDoor('front');
+  s().editPlan(remove(s().plan, ['between'])); assert.deepEqual(s().design.openDoors, ['front']);
+  s().undo(); assert.deepEqual(s().design.openDoors, ['between', 'front']);
+  s().toggleDoor('between'); s().redo(); s().toggleDoor('front'); s().undo();
+  assert.deepEqual(s().design.openDoors, [], 'and the other one stays as it is now');
+});
+
 test('a lamp is switched without a step; the first switch turns the light on for all', () => {
   const store = open(), s = store.getState, lamp = s().addFurniture(put('floor-lamp', 5, 1)), chair = s().addFurniture(put('armchair', 4, 2)), steps = s().past.length;
   assert.equal(s().design.lighting.lamps, false);

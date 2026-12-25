@@ -156,9 +156,12 @@ export function createHomeStore(first: HomeFile, open: Partial<OpenHome> = {}) {
     const travel = (from: 'past' | 'future', to: 'past' | 'future'): StepName | null => {
       const steps = get()[from], step = steps[steps.length - 1];
       if (!step) return null;
-      // doors stay as they are now: opening one is no step
-      const doors = new Map(get().designs.map(d => [d.id, d.openDoors])), home = homeOf(step.snapshot.plan);
-      const designs = step.snapshot.designs.map(d => { const o = doors.get(d.id)?.filter(id => home.doorsById.has(id)) ?? d.openDoors; return o.join() === d.openDoors.join() ? d : { ...d, openDoors: o }; });
+      // doors stay as they are now, because opening one is no step; one that comes back is as it was
+      const now = new Map(get().designs.map(d => [d.id, d.openDoors])), here = get().home.doorsById, there = homeOf(step.snapshot.plan).doorsById;
+      const designs = step.snapshot.designs.map(d => {
+        const open = now.get(d.id) ?? d.openDoors, doors = [...new Set([...d.openDoors, ...open])].filter(id => there.has(id) && (open.includes(id) || !here.has(id)));
+        return doors.join() === d.openDoors.join() ? d : { ...d, openDoors: doors };
+      });
       set({ ...settled({ ...step.snapshot, designs }), [from]: steps.slice(0, -1), [to]: [...get()[to], { name: step.name, snapshot: snapshot() }], revision: get().revision + 1 } as Partial<State>);
       return step.name;
     };
