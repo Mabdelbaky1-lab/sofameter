@@ -1,0 +1,120 @@
+{
+  "format": "home-plan", "version": 1, "unit": "cm", "name": "", "ceiling": 275, "walls": { "outer": 36, "inner": 14 },
+  "rooms": [
+    { "id": "kitchen", "use": "kitchen", "corners": [[0, 0], [420, 0], [420, 330], [0, 330]] },
+    { "id": "living", "use": "living", "corners": [[0, 330], [600, 330], [600, 820], [0, 820]] },
+    { "id": "utility", "use": "laundry", "corners": [[434, 0], [600, 0], [600, 170], [434, 170]] },
+    { "id": "wc", "use": "bathroom", "corners": [[434, 184], [600, 184], [600, 316], [434, 316]] },
+    { "id": "hall", "use": "hall", "corners": [[614, 0], [790, 0], [790, 500], [614, 500]] },
+    { "id": "study", "use": "study", "corners": [[804, 0], [1160, 0], [1160, 250], [804, 250]] },
+    { "id": "bath", "use": "bathroom", "corners": [[804, 264], [1160, 264], [1160, 500], [804, 500]] },
+    { "id": "bedroom", "use": "bedroom", "corners": [[614, 514], [1160, 514], [1160, 820], [614, 820]] },
+    { "id": "terrace", "use": "terrace", "corners": [[0, 856], [600, 856], [600, 1150], [0, 1150]] }
+  ],
+  "doors": [
+    { "id": "front", "kind": "swing", "from": [650, 0], "to": [750, 0], "height": 215, "hinge": "to", "opens": "south" },
+    { "id": "living-door", "kind": "open", "from": [614, 360], "to": [614, 475], "height": 220 },
+    { "id": "utility-door", "kind": "swing", "from": [614, 60], "to": [614, 140], "height": 205, "hinge": "to", "opens": "west" },
+    { "id": "wc-door", "kind": "swing", "from": [614, 205], "to": [614, 285], "height": 205, "hinge": "to", "opens": "east" },
+    { "id": "study-door", "kind": "swing", "from": [804, 150], "to": [804, 235], "height": 205, "hinge": "to", "opens": "east" },
+    { "id": "bath-door", "kind": "swing", "from": [804, 290], "to": [804, 375], "height": 205, "hinge": "from", "opens": "east" },
+    { "id": "bedroom-door", "kind": "swing", "from": [650, 514], "to": [740, 514], "height": 205, "hinge": "from", "opens": "south" },
+    { "id": "terrace-door", "kind": "slide", "from": [150, 820], "to": [450, 820], "height": 230 }
+  ],
+  "windows": [
+    { "id": "kitchen-north", "from": [120, 0], "to": [300, 0], "sill": 105, "top": 215 },
+    { "id": "kitchen-west", "from": [0, 120], "to": [0, 260], "sill": 105, "top": 215 },
+    { "id": "living-west", "from": [0, 470], "to": [0, 710], "sill": 45, "top": 230 },
+    { "id": "utility-window", "from": [480, 0], "to": [550, 0], "sill": 140, "top": 210 },
+    { "id": "study-north", "from": [890, 0], "to": [1070, 0], "sill": 85, "top": 220 },
+    { "id": "study-east", "from": [1160, 65], "to": [1160, 185], "sill": 85, "top": 220 },
+    { "id": "bath-window", "from": [1160, 330], "to": [1160, 430], "sill": 130, "top": 215 },
+    { "id": "bedroom-east", "from": [1160, 590], "to": [1160, 750], "sill": 80, "top": 225 },
+    { "id": "bedroom-south", "from": [690, 820], "to": [850, 820], "sill": 80, "top": 225 }
+  ],
+  "fixtures": [
+    { "id": "kitchen-sink", "kind": "kitchen-sink", "corner": [140, 0], "size": [140, 62], "back": "north" },
+    { "id": "wc-toilet", "kind": "toilet", "corner": [434, 246], "size": [66, 38], "back": "west" },
+    { "id": "wc-basin", "kind": "basin", "corner": [505, 184], "size": [46, 36], "back": "north" },
+    { "id": "bathtub", "kind": "bathtub", "corner": [1084, 298], "size": [76, 170], "back": "east" },
+    { "id": "shower", "kind": "shower", "corner": [804, 405], "size": [95, 95], "back": "south" },
+    { "id": "toilet", "kind": "toilet", "corner": [945, 434], "size": [38, 66], "back": "south" },
+    { "id": "basin", "kind": "basin", "corner": [935, 264], "size": [90, 48], "back": "north" }
+  ],
+  "start": { "at": [700, 150], "look": 190 },
+  "designs": [{
+    "light": "day", "openDoors": ["terrace-door", "study-door", "bedroom-door"],
+    "paint": {
+      "living.floor": "wood-ash", "hall.floor": "wood-ash", "study.floor": "wood-ash", "bedroom.floor": "wood-ash", "kitchen.floor": "wood-ash", "study.wall.south": { "material": "paint-navy", "color": "#3c5270" },
+      "bedroom.wall.west": { "material": "paint-terracotta", "color": "#c9a189" }, "living.wall.east": { "material": "paint-warm-grey", "color": "#c9c1b4" }, "bath.wall.south": "ceramic-subway", "terrace.floor": "stone-travertine"
+    },
+    "furniture": [
+      { "item": "tall-cabinet", "at": [31, 31], "size": [62, 215, 62] },
+      { "item": "base-cabinet", "at": [101, 31], "size": [78, 90, 62] },
+      { "item": "cooker", "at": [310, 31] },
+      { "item": "range-hood", "at": [310, 0] },
+      { "item": "fridge", "at": [382, 35], "size": [74, 190, 70] },
+      { "item": "island", "at": [225, 225], "size": [210, 92, 90], "turn": 180, "paint": { "body": "paint-navy", "doors": "paint-navy" } },
+      { "item": "stool", "at": [160, 296], "turn": 180 },
+      { "item": "stool", "at": [225, 296], "turn": 180 },
+      { "item": "stool", "at": [290, 296], "turn": 180 },
+      { "item": "pendant", "at": [180, 225] },
+      { "item": "pendant", "at": [270, 225] },
+
+      { "item": "sofa-l", "at": [430, 640], "turn": 270, "size": [270, 82, 175] },
+      { "item": "rug", "at": [300, 630], "size": [240, 1, 200] },
+      { "item": "coffee-table-round", "at": [280, 640] },
+      { "item": "armchair", "at": [270, 510], "turn": 10 },
+      { "item": "sideboard", "at": [24, 590], "turn": 90, "size": [200, 42, 42] },
+      { "item": "floor-lamp", "at": [560, 780] },
+      { "item": "plant", "at": [45, 780], "size": [60, 160, 60] },
+      { "item": "bookshelf", "at": [583, 580], "turn": 270, "size": [160, 205, 32] },
+      { "item": "curtain", "at": [300, 820], "turn": 180, "size": [390, 262, 12] },
+      { "item": "art-frame", "at": [510, 330], "size": [110, 80, 3] },
+
+      { "item": "washing-machine", "at": [465, 31] },
+      { "item": "tall-cabinet", "at": [465, 139], "turn": 180, "size": [60, 200, 60] },
+      { "item": "ceiling-light", "at": [517, 85] },
+      { "item": "ceiling-light", "at": [517, 250] },
+      { "item": "mirror", "at": [528, 184], "size": [45, 70, 3] },
+
+      { "item": "shoe-cabinet", "at": [776, 60], "turn": 270 },
+      { "item": "coat-rack", "at": [790, 440], "turn": 270 },
+      { "item": "rug", "at": [702, 320], "size": [90, 1, 220] },
+      { "item": "ceiling-light", "at": [702, 130] },
+      { "item": "ceiling-light", "at": [702, 370] },
+
+      { "item": "desk", "at": [980, 33], "size": [170, 74, 65] },
+      { "item": "office-chair", "at": [980, 92], "turn": 180 },
+      { "item": "bookshelf", "at": [965, 234], "turn": 180, "size": [130, 205, 32] },
+      { "item": "armchair", "at": [1105, 190], "turn": 300 },
+      { "item": "table-lamp", "at": [1045, 28], "up": 74 },
+      { "item": "ceiling-light", "at": [980, 125] },
+
+      { "item": "mirror", "at": [980, 264], "size": [90, 80, 3] },
+      { "item": "towel-rail", "at": [1040, 500], "turn": 180 },
+      { "item": "ceiling-light", "at": [982, 382] },
+      { "item": "plant-small", "at": [1148, 480], "up": 0 },
+
+      { "item": "bed-king", "at": [990, 712], "turn": 180 },
+      { "item": "nightstand", "at": [868, 800], "turn": 180 },
+      { "item": "nightstand", "at": [1112, 800], "turn": 180 },
+      { "item": "table-lamp", "at": [868, 800], "up": 50 },
+      { "item": "table-lamp", "at": [1112, 800], "up": 50 },
+      { "item": "wardrobe-3", "at": [960, 544], "size": [260, 225, 60], "paint": { "doors": "paint-white", "body": "paint-white" } },
+      { "item": "chest", "at": [638, 700], "turn": 90, "size": [120, 82, 48] },
+      { "item": "mirror", "at": [614, 700], "turn": 90, "size": [80, 80, 3] },
+      { "item": "rug", "at": [900, 690], "size": [260, 1, 150] },
+      { "item": "ceiling-light", "at": [887, 660] },
+
+      { "item": "dining-table", "at": [400, 1000], "size": [200, 75, 95], "paint": { "top": "oak", "legs": "metal-black", "frame": "metal-black" } },
+      { "item": "outdoor-chair", "at": [340, 925] },
+      { "item": "outdoor-chair", "at": [460, 925] },
+      { "item": "outdoor-chair", "at": [340, 1075], "turn": 180 },
+      { "item": "outdoor-chair", "at": [460, 1075], "turn": 180 },
+      { "item": "planter", "at": [470, 1130], "size": [220, 75, 36] },
+      { "item": "planter", "at": [580, 960], "turn": 90, "size": [140, 75, 36] },
+      { "item": "outdoor-chair", "at": [85, 1010], "turn": 60 }
+    ]
+  }]
+}

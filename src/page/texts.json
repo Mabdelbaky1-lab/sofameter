@@ -1,0 +1,1885 @@
+{
+ "app.title": {
+  "en": "{app}: will the sofa get in? Free 3D home planner",
+  "ar": "{app}: هل تدخل الكنبة؟ ارسم مخطط بيتك بالأبعاد الثلاثية مجانًا",
+  "use": "Browser tab and search results. Words from design/market.md"
+ },
+ "app.description": {
+  "en": "Draw your home with the sizes you measured, see if the sofa gets through the door, and walk through it all in 3D. Free, open source, no account, in English and Arabic.",
+  "ar": "ارسم بيتك بالمقاسات التي أخذتها، واعرف هل تمر الكنبة من الباب، وتجوّل فيه بالأبعاد الثلاثية. مجاني ومفتوح المصدر وبدون حساب، بالعربية والإنجليزية.",
+  "use": "Search results and link previews"
+ },
+ "first.headline": {
+  "en": "Will the sofa get in?",
+  "ar": "هل تدخل الكنبة؟",
+  "use": "First visit, headline"
+ },
+ "first.text": {
+  "en": "Type the sizes you measured and watch the sofa travel from the door to its place. You see how many centimetres are left. Then walk through your home.",
+  "ar": "اكتب المقاسات التي أخذتها، وشاهد الكنبة وهي تُنقل من الباب إلى مكانها، واعرف كم سنتيمترًا يبقى. ثم تجوّل في بيتك قبل أن تسكنه.",
+  "use": "First visit, sentence"
+ },
+ "first.trust": {
+  "en": "Free, no account. Your plan stays on your device.",
+  "ar": "مجاني وبدون حساب، ومخططك لا يغادر جهازك.",
+  "use": "First visit, under the buttons"
+ },
+ "first.walk": {
+  "en": "Walk through this home",
+  "ar": "تجوّل في هذا البيت",
+  "use": "First visit, main button"
+ },
+ "first.draw": {
+  "en": "Draw my own home",
+  "ar": "ارسم بيتك",
+  "use": "First visit, second button"
+ },
+ "first.turn": {
+  "en": "Drag to turn the home",
+  "ar": "اسحب لتدوير البيت",
+  "use": "First visit, hint; goes away after the first drag"
+ },
+ "first.alt": {
+  "en": "A small furnished home with a courtyard, seen from above as a model on a green cutting mat. A sofa is carried through the gate, and a yellow sign says that {n} cm are left.",
+  "ar": "بيت صغير مؤثث وله حوش، يظهر من الأعلى كمجسّم على لوح قصّ أخضر. كنبة تدخل من باب الشارع، ولوحة صفراء تبيّن أن {n} سم تبقى.",
+  "use": "Text for screen readers"
+ },
+ "first.late.headline": {
+  "en": "Measure first. Buy later.",
+  "ar": "قِس أولًا ثم اشترِ"
+ },
+ "first.late.text": {
+  "en": "Type the sizes you measured, place furniture at its real size, then walk through your home.",
+  "ar": "اكتب المقاسات التي أخذتها، ووزّع الأثاث بمقاساته الحقيقية، ثم تجوّل في بيتك قبل أن تسكنه."
+ },
+ "first.late.alt": {
+  "en": "A small furnished home with a courtyard, seen from above as a model on a green cutting mat.",
+  "ar": "بيت صغير مؤثث وله حوش، يظهر من الأعلى كمجسّم على لوح قصّ أخضر.",
+  "use": "text for screen readers, as long as getIn is null"
+ },
+ "first.again": {
+  "en": "Show the way again",
+  "ar": "اعرض الطريق مرة أخرى"
+ },
+ "first.stop": {
+  "en": "Stop",
+  "ar": "أوقف"
+ },
+ "first.majlis": {
+  "en": "Majlis seating: how many metres, how many people?",
+  "ar": "جلسة المجلس: كم مترًا وكم شخصًا؟"
+ },
+ "load.home": {
+  "en": "Setting up the home",
+  "ar": "يجري تجهيز البيت",
+  "use": "First visit, in place of the turning hint, only if loading takes longer than one second"
+ },
+ "mode.draw": {
+  "en": "Draw",
+  "ar": "المخطط",
+  "use": "Mode bar"
+ },
+ "mode.furnish": {
+  "en": "Furnish",
+  "ar": "الأثاث",
+  "use": "Mode bar"
+ },
+ "mode.walk": {
+  "en": "Walk",
+  "ar": "الجولة",
+  "use": "Mode bar. In Arabic never the verb that starts with تجـ: in small print it is easily misread."
+ },
+ "mode.first": {
+  "en": "Draw a room first.",
+  "ar": "ارسم غرفة أولًا.",
+  "use": "Message when Furnish or Walk is pressed while the mat is empty (both are pale then)"
+ },
+ "bar.saved": {
+  "en": "Saved on this device",
+  "ar": "محفوظ على جهازك",
+  "use": "Top bar, after every change"
+ },
+ "bar.saving": {
+  "en": "Saving",
+  "ar": "جارٍ الحفظ",
+  "use": "Top bar, only if it takes longer than half a second"
+ },
+ "bar.save": {
+  "en": "Save file",
+  "ar": "احفظ نسخة",
+  "use": "Top bar button, opens the save sheet"
+ },
+ "bar.undo": {
+  "en": "Undo",
+  "ar": "تراجع",
+  "use": "Top bar"
+ },
+ "bar.redo": {
+  "en": "Redo",
+  "ar": "إعادة",
+  "use": "Top bar"
+ },
+ "bar.undo.step": {
+  "en": "Take back: {step}",
+  "ar": "تراجع عن: {step}",
+  "use": "Name of the undo button"
+ },
+ "bar.redo.step": {
+  "en": "Do again: {step}",
+  "ar": "إعادة: {step}",
+  "use": "Name of the redo button"
+ },
+ "step.plan": {
+  "en": "change of the plan",
+  "ar": "تغيير في المخطط",
+  "use": "StepName plan"
+ },
+ "step.furniture-add": {
+  "en": "piece added",
+  "ar": "إضافة قطعة"
+ },
+ "step.furniture-move": {
+  "en": "piece moved",
+  "ar": "نقل قطعة"
+ },
+ "step.furniture-change": {
+  "en": "piece changed",
+  "ar": "تعديل قطعة"
+ },
+ "step.furniture-remove": {
+  "en": "piece removed",
+  "ar": "حذف قطعة"
+ },
+ "step.furniture-inside": {
+  "en": "pieces brought in",
+  "ar": "إدخال قطع إلى الغرف"
+ },
+ "step.paint": {
+  "en": "paint",
+  "ar": "تغيير لون أو خامة"
+ },
+ "step.style": {
+  "en": "look of the whole home",
+  "ar": "تغيير مظهر البيت"
+ },
+ "step.light": {
+  "en": "light",
+  "ar": "تغيير الإضاءة"
+ },
+ "step.design-add": {
+  "en": "design added",
+  "ar": "إضافة تصميم"
+ },
+ "step.design-switch": {
+  "en": "other design shown",
+  "ar": "عرض تصميم آخر"
+ },
+ "step.design-remove": {
+  "en": "design removed",
+  "ar": "حذف تصميم"
+ },
+ "step.design-name": {
+  "en": "design renamed",
+  "ar": "تغيير اسم تصميم"
+ },
+ "bar.evening": {
+  "en": "Evening",
+  "ar": "مساء",
+  "use": "Switch to evening light and dark panels"
+ },
+ "bar.day": {
+  "en": "Day",
+  "ar": "نهار",
+  "use": "Switch back to daylight"
+ },
+ "bar.language": {
+  "en": "العربية",
+  "ar": "English",
+  "use": "Always written in the other language"
+ },
+ "bar.menu": {
+  "en": "Menu",
+  "ar": "القائمة",
+  "use": "Phone, top bar"
+ },
+ "bar.source": {
+  "en": "Source on GitHub",
+  "ar": "الكود على GitHub",
+  "use": "First visit and menu"
+ },
+ "bar.share": {
+  "en": "Share",
+  "ar": "شارك"
+ },
+ "bar.undone": {
+  "en": "Taken back",
+  "ar": "تم التراجع",
+  "use": "said by a screen reader after undo"
+ },
+ "bar.redone": {
+  "en": "Done again",
+  "ar": "تمت الإعادة",
+  "use": "said by a screen reader after redo"
+ },
+ "menu.new": {
+  "en": "Start an empty plan",
+  "ar": "ابدأ مخططًا جديدًا",
+  "use": "Menu"
+ },
+ "menu.open": {
+  "en": "Open a plan file",
+  "ar": "افتح ملف مخطط",
+  "use": "Menu and save sheet"
+ },
+ "menu.picture": {
+  "en": "Save a picture",
+  "ar": "احفظ صورة",
+  "use": "Menu"
+ },
+ "menu.rename": {
+  "en": "Rename this home",
+  "ar": "غيّر اسم البيت",
+  "use": "Menu"
+ },
+ "menu.sample.tag": {
+  "en": "Sample",
+  "ar": "نموذج",
+  "use": "Menu, small, after the name of the sample home"
+ },
+ "menu.height": {
+  "en": "Ceiling height",
+  "ar": "ارتفاع السقف",
+  "use": "Menu, with a number field in metres"
+ },
+ "menu.cancel": {
+  "en": "Cancel",
+  "ar": "إلغاء",
+  "use": "Button of this question"
+ },
+ "menu.about": {
+  "en": "About {app}",
+  "ar": "عن {app}",
+  "use": "Menu"
+ },
+ "menu.share": {
+  "en": "Show it to someone",
+  "ar": "شاركه مع غيرك"
+ },
+ "menu.more": {
+  "en": "More",
+  "ar": "المزيد"
+ },
+ "menu.homes": {
+  "en": "Homes on this device",
+  "ar": "البيوت على هذا الجهاز"
+ },
+ "menu.samples": {
+  "en": "Sample homes",
+  "ar": "بيوت نموذجية"
+ },
+ "menu.remove": {
+  "en": "Remove this home",
+  "ar": "احذف هذا البيت"
+ },
+ "menu.removed": {
+  "en": "{name} removed",
+  "ar": "حُذف البيت"
+ },
+ "about.text": {
+  "en": "{app} is a free, open-source home planner. Everything runs in your browser: no account, no server, no tracking. The sizes are only as good as the ones you type, so measure again before you buy or build.",
+  "ar": "{app} أداة مجانية ومفتوحة المصدر لتخطيط البيت. كل شيء يعمل داخل متصفحك: بلا حساب ولا خادم ولا تتبّع. ودقة المقاسات من دقة ما تكتبه، فقِس مرة أخرى قبل أن تشتري أو تبني.",
+  "use": "About sheet"
+ },
+ "about.offline": {
+  "en": "After the first visit it opens without the internet too.",
+  "ar": "وبعد أول زيارة تفتح الصفحة حتى بدون إنترنت.",
+  "use": "About sheet, second line. Only once this is built and tested"
+ },
+ "about.by": {
+  "en": "Made by {name}",
+  "ar": "من عمل {name}",
+  "use": "Only when MAKER in src/name.ts is filled in"
+ },
+ "view.all": {
+  "en": "Show all",
+  "ar": "عرض الكل",
+  "use": "Appears once the picture is zoomed or moved"
+ },
+ "draw.room": {
+  "en": "Room",
+  "ar": "غرفة",
+  "use": "Tool"
+ },
+ "draw.door": {
+  "en": "Door",
+  "ar": "باب",
+  "use": "Tool"
+ },
+ "draw.window": {
+  "en": "Window",
+  "ar": "نافذة",
+  "use": "Tool"
+ },
+ "draw.opening": {
+  "en": "Opening",
+  "ar": "فتحة",
+  "use": "Tool: a gap in the wall without a door"
+ },
+ "draw.tip": {
+  "en": "Drag on the mat to draw the next room. Walls join when they are close.",
+  "ar": "اسحب على اللوح لترسم الغرفة التالية، والجدران المتقاربة تلتصق تلقائيًا.",
+  "use": "Drawing, under the tools"
+ },
+ "draw.tip.touch": {
+  "en": "Draw the next room with one finger. Move the plan with two.",
+  "ar": "ارسم الغرفة التالية بإصبع واحد، وحرّك المخطط بإصبعين.",
+  "use": "Drawing by touch, under the tools"
+ },
+ "draw.empty.title": {
+  "en": "Start with one room",
+  "ar": "ابدأ بغرفة واحدة",
+  "use": "Drawing, empty mat"
+ },
+ "draw.empty.text": {
+  "en": "Drag on the mat, or type the size you measured.",
+  "ar": "اسحب على اللوح، أو اكتب المقاس الذي أخذته.",
+  "use": "Drawing, empty mat"
+ },
+ "draw.empty.add": {
+  "en": "Add a room, 4 by 3 m",
+  "ar": "أضف غرفة 4 × 3 م",
+  "use": "Drawing, empty mat"
+ },
+ "draw.name": {
+  "en": "Room",
+  "ar": "الغرفة",
+  "use": "Label of the name list"
+ },
+ "draw.width": {
+  "en": "Width",
+  "ar": "العرض",
+  "use": "Room size, left to right"
+ },
+ "draw.length": {
+  "en": "Length",
+  "ar": "الطول",
+  "use": "Room size, top to bottom"
+ },
+ "draw.inside": {
+  "en": "Measure inside, from wall to wall.",
+  "ar": "قِس من الداخل، من جدار إلى جدار.",
+  "use": "Under the size fields"
+ },
+ "draw.floor": {
+  "en": "Floor",
+  "ar": "الأرضية",
+  "use": "Room"
+ },
+ "draw.remove": {
+  "en": "Remove room",
+  "ar": "احذف الغرفة",
+  "use": "Room"
+ },
+ "draw.live": {
+  "en": "Your home in 3D",
+  "ar": "بيتك بالأبعاد الثلاثية",
+  "use": "Small 3D window while drawing"
+ },
+ "draw.swap": {
+  "en": "Make it big",
+  "ar": "كبّر العرض",
+  "use": "Button on the small window"
+ },
+ "draw.door.tip": {
+  "en": "Click a wall to put the door there. Then drag it along the wall.",
+  "ar": "اضغط على جدار لتضع الباب فيه، ثم اسحبه على طول الجدار إلى مكانه.",
+  "use": "Door tool, with a mouse"
+ },
+ "draw.door.tip.touch": {
+  "en": "Tap a wall to put the door there. Then drag it along the wall.",
+  "ar": "اضغط على جدار لتضع الباب فيه، ثم اسحبه على طول الجدار إلى مكانه.",
+  "use": "Door tool, by touch"
+ },
+ "draw.window.tip": {
+  "en": "Click a wall to put the window there. Then drag it, or drag its ends.",
+  "ar": "اضغط على جدار لتضع النافذة فيه، ثم اسحبها أو اسحب طرفيها.",
+  "use": "Window tool, with a mouse"
+ },
+ "draw.window.tip.touch": {
+  "en": "Tap a wall to put the window there. Then drag it, or drag its ends.",
+  "ar": "اضغط على جدار لتضع النافذة فيه، ثم اسحبها أو اسحب طرفيها.",
+  "use": "Window tool, by touch"
+ },
+ "draw.opening.tip": {
+  "en": "Click a wall to open a gap there. Then drag its ends.",
+  "ar": "اضغط على جدار لتضع الفتحة فيه، ثم اسحب طرفيها.",
+  "use": "Opening tool, with a mouse"
+ },
+ "draw.opening.tip.touch": {
+  "en": "Tap a wall to open a gap there. Then drag its ends.",
+  "ar": "اضغط على جدار لتضع الفتحة فيه، ثم اسحب طرفيها.",
+  "use": "Opening tool, by touch"
+ },
+ "draw.flip": {
+  "en": "Open the other way",
+  "ar": "غيّر جهة الفتح",
+  "use": "Selected door: four steps, hinge and side"
+ },
+ "draw.door.hinged": {
+  "en": "Hinged",
+  "ar": "عادي",
+  "use": "Selected door, first of two choices"
+ },
+ "draw.door.sliding": {
+  "en": "Sliding",
+  "ar": "سحّاب",
+  "use": "Selected door, second choice"
+ },
+ "draw.sill": {
+  "en": "Above the floor",
+  "ar": "الارتفاع عن الأرض",
+  "use": "Selected window, number field"
+ },
+ "draw.between": {
+  "en": "{a} to {b}",
+  "ar": "بين {a} و{b}",
+  "use": "Beside the title of a selected door or opening: the two rooms it joins"
+ },
+ "draw.outside": {
+  "en": "{a} to outside",
+  "ar": "بين {a} والخارج",
+  "use": "The same for a door that leads out"
+ },
+ "draw.corner": {
+  "en": "From corner",
+  "ar": "البعد عن الزاوية",
+  "use": "Size field of a door, window or opening: distance to the nearer corner of the wall"
+ },
+ "draw.removeit": {
+  "en": "Remove",
+  "ar": "حذف",
+  "use": "Selected door, window or opening"
+ },
+ "draw.overlap": {
+  "en": "This room lies on top of another one. Draw it next to it.",
+  "ar": "هذه الغرفة فوق غرفة أخرى. ارسمها بجانبها.",
+  "use": "Message; the room is not added. With the button below"
+ },
+ "draw.join": {
+  "en": "Add it to {room}",
+  "ar": "ضمّها إلى {room}",
+  "use": "Button of this message: the two become one room with a corner (an L). Small to build, the engine part has the function"
+ },
+ "draw.small": {
+  "en": "A room needs at least 60 cm on every side.",
+  "ar": "أقل طول لكل ضلع في الغرفة 60 سم.",
+  "use": "Message; the size stays at 0.60 m"
+ },
+ "draw.nofit": {
+  "en": "{n} cm too long. It runs into {room}.",
+  "ar": "المقاس زائد {n} سم، فالغرفة تتداخل مع {room}.",
+  "use": "Under the size fields, red. A typed size stays as it was typed; the part that lies on the other room is red on the mat"
+ },
+ "draw.removed": {
+  "en": "{name} removed",
+  "ar": "حُذفت الغرفة",
+  "use": "Message with the button Undo. Removing never asks"
+ },
+ "draw.check": {
+  "en": "Check",
+  "ar": "تحقّق"
+ },
+ "draw.check.tip": {
+  "en": "Measure one long way across several rooms. Drag it here from wall to wall, then type what your tape says.",
+  "ar": "قِس مسافة طويلة تمرّ بعدة غرف، وارسمها هنا من جدار إلى جدار، ثم اكتب قراءة الشريط."
+ },
+ "draw.typed": {
+  "en": "typed, stays",
+  "ar": "مكتوب وثابت"
+ },
+ "draw.drawn": {
+  "en": "only drawn",
+  "ar": "مرسوم فقط"
+ },
+ "draw.typed.why": {
+  "en": "You typed {n} m here, so this wall stays.",
+  "ar": "كتبتَ هنا {n} م، لذلك يبقى هذا الجدار في مكانه."
+ },
+ "draw.typed.free": {
+  "en": "Let it change",
+  "ar": "اسمح بتغييره"
+ },
+ "draw.along": {
+  "en": "{room} moved along by {n} cm and kept its sizes.",
+  "ar": "تغيّر مكان {room} بمقدار {n} سم، وبقيت المقاسات كما هي."
+ },
+ "draw.rounded": {
+  "en": "We count in whole centimetres: {n}",
+  "ar": "نحسب بالسنتيمتر الكامل: {n}"
+ },
+ "draw.start": {
+  "en": "Start the walk here",
+  "ar": "ابدأ الجولة من هنا"
+ },
+ "draw.dropped": {
+  "en": {
+   "one": "Without its wall, one door or window went too.",
+   "other": "Without their wall, {n} doors and windows went too."
+  },
+  "ar": "حُذفت أيضًا أبواب أو نوافذ لم يعد لها جدار: {n}",
+  "use": "second sentence of the message after a room or a wall was removed; with the button Undo"
+ },
+ "draw.dropped.check": {
+  "en": "One long size went too: its wall is gone.",
+  "ar": "وحُذف أيضًا قياس طويل لم يعد له جدار.",
+  "use": "the same, for a long size"
+ },
+ "draw.side": {
+  "en": "This wall",
+  "ar": "هذا الجدار",
+  "use": "name of a size of a room with more than four corners, instead of width and length"
+ },
+ "draw.name.other": {
+  "en": "Another name",
+  "ar": "اسم آخر",
+  "use": "last line of the list of uses: a field for an own name"
+ },
+ "draw.cut": {
+  "en": "Cut it out of {room}",
+  "ar": "اقتطعها من {room}",
+  "use": "button when a rectangle was drawn inside a room or across its edge; next to draw.join"
+ },
+ "home.sample": {
+  "en": "Small courtyard home",
+  "ar": "بيت صغير بحوش",
+  "use": "Name of the sample home"
+ },
+ "home.mine": {
+  "en": "My new home",
+  "ar": "بيتي الجديد",
+  "use": "First name of a visitor's plan"
+ },
+ "floor.wood": {
+  "en": "Wood",
+  "ar": "خشب",
+  "use": "Floor"
+ },
+ "floor.tile": {
+  "en": "Tile",
+  "ar": "بلاط",
+  "use": "Floor"
+ },
+ "floor.stone": {
+  "en": "Stone",
+  "ar": "حجر",
+  "use": "Floor"
+ },
+ "floor.carpet": {
+  "en": "Carpet",
+  "ar": "موكيت",
+  "use": "Floor"
+ },
+ "furnish.find": {
+  "en": "Find furniture",
+  "ar": "ابحث عن قطعة",
+  "use": "Search field"
+ },
+ "furnish.more": {
+  "en": "Other rooms",
+  "ar": "غرف أخرى",
+  "use": "List"
+ },
+ "furnish.add": {
+  "en": "Add furniture",
+  "ar": "أضف قطعة",
+  "use": "Phone, opens the list"
+ },
+ "furnish.size": {
+  "en": "Type the sizes from the shop page.",
+  "ar": "اكتب المقاسات كما هي في صفحة المتجر.",
+  "use": "Under the item sizes"
+ },
+ "furnish.width": {
+  "en": "Width",
+  "ar": "العرض",
+  "use": "Item size"
+ },
+ "furnish.depth": {
+  "en": "Depth",
+  "ar": "العمق",
+  "use": "Item size"
+ },
+ "furnish.height": {
+  "en": "Height",
+  "ar": "الارتفاع",
+  "use": "Item size"
+ },
+ "furnish.colour": {
+  "en": "Colour",
+  "ar": "اللون",
+  "use": "Item"
+ },
+ "furnish.turn": {
+  "en": "Turn",
+  "ar": "تدوير",
+  "use": "Item: 90 degrees per press"
+ },
+ "furnish.copy": {
+  "en": "Copy",
+  "ar": "نسخ",
+  "use": "Item"
+ },
+ "furnish.remove": {
+  "en": "Remove",
+  "ar": "حذف",
+  "use": "Item"
+ },
+ "furnish.close": {
+  "en": "Close",
+  "ar": "إغلاق",
+  "use": "Closes a card or sheet"
+ },
+ "furnish.nofit": {
+  "en": "Does not fit here",
+  "ar": "المكان لا يكفي",
+  "use": "The piece overlaps a wall or another piece"
+ },
+ "furnish.door": {
+  "en": "The door cannot open",
+  "ar": "لا يمكن فتح الباب",
+  "use": "The piece stands where a door swings"
+ },
+ "furnish.clash.help": {
+  "en": "Move or turn it until the red is gone.",
+  "ar": "حرّكها أو دوّرها حتى يختفي اللون الأحمر.",
+  "use": "Under both messages above"
+ },
+ "furnish.clash.with": {
+  "en": "In the way: {what}",
+  "ar": "العائق: {what}",
+  "use": "Under \"Does not fit here\" and \"The door cannot open\""
+ },
+ "furnish.drag": {
+  "en": "Drag it to its place",
+  "ar": "اسحبها إلى مكانها",
+  "use": "Hint for the first item"
+ },
+ "furnish.none": {
+  "en": "Nothing with this name. Try a shorter word.",
+  "ar": "لا توجد قطعة بهذا الاسم. جرّب كلمة أقصر.",
+  "use": "List, when the search finds nothing"
+ },
+ "furnish.removed": {
+  "en": "{name} removed",
+  "ar": "حُذفت القطعة",
+  "use": "Message with the button Undo"
+ },
+ "furnish.outside": {
+  "en": "Pieces left without a room: {n}",
+  "ar": "قطع بقيت خارج الغرف: {n}",
+  "use": "Message after a room was removed or made smaller. The number stands at the end, so that the Arabic needs no plural forms"
+ },
+ "furnish.bring": {
+  "en": "Bring them in",
+  "ar": "أدخلها إلى أقرب غرفة",
+  "use": "Button of this message"
+ },
+ "furnish.again": {
+  "en": "Hold Shift to place more of the same.",
+  "ar": "اضغط مفتاح Shift لتضع أكثر من قطعة.",
+  "use": "List of furniture, only with a mouse"
+ },
+ "furnish.sized": {
+  "en": "Choose what it is. It gets the size {w} × {d} × {h}.",
+  "ar": "اختر نوع القطعة، وستأخذ المقاس {w} × {d} × {h}.",
+  "use": "Line above the list after \"Place it in ...\""
+ },
+ "walk.hint": {
+  "en": "Click the floor to go there. Drag to look around.",
+  "ar": "اضغط على أي نقطة على الأرض لتنتقل إليها، واسحب لتنظر حولك.",
+  "use": "Walking with a mouse"
+ },
+ "walk.hint.touch": {
+  "en": "Drag to look around. Tap the floor to go there.",
+  "ar": "اسحب لتنظر حولك، واضغط على أي نقطة على الأرض لتنتقل إليها.",
+  "use": "Walking by touch"
+ },
+ "walk.keys": {
+  "en": "The arrow keys work too.",
+  "ar": "وأسهم لوحة المفاتيح تعمل أيضًا.",
+  "use": "Walking with a mouse, second line"
+ },
+ "walk.hold": {
+  "en": "Hold to walk",
+  "ar": "اضغط مطوّلًا لتمشي",
+  "use": "Phone, round button"
+ },
+ "walk.here": {
+  "en": "You are here",
+  "ar": "أنت هنا",
+  "use": "Small plan, for screen readers"
+ },
+ "walk.leave": {
+  "en": "Esc lets the mouse go.",
+  "ar": "مفتاح Esc يحرّر الفأرة."
+ },
+ "save.title": {
+  "en": "Keep your plan",
+  "ar": "احتفظ بمخططك",
+  "use": "Save sheet"
+ },
+ "save.text": {
+  "en": "Every change is saved in this browser. But a browser can clear its data, sometimes on its own. A file is safer, and it opens on any other device.",
+  "ar": "كل تعديل يُحفظ في هذا المتصفح، لكن المتصفح قد يمسح بياناته، وأحيانًا من تلقاء نفسه. احفظ نسخة في ملف لتبقى معك، وافتحها من أي جهاز آخر.",
+  "use": "Save sheet"
+ },
+ "save.file": {
+  "en": "Save file",
+  "ar": "احفظ نسخة",
+  "use": "Save sheet, main button"
+ },
+ "save.done": {
+  "en": "Saving the file. You will find it in your downloads.",
+  "ar": "يجري حفظ النسخة، وستجدها في مجلد التنزيلات.",
+  "use": "Message after pressing Save file. The page cannot know whether the download was finished."
+ },
+ "save.open": {
+  "en": "Open a plan file",
+  "ar": "افتح ملف مخطط",
+  "use": "Save sheet"
+ },
+ "save.link.title": {
+  "en": "Show it to someone",
+  "ar": "شاركه مع غيرك",
+  "use": "Save sheet, second part. Only if the link is built"
+ },
+ "save.link": {
+  "en": "Copy link",
+  "ar": "انسخ الرابط",
+  "use": "Save sheet, second part"
+ },
+ "save.link.done": {
+  "en": "Link copied",
+  "ar": "نُسخ الرابط",
+  "use": "Message after Copy link"
+ },
+ "tabs.newer": {
+  "en": "This home was changed in another tab. You see the latest version.",
+  "ar": "تغيّر هذا البيت في علامة تبويب أخرى، وهذه أحدث نسخة منه.",
+  "use": "Message when the page comes to the front again"
+ },
+ "tabs.copy": {
+  "en": "This home was also changed in another tab. Your version is now a home of its own, and both are kept.",
+  "ar": "عُدّل هذا البيت في علامة تبويب أخرى أيضًا، فحُفظت نسختك بيتًا مستقلًا، وكلاهما محفوظ.",
+  "use": "Message when two tabs changed the same home at the same time"
+ },
+ "error.file": {
+  "en": "This file is not a home plan. Choose a file that ends in .home.json",
+  "ar": "هذا الملف ليس مخطط بيت. اختر ملفًا ينتهي بـ ‎.home.json",
+  "use": "Opening a wrong file"
+ },
+ "error.newer": {
+  "en": "This plan was made with a newer version. Reload the page and open it again.",
+  "ar": "أُنشئ هذا المخطط بإصدار أحدث. حدّث الصفحة ثم افتحه مرة أخرى.",
+  "use": "Opening a file from a later version"
+ },
+ "error.webgl": {
+  "en": "This browser cannot show 3D. You can still draw your plan. Try a current Chrome, Safari, Edge or Firefox for the 3D view.",
+  "ar": "هذا المتصفح لا يعرض الأبعاد الثلاثية. يمكنك رسم المخطط، ولعرضه بالأبعاد الثلاثية جرّب إصدارًا حديثًا من Chrome أو Safari أو Edge أو Firefox.",
+  "use": "No WebGL"
+ },
+ "error.lost": {
+  "en": "The picture stopped. It comes back in a moment.",
+  "ar": "توقّف العرض، وسيعود بعد لحظة.",
+  "use": "Message when the graphics card had to start again"
+ },
+ "error.storage": {
+  "en": "This browser does not let the page save. Save a file before you close the page.",
+  "ar": "هذا المتصفح لا يسمح للصفحة بالحفظ. احفظ نسخة في ملف قبل أن تغلق الصفحة.",
+  "use": "Private window or full storage"
+ },
+ "error.number": {
+  "en": "Type a number, for example 5.20",
+  "ar": "اكتب رقمًا، مثل 5.20",
+  "use": "Under a number field that holds no number. The last good size stays"
+ },
+ "error.range": {
+  "en": "Type a size between {from} and {to}.",
+  "ar": "اكتب مقاسًا بين {from} و{to}.",
+  "use": "Under a size field when the number cannot be. The number stays in the field, the old size stays in the plan"
+ },
+ "error.stored": {
+  "en": "A saved home cannot be read any more. You can save its text and send it to someone who can help.",
+  "ar": "تعذّرت قراءة أحد البيوت المحفوظة. يمكنك حفظ نصّه وإرساله إلى من يستطيع المساعدة.",
+  "use": "message with one button"
+ },
+ "error.stored.save": {
+  "en": "Save the text",
+  "ar": "احفظ النص",
+  "use": "button of error.stored"
+ },
+ "item.majlis": {
+  "en": "Majlis seating",
+  "ar": "جلسة مجلس",
+  "use": "Furniture"
+ },
+ "item.details": {
+  "en": "More about this piece",
+  "ar": "المزيد عن هذه القطعة"
+ },
+ "item.name": {
+  "en": "Name",
+  "ar": "الاسم"
+ },
+ "item.lock": {
+  "en": "Keep it in place",
+  "ar": "ثبّتها في مكانها"
+ },
+ "item.unlock": {
+  "en": "Let it move",
+  "ar": "اسمح بتحريكها"
+ },
+ "item.locked": {
+  "en": "This piece is kept in place.",
+  "ar": "هذه القطعة مثبّتة في مكانها."
+ },
+ "item.note": {
+  "en": "Note",
+  "ar": "ملاحظة"
+ },
+ "item.price": {
+  "en": "Price",
+  "ar": "السعر"
+ },
+ "item.currency": {
+  "en": "Currency",
+  "ar": "العملة"
+ },
+ "item.parts": {
+  "en": "Materials of its parts",
+  "ar": "خامات أجزائها"
+ },
+ "item.angle": {
+  "en": "Turned by",
+  "ar": "زاوية الدوران"
+ },
+ "item.up": {
+  "en": "Above the floor",
+  "ar": "الارتفاع عن الأرض"
+ },
+ "item.usual": {
+  "en": "Usual size",
+  "ar": "المقاس المعتاد"
+ },
+ "unit.m": {
+  "en": "m",
+  "ar": "م",
+  "use": "Metres"
+ },
+ "unit.cm": {
+  "en": "cm",
+  "ar": "سم",
+  "use": "Centimetres"
+ },
+ "unit.mm": {
+  "en": "mm",
+  "ar": "مم",
+  "use": "Millimetres"
+ },
+ "unit.m2": {
+  "en": "m²",
+  "ar": "م²",
+  "use": "Square metres"
+ },
+ "a11y.more": {
+  "en": "More",
+  "ar": "زيادة",
+  "use": "Plus button of a number field"
+ },
+ "a11y.less": {
+  "en": "Less",
+  "ar": "تقليل",
+  "use": "Minus button of a number field"
+ },
+ "a11y.view": {
+  "en": "3D picture of the home. The arrow keys turn it, plus and minus zoom.",
+  "ar": "صورة ثلاثية الأبعاد للبيت. الأسهم تدوّرها، وعلامتا + و− تقرّبانها وتبعدانها.",
+  "use": "Name of the 3D picture for screen readers"
+ },
+ "a11y.room": {
+  "en": "{name}, {w} by {l} m",
+  "ar": "{name}، {w} في {l} م",
+  "use": "Name of a room on the plan for screen readers"
+ },
+ "a11y.list": {
+  "en": "Rooms and furniture",
+  "ar": "الغرف والأثاث",
+  "use": "name of the hidden list next to the picture"
+ },
+ "a11y.item": {
+  "en": "{name}, {w} by {d} cm, {room}",
+  "ar": "{name}، {w} في {d} سم، {room}",
+  "use": "one piece in the hidden list"
+ },
+ "a11y.opening": {
+  "en": "{name}, {w} cm wide",
+  "ar": "{name}، العرض {w} سم",
+  "use": "one door or window in the hidden list"
+ },
+ "shared.title": {
+  "en": "Someone showed you this home",
+  "ar": "وصلك مخطط هذا البيت",
+  "use": "First visit through a link, in place of the headline"
+ },
+ "shared.text": {
+  "en": "Look around and walk through it. Nothing can be moved by accident here.",
+  "ar": "تفرّج عليه وتجوّل فيه، ولن يتحرّك شيء هنا بالخطأ.",
+  "use": "First visit through a link, sentence"
+ },
+ "shared.copy": {
+  "en": "Make my own copy",
+  "ar": "أنشئ نسخة لي"
+ },
+ "shared.tag": {
+  "en": "Opened from a link",
+  "ar": "مفتوح من رابط"
+ },
+ "shared.above": {
+  "en": "From above",
+  "ar": "من الأعلى"
+ },
+ "shared.broken": {
+  "en": "This link is not complete. Ask for it again, or ask for the file.",
+  "ar": "الرابط ناقص. اطلب إرساله مرة أخرى، أو اطلب الملف."
+ },
+ "shared.newer": {
+  "en": "This link was made with a newer version. Reload the page and open it again.",
+  "ar": "أُنشئ هذا الرابط بإصدار أحدث. حدّث الصفحة ثم افتحه مرة أخرى."
+ },
+ "shared.old": {
+  "en": "This browser is too old to open this link. Open it in another browser, or ask for the file.",
+  "ar": "هذا المتصفح قديم ولا يستطيع فتح الرابط. افتحه في متصفح آخر أو اطلب الملف.",
+  "use": "a link that arrives in a browser without the needed unpacking"
+ },
+ "way.ask": {
+  "en": "Will it get in?",
+  "ar": "هل تدخل القطعة؟",
+  "use": "Card of a piece, button. Only for pieces longer than 1 m. The Arabic always speaks of the piece (القطعة, feminine), so one form fits a sofa and a bed"
+ },
+ "way.spare": {
+  "en": "{n} cm to spare",
+  "ar": "يبقى {n} سم",
+  "use": "Beside every narrow place"
+ },
+ "way.play": {
+  "en": "Show the way",
+  "ar": "اعرض الطريق",
+  "use": "Button: the piece moves along its way once"
+ },
+ "way.sizes": {
+  "en": "Type the three sizes from the shop page.",
+  "ar": "اكتب المقاسات الثلاثة من صفحة المتجر."
+ },
+ "way.route": {
+  "en": "{a} to {b}",
+  "ar": "من {a} إلى {b}"
+ },
+ "way.clear": {
+  "en": "Clear width, door open",
+  "ar": "عرض الفتحة والباب مفتوح"
+ },
+ "way.measured": {
+  "en": "measured",
+  "ar": "قياس فعلي"
+ },
+ "way.guess": {
+  "en": "{n} cm is a guess. Nobody measured it.",
+  "ar": "{n} سم مجرد تقدير، لم يقِسه أحد."
+ },
+ "way.how": {
+  "en": "Open the door fully and measure from the leaf to the frame opposite.",
+  "ar": "افتح الباب إلى آخره، وقِس من الدرفة إلى الإطار المقابل."
+ },
+ "way.miss": {
+  "en": "{n} cm missing",
+  "ar": "ينقص {n} سم"
+ },
+ "way.play.stuck": {
+  "en": "Show where it gets stuck",
+  "ar": "اعرض أين تعلق"
+ },
+ "way.help": {
+  "en": "What could help",
+  "ar": "ما الذي قد يساعد"
+ },
+ "way.help.leaf": {
+  "en": "{door} off its hinges",
+  "ar": "فكّ درفة {door}"
+ },
+ "way.help.legs": {
+  "en": "Height without legs",
+  "ar": "الارتفاع بدون الأرجل"
+ },
+ "way.help.other": {
+  "en": "Through {door}",
+  "ar": "من {door}"
+ },
+ "way.help.measure": {
+  "en": "Measure {door} with the door open",
+  "ar": "قِس فتحة {door} والباب مفتوح"
+ },
+ "way.help.leaves": {
+  "en": "{doors} off their hinges",
+  "ar": "فكّ درف {doors}"
+ },
+ "way.help.legs.least": {
+  "en": "The legs come off: at least {n} cm lower",
+  "ar": "فكّ الأرجل: أقل ارتفاعًا بـ {n} سم على الأقل"
+ },
+ "way.help.none": {
+  "en": "Taking doors or legs off is not enough here.",
+  "ar": "فكّ الأبواب أو الأرجل لا يكفي هنا."
+ },
+ "way.then.in": {
+  "en": "then it gets in",
+  "ar": "عندها تدخل"
+ },
+ "way.then.tight": {
+  "en": "then it just gets in, {n} cm to spare",
+  "ar": "عندها تدخل بصعوبة، ويبقى {n} سم"
+ },
+ "way.then.yes": {
+  "en": "then it gets in, {n} cm to spare",
+  "ar": "عندها تدخل، ويبقى {n} سم"
+ },
+ "way.then.no": {
+  "en": "still stuck, {n} cm missing",
+  "ar": "تبقى عالقة، وينقص {n} سم"
+ },
+ "way.box": {
+  "en": "Every piece counts as a full box. Furniture on the way is moved aside.",
+  "ar": "تُحسب كل قطعة كصندوق كامل، ويُزاح الأثاث الذي في الطريق."
+ },
+ "way.wait": {
+  "en": "Looking for a way: {n} %",
+  "ar": "نبحث عن طريق: {n}٪"
+ },
+ "way.stop": {
+  "en": "Stop",
+  "ar": "أوقف"
+ },
+ "way.shop": {
+  "en": "Will a piece from a shop get in?",
+  "ar": "هل تدخل قطعة من المتجر؟"
+ },
+ "way.which": {
+  "en": "Which door does it come through?",
+  "ar": "من أي باب ستدخل؟",
+  "use": "only when more than one door leads outside"
+ },
+ "way.balcony": {
+  "en": "This door is on a balcony. You need a furniture lift from the street, and the railing is not checked.",
+  "ar": "هذا الباب على الشرفة، فتحتاج إلى رافعة أثاث من الشارع. ولم يُفحص درابزين الشرفة.",
+  "use": "under the way line, when the chosen door leads in from a balcony"
+ },
+ "way.parts": {
+  "en": "If it comes in parts, type the largest part. If it comes in a box, type the box.",
+  "ar": "إذا كانت تأتي على أجزاء فاكتب مقاس أكبر جزء، وإذا كانت في صندوق فاكتب مقاس الصندوق.",
+  "use": "under the three sizes"
+ },
+ "way.upright": {
+  "en": "It may not be tipped over, like a fridge",
+  "ar": "لا يجوز قلبها، مثل الثلاجة",
+  "use": "tick box under the three sizes"
+ },
+ "way.counted": {
+  "en": "What the answer counts on",
+  "ar": "على ماذا تعتمد النتيجة",
+  "use": "fold under the answer; open by itself as long as the width of a door is a guess"
+ },
+ "way.outside": {
+  "en": "Free space in front of the door",
+  "ar": "المساحة الخالية أمام الباب",
+  "use": "title of two fields in the fold"
+ },
+ "way.outside.along": {
+  "en": "Along the wall",
+  "ar": "على طول الجدار",
+  "use": "field"
+ },
+ "way.outside.away": {
+  "en": "Away from the wall",
+  "ar": "من الجدار إلى الأمام",
+  "use": "field"
+ },
+ "way.outside.help": {
+  "en": "In a block of flats the landing can be the tightest place. Measure it if it is small.",
+  "ar": "في العمارات قد تكون بسطة الدرج أمام الشقة أضيق مكان في الطريق، فقِسها إذا كانت صغيرة.",
+  "use": "under the two fields"
+ },
+ "way.ceiling": {
+  "en": "The piece may have to stand on its end on the way, so the ceiling counts. Measure it from floor to ceiling.",
+  "ar": "قد يلزم نقل القطعة واقفة على طرفها، لذلك يهمّ ارتفاع السقف. قِسه من الأرض إلى السقف.",
+  "use": "Under the answer, with the field \"Ceiling height\", as soon as a way has the piece on its end; stays until the card is closed"
+ },
+ "way.help.tipped": {
+  "en": "If it may be tipped over after all",
+  "ar": "إذا أمكن قلبها",
+  "use": "row under What could help; only when the tick box is on"
+ },
+ "way.place": {
+  "en": "Place it in {room}",
+  "ar": "ضعها في {room}",
+  "use": "Button under the answer for a piece from a shop that is not in the home yet"
+ },
+ "majlis.walls": {
+  "en": "Choose the walls",
+  "ar": "اختر الجدران",
+  "use": "Card of the majlis seating, over the small room"
+ },
+ "majlis.wall": {
+  "en": "Wall {n} of 4",
+  "ar": "الجدار {n} من 4",
+  "use": "Majlis, for screen readers"
+ },
+ "majlis.seat": {
+  "en": "Seat height",
+  "ar": "ارتفاع المقعد",
+  "use": "Majlis, number field"
+ },
+ "majlis.person": {
+  "en": "Per person",
+  "ar": "لكل شخص",
+  "use": "Majlis, number field: width for one person"
+ },
+ "majlis.length": {
+  "en": "{n} m along the walls",
+  "ar": "{n} م على طول الجدران",
+  "use": "Majlis, result"
+ },
+ "majlis.people": {
+  "en": {
+   "one": "Room for about one person",
+   "other": "Room for about {n} people"
+  },
+  "ar": {
+   "one": "تتسع لشخص واحد تقريبًا",
+   "two": "تتسع لشخصين تقريبًا",
+   "few": "تتسع لنحو {n} أشخاص",
+   "many": "تتسع لنحو {n} شخصًا",
+   "other": "تتسع لنحو {n} شخص"
+  },
+  "use": "Majlis, result"
+ },
+ "majlis.note": {
+  "en": "Shops may count corners in another way. Ask before you order.",
+  "ar": "قد تحسب المحلات الزوايا بطريقة مختلفة، فاسأل قبل أن تطلب.",
+  "use": "Majlis, small"
+ },
+ "check.title": {
+  "en": "One long size",
+  "ar": "قياس طويل"
+ },
+ "check.tape": {
+  "en": "Your tape says",
+  "ar": "قراءة الشريط"
+ },
+ "check.plan": {
+  "en": "The plan says",
+  "ar": "في المخطط"
+ },
+ "check.same": {
+  "en": "The plan and your tape agree.",
+  "ar": "المخطط يطابق قياسك."
+ },
+ "check.near": {
+  "en": {
+   "by": "k",
+   "one": "{n} cm apart. That is normal.",
+   "other": "{n} cm apart. That is normal over {k} parts."
+  },
+  "ar": {
+   "by": "k",
+   "one": "الفرق {n} سم، وهذا طبيعي.",
+   "two": "الفرق {n} سم، وهذا طبيعي لمسافة من جزأين.",
+   "few": "الفرق {n} سم، وهذا طبيعي لمسافة من {k} أجزاء.",
+   "many": "الفرق {n} سم، وهذا طبيعي لمسافة من {k} جزءًا.",
+   "other": "الفرق {n} سم، وهذا طبيعي لمسافة من {k} جزء."
+  }
+ },
+ "check.short": {
+  "en": {
+   "one": "1 cm is missing on this way",
+   "other": "{n} cm are missing on this way"
+  },
+  "ar": "ينقص {n} سم على هذا الخط"
+ },
+ "check.long": {
+  "en": "{n} cm too much on this way",
+  "ar": "يزيد {n} سم على هذا الخط"
+ },
+ "check.first": {
+  "en": "Measure {what} first. {why}",
+  "ar": "ابدأ بقياس {what}. {why}"
+ },
+ "check.why.drawn": {
+  "en": "Nobody typed this size yet.",
+  "ar": "لم يُكتب هذا المقاس بعد."
+ },
+ "check.why.wall": {
+  "en": "This thickness is a guess.",
+  "ar": "هذه السماكة تقديرية."
+ },
+ "check.why.longest": {
+  "en": "All sizes are typed, so start with the longest one.",
+  "ar": "كل المقاسات مكتوبة، فابدأ بأطولها."
+ },
+ "check.width": {
+  "en": "the width of {room}",
+  "ar": "عرض {room}"
+ },
+ "check.length": {
+  "en": "the length of {room}",
+  "ar": "طول {room}"
+ },
+ "check.wall": {
+  "en": "the wall between {a} and {b}",
+  "ar": "الجدار بين {a} و{b}"
+ },
+ "check.guess": {
+  "en": "a guess",
+  "ar": "تقدير"
+ },
+ "check.add": {
+  "en": "Give the {n} cm to {room}",
+  "ar": "أضف {n} سم إلى {room}"
+ },
+ "check.cut": {
+  "en": "Take the {n} cm from {room}",
+  "ar": "اخصم {n} سم من {room}"
+ },
+ "light.from": {
+  "en": "The sun comes from",
+  "ar": "جهة الشمس"
+ },
+ "light.height": {
+  "en": "Height of the sun",
+  "ar": "ارتفاع الشمس"
+ },
+ "light.sun": {
+  "en": "Strength of the sun",
+  "ar": "قوة الشمس"
+ },
+ "light.sky": {
+  "en": "Strength of the sky",
+  "ar": "قوة ضوء السماء"
+ },
+ "light.exposure": {
+  "en": "Brightness of the picture",
+  "ar": "سطوع الصورة"
+ },
+ "light.lamps": {
+  "en": "Lamps",
+  "ar": "المصابيح"
+ },
+ "light.lamps.auto": {
+  "en": "with the evening",
+  "ar": "مع المساء"
+ },
+ "light.lamps.on": {
+  "en": "on",
+  "ar": "مضاءة"
+ },
+ "light.lamps.off": {
+  "en": "off",
+  "ar": "مطفأة"
+ },
+ "light.level": {
+  "en": "Strength of all lamps",
+  "ar": "قوة كل المصابيح"
+ },
+ "light.back": {
+  "en": "Back to the usual light",
+  "ar": "ارجع إلى الإضاءة المعتادة"
+ },
+ "lamp.on": {
+  "en": "The lamp is on",
+  "ar": "المصباح مضاء"
+ },
+ "lamp.strength": {
+  "en": "Strength",
+  "ar": "قوة الضوء"
+ },
+ "lamp.warm": {
+  "en": "Warm or cool",
+  "ar": "دافئ أو بارد"
+ },
+ "design.name": {
+  "en": "Name of the design",
+  "ar": "اسم التصميم"
+ },
+ "design.copy": {
+  "en": "Copy this design",
+  "ar": "انسخ هذا التصميم"
+ },
+ "design.empty": {
+  "en": "Start with empty rooms",
+  "ar": "ابدأ بغرف فارغة"
+ },
+ "design.remove": {
+  "en": "Remove this design",
+  "ar": "احذف هذا التصميم"
+ },
+ "design.removed": {
+  "en": "{name} removed",
+  "ar": "حُذف التصميم"
+ },
+ "fav.add": {
+  "en": "Keep as a favourite",
+  "ar": "أضف إلى المفضلة"
+ },
+ "fav.drop": {
+  "en": "No longer a favourite",
+  "ar": "أزل من المفضلة"
+ },
+ "fav.only": {
+  "en": "Favourites",
+  "ar": "المفضلة"
+ },
+ "fav.none": {
+  "en": "No favourites yet. Press the star on a piece or a material.",
+  "ar": "لا يوجد شيء في المفضلة بعد. اضغط على النجمة بجانب القطعة أو الخامة."
+ },
+ "paint.style": {
+  "en": "A look for the whole home",
+  "ar": "طابع واحد للبيت كله"
+ },
+ "paint.size": {
+  "en": "Size of one tile",
+  "ar": "مقاس البلاطة الواحدة"
+ },
+ "paint.turn": {
+  "en": "Turn the pattern",
+  "ar": "دوّر النقشة"
+ },
+ "paint.pattern": {
+  "en": "How it is laid",
+  "ar": "طريقة الرصف"
+ },
+ "paint.joint": {
+  "en": "Joint",
+  "ar": "الفاصل بين البلاط"
+ },
+ "paint.joint.colour": {
+  "en": "Colour of the joint",
+  "ar": "لون الفاصل"
+ },
+ "paint.rough": {
+  "en": "Matt or shiny",
+  "ar": "مطفي أو لامع"
+ },
+ "paint.relief": {
+  "en": "Depth of the surface",
+  "ar": "بروز السطح"
+ },
+ "paint.metal": {
+  "en": "Metal",
+  "ar": "لمعة معدنية"
+ },
+ "paint.glass": {
+  "en": "See-through",
+  "ar": "الشفافية"
+ },
+ "paint.code": {
+  "en": "Colour code",
+  "ar": "رمز اللون"
+ },
+ "paint.image": {
+  "en": "Your own picture",
+  "ar": "صورة خاصة بك"
+ },
+ "paint.image.width": {
+  "en": "Real width of the picture",
+  "ar": "العرض الحقيقي للصورة"
+ },
+ "paint.back": {
+  "en": "Back to plain",
+  "ar": "ارجع إلى الأصل"
+ },
+ "paint.wall": {
+  "en": "Wall",
+  "ar": "الجدار"
+ },
+ "paint.floor": {
+  "en": "Floor",
+  "ar": "الأرضية"
+ },
+ "paint.ceiling": {
+  "en": "Ceiling",
+  "ar": "السقف"
+ },
+ "paint.one": {
+  "en": "This wall",
+  "ar": "هذا الجدار"
+ },
+ "paint.room": {
+  "en": "This room",
+  "ar": "هذه الغرفة"
+ },
+ "paint.home": {
+  "en": "Whole home",
+  "ar": "كل البيت"
+ },
+ "paint.material": {
+  "en": "Material",
+  "ar": "الخامة"
+ },
+ "paint.paint": {
+  "en": "Paint",
+  "ar": "دهان"
+ },
+ "paint.plaster": {
+  "en": "Plaster",
+  "ar": "لياسة"
+ },
+ "paint.stripes": {
+  "en": "Stripes",
+  "ar": "مقلّم"
+ },
+ "paint.lattice": {
+  "en": "Pattern",
+  "ar": "منقوش"
+ },
+ "paint.tile": {
+  "en": "Tiles",
+  "ar": "بلاط"
+ },
+ "paint.wood": {
+  "en": "Wood",
+  "ar": "خشب"
+ },
+ "paint.stone": {
+  "en": "Stone",
+  "ar": "حجر"
+ },
+ "paint.concrete": {
+  "en": "Concrete",
+  "ar": "خرسانة"
+ },
+ "paint.own": {
+  "en": "Own colour",
+  "ar": "لون خاص بك"
+ },
+ "paint.more": {
+  "en": "All materials",
+  "ar": "كل الخامات"
+ },
+ "paint.find": {
+  "en": "Find a colour or a material",
+  "ar": "ابحث عن لون أو خامة",
+  "use": "Search field above all materials"
+ },
+ "own.hang": {
+  "en": "Click the wall where the picture should hang.",
+  "ar": "اضغط على الجدار الذي تريد تعليق الصورة عليه."
+ },
+ "own.hang.touch": {
+  "en": "Tap the wall where the picture should hang.",
+  "ar": "اضغط على الجدار الذي تريد تعليق الصورة عليه."
+ },
+ "own.stay": {
+  "en": "It stays on your device, inside your plan.",
+  "ar": "تبقى على جهازك داخل مخططك."
+ },
+ "own.picture.wrong": {
+  "en": "This picture cannot be opened. Use a JPG, PNG or WebP file.",
+  "ar": "لا يمكن فتح هذه الصورة. استعمل ملف JPG أو PNG أو WebP."
+ },
+ "own.model.wrong": {
+  "en": "This 3D model cannot be opened. Use a GLB file.",
+  "ar": "لا يمكن فتح هذا المجسّم. استعمل ملف GLB."
+ },
+ "own.large": {
+  "en": "This file is larger than {n} MB.",
+  "ar": "حجم هذا الملف أكبر من {n} ميغابايت."
+ },
+ "set.m": {
+  "en": "metres",
+  "ar": "متر"
+ },
+ "set.cm": {
+  "en": "centimetres",
+  "ar": "سنتيمتر"
+ },
+ "set.mm": {
+  "en": "millimetres",
+  "ar": "ملّيمتر"
+ },
+ "set.fast": {
+  "en": "fast",
+  "ar": "سريعة"
+ },
+ "set.normal": {
+  "en": "normal",
+  "ar": "عادية"
+ },
+ "set.best": {
+  "en": "best",
+  "ar": "عالية"
+ },
+ "set.rate": {
+  "en": {
+   "one": "1 picture per second",
+   "other": "{n} pictures per second"
+  },
+  "ar": {
+   "few": "{n} صور في الثانية",
+   "other": "{n} صورة في الثانية"
+  }
+ },
+ "set.step": {
+  "en": "Step when you drag",
+  "ar": "خطوة السحب"
+ },
+ "set.walls": {
+  "en": "Walls in the model",
+  "ar": "الجدران في المجسّم"
+ },
+ "set.walls.low": {
+  "en": "low in front",
+  "ar": "منخفضة من الأمام"
+ },
+ "set.walls.full": {
+  "en": "whole",
+  "ar": "كاملة"
+ },
+ "walkset.way": {
+  "en": "How you walk",
+  "ar": "طريقة التجوّل"
+ },
+ "walkset.click": {
+  "en": "Click the floor, drag to look",
+  "ar": "اضغط على الأرض واسحب لتنظر"
+ },
+ "walkset.game": {
+  "en": "Keys and mouse, as in a game",
+  "ar": "لوحة المفاتيح والفأرة كما في الألعاب"
+ },
+ "walkset.thumbs": {
+  "en": "Two thumbs",
+  "ar": "بالإبهامين"
+ },
+ "walkset.eye": {
+  "en": "Eye height",
+  "ar": "ارتفاع العين"
+ },
+ "walkset.speed": {
+  "en": "Walking speed",
+  "ar": "سرعة المشي"
+ },
+ "walkset.look": {
+  "en": "Looking speed",
+  "ar": "سرعة الالتفات"
+ },
+ "walkset.steps": {
+  "en": "Move a little with every step",
+  "ar": "اهتزاز خفيف مع كل خطوة"
+ },
+ "walkset.map": {
+  "en": "Small plan",
+  "ar": "المخطط الصغير"
+ },
+ "walkset.body": {
+  "en": "Width of your body",
+  "ar": "عرض جسمك",
+  "use": "slider under Walking: a narrower or wider walker"
+ },
+ "rooms.inside": {
+  "en": "Inside",
+  "ar": "المساحة الداخلية"
+ },
+ "rooms.outside": {
+  "en": "Outside",
+  "ar": "المساحة الخارجية"
+ },
+ "rooms.count": {
+  "en": "Doors: {doors}, windows: {windows}",
+  "ar": "الأبواب: {doors}، النوافذ: {windows}"
+ },
+ "rooms.outer": {
+  "en": "Outer walls",
+  "ar": "سماكة الجدران الخارجية"
+ },
+ "rooms.inner": {
+  "en": "Inner walls",
+  "ar": "سماكة الجدران الداخلية"
+ },
+ "rooms.inner.help": {
+  "en": "A new number counts for the walls that you draw from now on.",
+  "ar": "الرقم الجديد يسري على الجدران التي ترسمها من الآن."
+ },
+ "keys.turn": {
+  "en": "Turn the home",
+  "ar": "تدوير البيت"
+ },
+ "keys.zoom": {
+  "en": "Closer, further away, show all",
+  "ar": "تقريب، إبعاد، عرض الكل"
+ },
+ "keys.move": {
+  "en": "Move by 10 cm, with Shift by 1 cm",
+  "ar": "تحريك 10 سم، ومع Shift سنتيمترًا واحدًا"
+ },
+ "keys.piece": {
+  "en": "Turn, copy, remove the piece",
+  "ar": "تدوير القطعة ونسخها وحذفها"
+ },
+ "keys.show": {
+  "en": "Show the selected piece",
+  "ar": "إظهار القطعة المحددة",
+  "use": "F"
+ },
+ "keys.undo": {
+  "en": "Undo, redo",
+  "ar": "تراجع وإعادة"
+ },
+ "keys.save": {
+  "en": "Save a file",
+  "ar": "حفظ نسخة في ملف"
+ },
+ "keys.esc": {
+  "en": "Close, or let go of the selection",
+  "ar": "إغلاق، أو إلغاء التحديد"
+ },
+ "keys.walk": {
+  "en": "Walk and turn",
+  "ar": "المشي والالتفات"
+ },
+ "keys.side": {
+  "en": "Walk and step aside",
+  "ar": "المشي والخطو جانبًا"
+ },
+ "keys.door": {
+  "en": "Open or close the door in front of you",
+  "ar": "فتح الباب الذي أمامك أو إغلاقه"
+ },
+ "keys.lamps": {
+  "en": "All lamps on or off",
+  "ar": "إضاءة كل المصابيح أو إطفاؤها",
+  "use": "L"
+ },
+ "keys.front": {
+  "en": "Back to the front door",
+  "ar": "العودة إلى باب البيت",
+  "use": "R while walking"
+ },
+ "keys.film": {
+  "en": "Play or pause the film",
+  "ar": "تشغيل عرض الطريق أو إيقافه"
+ },
+ "open.changed": {
+  "en": "Opened, but some things were left out: {list}",
+  "ar": "فُتح المخطط، لكن بعض الأشياء لم تُنقل: {list}"
+ },
+ "open.drop": {
+  "en": "Drop the plan file here",
+  "ar": "أفلت ملف المخطط هنا"
+ },
+ "offline.ready": {
+  "en": "From now on this page opens without the internet too.",
+  "ar": "من الآن تفتح هذه الصفحة بدون إنترنت أيضًا."
+ },
+ "update.ready": {
+  "en": "A new version is ready. It opens the next time you come.",
+  "ar": "يوجد إصدار جديد، وسيفتح في زيارتك القادمة."
+ },
+ "film.play": {
+  "en": "Play",
+  "ar": "تشغيل"
+ },
+ "film.pause": {
+  "en": "Pause",
+  "ar": "إيقاف مؤقت"
+ },
+ "film.next": {
+  "en": "Next tight place",
+  "ar": "المكان الضيّق التالي"
+ },
+ "film.before": {
+  "en": "Tight place before",
+  "ar": "المكان الضيّق السابق"
+ },
+ "film.close": {
+  "en": "Back to the answer",
+  "ar": "العودة إلى النتيجة"
+ },
+ "film.flip": {
+  "en": "On its back from here",
+  "ar": "اقلبها على ظهرها هنا"
+ },
+ "film.turn": {
+  "en": "Turn it here",
+  "ar": "أدِرها هنا"
+ },
+ "door.clear.none": {
+  "en": "Nobody measured it. We count on {n} cm.",
+  "ar": "لم يُقَس بعد، ونحسبه {n} سم."
+ },
+ "door.clear.wide": {
+  "en": "The opening in the plan is only {n} cm wide.",
+  "ar": "الفتحة في المخطط عرضها {n} سم فقط.",
+  "use": "Under the field, when more was typed than the opening in the plan. The number stays in the field"
+ },
+ "door.clear.widen": {
+  "en": "Make it {n} cm wide",
+  "ar": "وسّعها إلى {n} سم",
+  "use": "Button beside this sentence. {n} comes from openingFor()"
+ },
+ "door.open": {
+  "en": "Open",
+  "ar": "افتح",
+  "use": "button in the card of a door"
+ },
+ "door.shut": {
+  "en": "Close",
+  "ar": "أغلق",
+  "use": "button in the card of a door"
+ },
+ "share.text": {
+  "en": "The whole home is inside this link, so whoever has it can see your home. No server gets it: a browser never sends the part after the #.",
+  "ar": "البيت كله داخل هذا الرابط، وكل من يصله يستطيع أن يراه. ولا يصل إلى أي خادم، فالمتصفح لا يرسل ما بعد علامة #."
+ },
+ "share.send": {
+  "en": "Send",
+  "ar": "أرسل"
+ },
+ "share.left": {
+  "en": "Not inside: your own pictures and 3D models, notes, prices and other designs.",
+  "ar": "لا يشمل الرابط صورك ومجسّماتك الخاصة، ولا الملاحظات والأسعار، ولا التصاميم الأخرى."
+ },
+ "share.qr": {
+  "en": "Or let another phone scan it",
+  "ar": "أو امسحه بكاميرا جوال آخر"
+ },
+ "share.long": {
+  "en": "This link is long. Some apps cut long links, so send the file as well.",
+  "ar": "هذا الرابط طويل، وبعض التطبيقات تقصّ الروابط الطويلة، فأرسل الملف أيضًا."
+ },
+ "share.file": {
+  "en": "Save it as a file instead",
+  "ar": "احفظه في ملف بدلًا من ذلك"
+ },
+ "share.toolong": {
+  "en": "This home is too big for a link. Send the file instead.",
+  "ar": "هذا البيت أكبر من أن يتسع له رابط. أرسل الملف بدلًا منه."
+ },
+ "share.qr.big": {
+  "en": "This home is too big for a code. Send the link.",
+  "ar": "هذا البيت أكبر من أن يتسع له رمز. أرسل الرابط.",
+  "use": "in place of the code"
+ },
+ "more.light": {
+  "en": "Light",
+  "ar": "الإضاءة"
+ },
+ "more.day": {
+  "en": "Day",
+  "ar": "نهار"
+ },
+ "more.evening": {
+  "en": "Evening",
+  "ar": "مساء"
+ },
+ "more.night": {
+  "en": "Night",
+  "ar": "ليل"
+ },
+ "more.byhand": {
+  "en": "Sun, sky and lamps by hand",
+  "ar": "الشمس والسماء والمصابيح يدويًا"
+ },
+ "more.designs": {
+  "en": "Designs for this home",
+  "ar": "تصاميم هذا البيت"
+ },
+ "more.design.a": {
+  "en": "First idea",
+  "ar": "الفكرة الأولى"
+ },
+ "more.design.b": {
+  "en": "With a bigger table",
+  "ar": "مع طاولة أكبر"
+ },
+ "more.design.add": {
+  "en": "Another design",
+  "ar": "تصميم آخر"
+ },
+ "more.export": {
+  "en": "Save as",
+  "ar": "احفظ بصيغة أخرى"
+ },
+ "more.picture": {
+  "en": "Picture",
+  "ar": "صورة"
+ },
+ "more.drawing": {
+  "en": "Drawing",
+  "ar": "مخطط"
+ },
+ "more.list": {
+  "en": "List",
+  "ar": "قائمة"
+ },
+ "more.model": {
+  "en": "3D model",
+  "ar": "مجسّم"
+ },
+ "more.own": {
+  "en": "Your own things",
+  "ar": "أشياؤك الخاصة"
+ },
+ "more.own.picture": {
+  "en": "Picture on a wall",
+  "ar": "صورة على الجدار"
+ },
+ "more.own.model": {
+  "en": "3D model (GLB)",
+  "ar": "مجسّم ‎(GLB)"
+ },
+ "more.set": {
+  "en": "Settings",
+  "ar": "الإعدادات"
+ },
+ "more.units": {
+  "en": "Units",
+  "ar": "الوحدات"
+ },
+ "more.names": {
+  "en": "Names in the picture",
+  "ar": "الأسماء على الصورة"
+ },
+ "more.quality": {
+  "en": "Picture quality",
+  "ar": "جودة الصورة"
+ },
+ "more.auto": {
+  "en": "automatic",
+  "ar": "تلقائية"
+ },
+ "more.on": {
+  "en": "on",
+  "ar": "ظاهرة"
+ },
+ "more.walk": {
+  "en": "Walking",
+  "ar": "التجوّل"
+ },
+ "more.rooms": {
+  "en": "Rooms and areas",
+  "ar": "الغرف والمساحات"
+ },
+ "more.keys": {
+  "en": "Keys",
+  "ar": "أزرار لوحة المفاتيح"
+ }
+}

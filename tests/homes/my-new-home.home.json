@@ -1,0 +1,64 @@
+{
+  "format": "home-plan",
+  "version": 1,
+  "unit": "cm",
+  "name": "",
+  "ceiling": 300,
+  "walls": { "outer": 15, "inner": 15 },
+  "rooms": [
+    { "id": "living", "use": "living", "corners": [[0, 0], [520, 0], [520, 390], [0, 390]], "typed": [0] },
+    { "id": "kitchen", "use": "kitchen", "corners": [[535, 0], [805, 0], [805, 390], [535, 390]] },
+    { "id": "bath", "use": "bathroom", "corners": [[625, 405], [805, 405], [805, 645], [625, 645]] },
+    { "id": "bed", "use": "bedroom", "corners": [[0, 405], [380, 405], [380, 745], [0, 745]] },
+    { "id": "hall", "use": "entrance", "corners": [[395, 405], [610, 405], [610, 645], [395, 645]] }
+  ],
+  "doors": [
+    { "id": "d1", "kind": "open", "from": [520, 113], "to": [520, 293], "height": 230 },
+    { "id": "d2", "kind": "open", "from": [413, 390], "to": [513, 390], "height": 230 },
+    { "id": "d3", "kind": "swing", "from": [380, 448], "to": [380, 535], "height": 210, "hinge": "from", "opens": "west" },
+    { "id": "d4", "kind": "swing", "from": [610, 427], "to": [610, 508], "height": 210, "hinge": "from", "opens": "east" },
+    { "id": "d5", "kind": "swing", "from": [448, 645], "to": [543, 645], "height": 215, "hinge": "from", "opens": "north", "clearWidth": 91 }
+  ],
+  "windows": [
+    { "id": "w1", "from": [153, 0], "to": [353, 0], "sill": 85, "top": 230 },
+    { "id": "w2", "from": [593, 0], "to": [723, 0], "sill": 105, "top": 220 },
+    { "id": "w3", "from": [0, 493], "to": [0, 653], "sill": 90, "top": 230 },
+    { "id": "w4", "from": [805, 493], "to": [805, 563], "sill": 150, "top": 210 }
+  ],
+  "fixtures": [
+    { "id": "sink", "kind": "kitchen-sink", "corner": [619, 0], "size": [100, 62], "back": "north" },
+    { "id": "toilet", "kind": "toilet", "corner": [736, 569], "size": [66, 38], "back": "east" },
+    { "id": "basin", "kind": "basin", "corner": [639, 596], "size": [80, 46], "back": "south" }
+  ],
+  "designs": [
+    {
+      "light": "day",
+      "furniture": [
+        { "item": "fridge", "at": [569, 35], "size": [62, 186, 66] },
+        { "item": "base-cabinet", "at": [610, 31], "size": [18, 90, 62] },
+        { "item": "base-cabinet", "at": [728, 31], "size": [18, 90, 62] },
+        { "item": "cooker", "at": [771, 31], "size": [68, 90, 62] },
+        { "item": "dining-table-round", "at": [688, 279], "size": [110, 74, 110] },
+        { "item": "dining-chair", "at": [688, 207], "size": [48, 79, 50] },
+        { "item": "dining-chair", "at": [688, 351], "turn": 180, "size": [48, 79, 50] },
+        { "item": "dining-chair", "at": [761, 281], "turn": 268, "size": [48, 79, 50] },
+        { "item": "bed-double", "at": [108, 579], "turn": 90, "size": [166, 100, 210] },
+        { "item": "nightstand", "at": [24, 471], "turn": 90, "size": [46, 50, 40] },
+        { "item": "nightstand", "at": [24, 687], "turn": 90, "size": [46, 50, 40] },
+        { "item": "table-lamp", "at": [23, 471], "up": 50, "size": [26, 42, 26] },
+        { "item": "table-lamp", "at": [23, 687], "up": 50, "size": [26, 42, 26] },
+        { "item": "rug", "at": [213, 579], "size": [150, 1, 230] },
+        { "item": "chest", "at": [353, 655], "turn": 270, "size": [130, 78, 44] },
+        { "item": "plant-small", "at": [353, 698], "up": 78, "size": [26, 34, 26] },
+        { "item": "washing-machine", "at": [773, 491], "turn": 270, "size": [60, 85, 60] },
+        { "item": "sofa-3", "at": [255, 49], "size": [228, 83, 95] },
+        { "item": "rug", "at": [255, 179], "size": [250, 1, 180] },
+        { "item": "coffee-table-round", "at": [255, 168], "turn": 20, "size": [95, 36, 95] },
+        { "item": "armchair", "at": [79, 183], "turn": 96, "size": [82, 78, 84] },
+        { "item": "bookshelf", "at": [18, 303], "turn": 90, "size": [90, 190, 32] },
+        { "item": "floor-lamp", "at": [105, 35], "size": [42, 155, 42] },
+        { "item": "plant", "at": [43, 49], "size": [72, 150, 72] }
+      ]
+    }
+  ]
+}
