@@ -98,6 +98,14 @@ test('at an end of the home a tape goes through one outer wall, not along the co
   }
 });
 
+test('behind both ends of a tape lies a room, so that a change elsewhere cannot take the long size away', () => {
+  // the wall of the lower room goes 20 cm further to the right than the room itself, and a line through this corner meets no room there
+  const home = plan({ walls: { outer: 20, inner: 10 }, rooms: [room('a', box(0, 0, 300, 300)), room('b', box(0, 600, 250, 900))] });
+  for (const x of [250, 255, 259]) assert.deepEqual(snapCheck(home, [x, -50], [x, 590]), { from: [249, -20], to: [249, 580] }, `at ${x}`);
+  const { plan: next, id } = measured(home, [255, -50], [255, 590], 600);
+  assert.deepEqual(addRoom(next, { use: 'other', corners: box(-400, 0, -100, 300) }).plan.checks, [{ id, from: [249, -20], to: [249, 580], cm: 600 }]);
+});
+
 test('the narrowest part of a room that a long size can cross is as narrow as the shortest long size', () => {
   for (const [wide, found] of [[29, null], [30, { from: [200, 350], to: [230, 350] }]] as const) {
     const home = plan({ rooms: [room('a', [[0, 0], [400, 0], [400, 300], [200 + wide, 300], [200 + wide, 400], [200, 400], [200, 300], [0, 300]])] });

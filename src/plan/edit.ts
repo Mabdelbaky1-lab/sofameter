@@ -5,7 +5,7 @@
 // not check the result: pass it to checkPlan(), or to setPlan() of the store, which refuses a plan with errors.
 import type { DoorKind, FixtureKind, Plan, PlanDoor, PlanFixture, PlanRoom, PlanWindow, Point, Rect, RoomUse, Side } from './types.ts';
 import { emptyPlan } from './types.ts';
-import { carryChecks, roomOfFixture, withChecks, withRooms, type Edit } from './carry.ts';
+import { roomOfFixture, withOuterWalls, withRooms, type Edit } from './carry.ts';
 import { checkPlan, fixtureRect, hasErrors } from './check.ts';
 import { shiftInside } from './follow.ts';
 import { buildCells, layoutOf, seatOpening, traceCells } from './layout.ts';
@@ -311,16 +311,9 @@ export const newHomePlan = (): Plan => ({
 
 /** Name, ceiling height and wall thickness of the home. A new inner thickness counts for walls drawn from now on. */
 export function setHome(plan: Plan, patch: { name?: string; ceiling?: number; outer?: number; inner?: number }): Edit {
-  const seated = patch.outer === undefined ? plan : onFaces(plan);
-  const next: Plan = {
-    ...seated,
-    name: patch.name === undefined ? plan.name : cleanText(patch.name),
-    ceiling: patch.ceiling ?? plan.ceiling,
-    walls: { outer: patch.outer ?? plan.walls.outer, inner: patch.inner ?? plan.walls.inner },
-  };
-  if (!plan.checks || next.walls.outer === plan.walls.outer) return same(next);
-  const { checks, dropped } = carryChecks(plan, next);
-  return { plan: withChecks(next, checks), dropped };
+  const { ceiling = plan.ceiling, inner = plan.walls.inner, outer = plan.walls.outer } = patch;
+  const next: Plan = { ...plan, name: patch.name === undefined ? plan.name : cleanText(patch.name), ceiling, walls: { ...plan.walls, inner } };
+  return outer === plan.walls.outer ? same(next) : withOuterWalls(next, outer);
 }
 
 /** Where the walk starts, and the compass direction of the first look (0 = north, 90 = east). `null` starts at the door again. */
@@ -328,18 +321,4 @@ export function setStart(plan: Plan, start: { at: Point; look: number } | null):
   const next = { ...plan };
   if (start) next.start = { at: start.at, look: ((Math.round(start.look) % 360) + 360) % 360 }; else delete next.start;
   return same(next);
-}
-
-/** Moves the line of every door and window from inside the wall to the face of a room, so that the wall may change its thickness. */
-function onFaces(plan: Plan): Plan {
-  const layout = layoutOf(plan);
-  const put = <T extends PlanDoor | PlanWindow>(o: T): T => {
-    const seat = seatOpening(layout, o.from, o.to);
-    if (typeof seat === 'string') return o;
-    const line = seat.sideA >= 0 ? seat.faceA : seat.faceB, axis = seat.axis === 'x' ? 1 : 0;
-    const from = [...o.from] as Point, to = [...o.to] as Point;
-    from[axis] = line; to[axis] = line;
-    return { ...o, from, to };
-  };
-  return { ...plan, doors: plan.doors.map(put), windows: plan.windows.map(put) };
 }

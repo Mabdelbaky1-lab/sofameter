@@ -5,7 +5,7 @@ import { fixtureRect } from './check.ts';
 import { followRoom, shiftInside } from './follow.ts';
 import { WALL, layoutOf, seatOpening, type Layout, type Seat } from './layout.ts';
 import { edgesOf, insideOutline, runsAlongX, type Edge } from './outline.ts';
-import { axisOf, nearestLine, stretchesOn, wayOf, type Axis, type Stretch } from './way.ts';
+import { axisOf, nearestLine, roomsAt, stretchesOn, wayOf, type Axis, type Held, type Stretch } from './way.ts';
 
 export interface Edit {
   plan: Plan;
@@ -59,12 +59,7 @@ export function withRooms(plan: Plan, rooms: PlanRoom[], touched: Set<string>): 
     const found = place && slide(bare, seat, place, rooms, plan, taken);
     if (!found) { dropped.push(o.id); return []; }
     taken.push(found);
-    if (found.faceA === seat.faceA && found.faceB === seat.faceB && found.s0 === seat.s0) return [o];
-    // an opening that was drawn on one face of the wall stays on that face
-    const was = lineOf(o), line = was === seat.faceA ? found.faceA : was === seat.faceB ? found.faceB : found.line;
-    const flipped = seat.axis === 'x' ? o.from[0] > o.to[0] : o.from[1] > o.to[1];
-    const low: Point = seat.axis === 'x' ? [found.s0, line] : [line, found.s0], high: Point = seat.axis === 'x' ? [found.s1, line] : [line, found.s1];
-    return [{ ...o, from: flipped ? high : low, to: flipped ? low : high }];
+    return [put(o, seat, found)];
   };
   next.doors = plan.doors.flatMap(carry);
   next.windows = plan.windows.flatMap(carry);
@@ -72,7 +67,35 @@ export function withRooms(plan: Plan, rooms: PlanRoom[], touched: Set<string>): 
   return { plan: withChecks(next, checks), dropped: [...dropped, ...lost] };
 }
 
-const lineOf = (o: PlanDoor | PlanWindow): number => (o.from[0] === o.to[0] ? o.from[0] : o.from[1]);
+/**
+ * The walls around the home get another thickness. A door or window that the thicker wall around a corner would cover goes aside, as long as
+ * it stays between the same rooms. When there is no such place it stays where it is, and checkPlan() says that the wall covers it.
+ */
+export function withOuterWalls(plan: Plan, outer: number): Edit {
+  const next: Plan = { ...plan, walls: { ...plan.walls, outer } }, oldLayout = layoutOf(plan), bare = layoutOf({ ...next, doors: [], windows: [] });
+  const corners = new Map(plan.rooms.map(r => [r.id, r.corners])), taken: Seat[] = [];
+  const carry = <T extends PlanDoor | PlanWindow>(o: T): T => {
+    const seat = seatOpening(oldLayout, o.from, o.to), place = typeof seat !== 'string' && newPlace(plan, seat, corners, corners, new Set());
+    if (typeof seat === 'string' || !place) return o;
+    const found = slide(bare, seat, place, plan.rooms, plan, taken);
+    if (!found || (found.s0 !== seat.s0 && (found.sideA !== seat.sideA || found.sideB !== seat.sideB))) return o;
+    taken.push(found);
+    return put(o, seat, found);
+  };
+  next.doors = plan.doors.map(carry);
+  next.windows = plan.windows.map(carry);
+  const { checks, dropped } = carryChecks(plan, next);
+  return { plan: withChecks(next, checks), dropped };
+}
+
+/** An opening at its new place. One that was drawn on one face of the wall stays on that face. */
+function put<T extends PlanDoor | PlanWindow>(o: T, old: Seat, found: Seat & { line: number }): T {
+  if (found.faceA === old.faceA && found.faceB === old.faceB && found.s0 === old.s0) return o;
+  const was = o.from[0] === o.to[0] ? o.from[0] : o.from[1], line = was === old.faceA ? found.faceA : was === old.faceB ? found.faceB : found.line;
+  const flipped = old.axis === 'x' ? o.from[0] > o.to[0] : o.from[1] > o.to[1];
+  const low: Point = old.axis === 'x' ? [found.s0, line] : [line, found.s0], high: Point = old.axis === 'x' ? [found.s1, line] : [line, found.s1];
+  return { ...o, from: flipped ? high : low, to: flipped ? low : high };
+}
 
 interface Place { room: string; side: Side; line: number; s0: number }
 
@@ -126,9 +149,6 @@ export function freeSeats(layout: Layout, e: Edge, s0: number, width: number, ta
 
 // ---------- long sizes ----------
 
-/** What an end of a long size holds on to: the right or lower side of a room (`out` 1) or the opposite one; `over`: the other face of the wall behind this side. */
-interface Hold { room: string; out: 1 | -1; line: number; over: boolean }
-
 /** The plan with exactly these long sizes. Without any, the field is left out, as in a file. */
 export function withChecks(plan: Plan, checks: PlanCheck[]): Plan {
   const next: Plan = { ...plan, checks };
@@ -143,11 +163,16 @@ export function carryChecks(plan: Plan, next: Plan): { checks: PlanCheck[]; drop
     // one that did not lie on walls before stays as it is: only a person can say what it meant
     if (!wayOf(plan, check)) return [check];
     const axis = axisOf(check), at = check.from[1 - axis], line = stretchesOn(plan, axis, at), direction = Math.sign(check.to[axis] - check.from[axis]);
-    const [first, last] = [check.from[axis], check.to[axis]].map(end => holdsAt(plan, line, end).filter(h => index.has(h.room)).map(h => ({ ...h, ...shiftOf(plan, next, h, axis, at) }))[0]);
-    const place = (now: Stretch[], hold: Hold): number | null => {
-      const i = now.findIndex(s => s.cell === index.get(hold.room) && (hold.out > 0 ? s.hi : s.lo) === hold.line), wall = now[i + hold.out];
+    /** The room that takes this end along: its place in the new plan, and where its side is there. */
+    const holdOf = (end: number): (Held & { beside: number }) | undefined => roomsAt(line, end).flatMap(held => {
+      const { id } = plan.rooms[held.cell], cell = index.get(id);
+      return cell === undefined ? [] : [{ ...held, cell, ...shiftOf(plan, next, id, held.line, axis, at) }];
+    })[0];
+    const first = holdOf(check.from[axis]), last = holdOf(check.to[axis]);
+    const place = (now: Stretch[], { cell, line, out, over }: Held): number | null => {
+      const i = now.findIndex(s => s.cell === cell && (out > 0 ? s.hi : s.lo) === line), wall = now[i + out];
       if (i < 0 || wall.cell >= 0) return null;
-      return !hold.over ? hold.line : wall.cell === WALL ? (hold.out > 0 ? wall.hi : wall.lo) : null;
+      return !over ? line : wall.cell === WALL ? (out > 0 ? wall.hi : wall.lo) : null;
     };
     const found = first && last && nearestLine(next, axis, at + (Math.abs(first.beside) < Math.abs(last.beside) ? first.beside : last.beside), Infinity, now => {
       const p = place(now, first), q = place(now, last);
@@ -159,17 +184,8 @@ export function carryChecks(plan: Plan, next: Plan): { checks: PlanCheck[]; drop
   return { checks, dropped };
 }
 
-/** The room whose side this face is; and the room on the other side of the wall, for an outer face or when the first room is taken away. */
-function holdsAt(plan: Plan, line: Stretch[], end: number): Hold[] {
-  const i = line.findIndex(s => s.lo === end);
-  const places: { at: number; out: 1 | -1; over: boolean }[] = [{ at: i - 1, out: 1, over: false }, { at: i, out: -1, over: false }];
-  if (line[i - 1].cell === WALL) places.push({ at: i - 2, out: 1, over: true });
-  if (line[i].cell === WALL) places.push({ at: i + 1, out: -1, over: true });
-  return places.flatMap(({ at, out, over }) => { const s = line[at]; return s.cell >= 0 ? [{ room: plan.rooms[s.cell].id, out, over, line: out > 0 ? s.hi : s.lo }] : []; });
-}
-
-/** Where the side of a hold is now, and how far it went beside the line. */
-function shiftOf(plan: Plan, next: Plan, { room, line }: Hold, axis: Axis, at: number): { line: number; beside: number } {
+/** Where this side of a room is now, and how far it went beside the line. */
+function shiftOf(plan: Plan, next: Plan, room: string, line: number, axis: Axis, at: number): { line: number; beside: number } {
   const [old, now] = [plan, next].map(p => p.rooms.find(r => r.id === room)!.corners);
   if (old === now) return { line, beside: 0 };
   const shift = followRoom([axis === 0 ? [line, at, line, at + 1] : [at, line, at + 1, line]], old, now, { reach: 0, touch: 0 })[0];

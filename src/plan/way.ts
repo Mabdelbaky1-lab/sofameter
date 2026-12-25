@@ -27,14 +27,25 @@ export function stretchesOn(plan: Plan, axis: Axis, at: number): Stretch[] {
 /** Where a tape can be held: at both faces of every wall, and at the railing of a balcony. Not where two rooms are open to each other. */
 export const facesOn = (line: Stretch[]): number[] => line.flatMap((s, i) => (i > 0 && (s.cell < 0 || line[i - 1].cell < 0) ? [s.lo] : []));
 
+/** A room that an end of a tape goes along with. `out` 1: the end is at its right or lower side, -1 at the other one; `over`: on the other face of the wall behind this side. */
+export interface Held { cell: number; line: number; out: 1 | -1; over: boolean }
+
+/** The room whose side this face is; and the room on the other side of the wall, for an outer face or when the first room is taken away. */
+export function roomsAt(line: Stretch[], face: number): Held[] {
+  const i = line.findIndex(s => s.lo === face), places: { at: number; out: 1 | -1; over: boolean }[] = [{ at: i - 1, out: 1, over: false }, { at: i, out: -1, over: false }];
+  if (line[i - 1].cell === WALL) places.push({ at: i - 2, out: 1, over: true });
+  if (line[i].cell === WALL) places.push({ at: i + 1, out: -1, over: true });
+  return places.flatMap(({ at, out, over }) => { const { cell, lo, hi } = line[at]; return cell >= 0 ? [{ cell, line: out > 0 ? hi : lo, out, over }] : []; });
+}
+
 /**
- * What a tape goes over between two places of a line. Null when it cannot be held there, when it crosses no room, or when it would have to
- * run along inside a wall.
+ * What a tape goes over between two places of a line. Null when it cannot be held there, when one end meets only the corner of a wall and no
+ * room behind it, when it crosses no room, or when it would have to run along inside a wall.
  */
 function over(plan: Plan, line: Stretch[], p: number, q: number): Stretch[] | null {
   const faces = facesOn(line), way = line.filter(s => s.lo >= Math.min(p, q) && s.hi <= Math.max(p, q)), { outer } = plan.walls;
   const thickest = (i: number): number => (line[i - 1].cell >= 0 && line[i + 1].cell >= 0 ? Math.max(LIMITS.wall[1], 2 * outer) : outer);
-  const possible = faces.includes(p) && faces.includes(q) && way.some(s => s.cell >= 0) && way.every(s => s.cell !== WALL || s.hi - s.lo <= thickest(line.indexOf(s)));
+  const possible = [p, q].every(end => faces.includes(end) && roomsAt(line, end).length) && way.some(s => s.cell >= 0) && way.every(s => s.cell !== WALL || s.hi - s.lo <= thickest(line.indexOf(s)));
   return possible ? way : null;
 }
 

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkPlan } from './check.ts';
-import { moveRoom, moveWall } from './edit.ts';
+import { moveRoom, moveWall, setHome } from './edit.ts';
 import { homeOf } from './derive.ts';
 import { box, door, fixture, plan, room, window } from './testing.ts';
 import { typeSize } from './typed.ts';
@@ -59,4 +59,23 @@ test('what stands in a room that nobody changes stays exactly where it is, also 
   for (const [next, corner] of [[moveWall(home, 'a', 2, 40).plan, [300, 340]], [typeSize(home, 'a', 1, 260).plan, [300, 260]], [moveWall(home, 'a', 1, -20, true).plan, [280, 300]]] as const) {
     assert.deepEqual([next.rooms[0].corners[2], next.fixtures, next.start], [corner, home.fixtures, home.start]);
   }
+});
+
+test('a door close to a corner of the building goes aside when the wall around that corner gets thicker', () => {
+  // the wall of the kitchen ends at 200 + 15, and there the door and the window of the living room begin
+  const home = plan({
+    walls: { outer: 15, inner: 10 }, rooms: [room('living', box(0, 0, 500, 500)), room('kitchen', box(510, 0, 800, 200))],
+    doors: [door('d', [500, 305], [500, 215], { hinge: 'to' })], windows: [window('w', [500, 305], [500, 405])],
+  });
+  const thick = setHome(home, { outer: 25 });
+  assert.deepEqual([at(thick.plan, 'd'), at(thick.plan, 'w'), thick.dropped, checkPlan(thick.plan)], [[[500, 315], [500, 225]], [[500, 315], [500, 415]], [], checkPlan(home)]);
+  const thin = setHome(thick.plan, { outer: 10 });
+  assert.deepEqual([at(thin.plan, 'd'), checkPlan(thin.plan)], [at(thick.plan, 'd'), checkPlan(home)], 'nothing pushes it back');
+});
+
+test('walls that are too thick for a window do not take it away: the plan is refused and names it', () => {
+  // half of the window looks into a shaft of 1 m, and walls of 55 cm fill it
+  const home = plan({ rooms: [room('a', box(0, 0, 200, 300)), room('b', box(130, 400, 200, 700))], windows: [window('w', [10, 300], [170, 300])] }), { plan: filled, dropped } = setHome(home, { outer: 55 });
+  assert.deepEqual([filled.windows, dropped], [home.windows, []]);
+  assert.deepEqual(checkPlan(filled).filter(i => i.level === 'error').map(i => [i.code, i.ids]), [['opening-past-end', ['w']]]);
 });
