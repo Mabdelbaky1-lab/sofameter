@@ -81,7 +81,7 @@ async function open(address = '', options = {}, own = server) {
   const whole = `${url}?lang=${options.lang ?? 'en'}${address}`;
   if (options.hold) { page.release = own.hold(options.hold); await page.tell('Page.navigate', { url: whole }); } else await page.goto(whole);
   // a room comes near two pictures after a card has opened or a window has closed
-  page.settled = async () => { await page.run(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); }); await page.still(); await page.run(() => window.planner?.view.studio?.settled()); await pause(60); };
+  page.settled = async () => { await pause(50); await page.still(); await page.run(() => window.planner?.view.studio?.settled()); await pause(60); };
   page.shot = async name => { if (pictures) { await page.settled(); await page.picture(join(resolve(pictures), `${name}${/\.\w+$/.test(name) ? '' : '.png'}`)); } };
   /** The whole home as the text of a file. */
   page.file = () => page.run(() => JSON.stringify(window.planner.home.getState().homeFile()));

@@ -663,9 +663,9 @@ export default async function ({ part, open, screens, wholeWalls, ready, work, D
     }
   }, 200000);
 
-  await part('draw-narrow', 'the same screens on tablets, small phones and a phone held sideways, in small windows, and in the evening', async () => {
+  for (const lang of ['en', 'ar']) await part('draw-narrow', `${lang}: the same screens on tablets, small phones and a phone held sideways, in small windows, and in the evening`, async () => {
     const wrong = [], mouse = [[1280, 720], [860, 700], [823, 514], [720, 450]], finger = [[1180, 820], [1024, 768], [768, 1024], [375, 667], [360, 640], [844, 390]], evening = [[1440, 900], [390, 844]];
-    for (const lang of ['en', 'ar']) for (const [width, height] of [...mouse, ...finger, ...evening]) {
+    for (const [width, height] of [...mouse, ...finger, ...evening]) {
       const phone = finger.some(([w]) => w === width) || width === 390, dark = evening.some(([w]) => w === width), page = await open('', { width, height, lang, phone, dark }), me = draws(page, lang, phone ? 'phone' : 'desktop');
       for (const [name, prepare] of SCREENS) {
         const letGo = await prepare(page, me, lang); await page.settled();
@@ -676,5 +676,5 @@ export default async function ({ part, open, screens, wholeWalls, ready, work, D
       await page.done();
     }
     assert.deepEqual(wrong, []);
-  }, 600000);
+  }, 480000);
 }
