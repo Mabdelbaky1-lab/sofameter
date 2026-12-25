@@ -1,4 +1,7 @@
 import type { GetIn } from './types.ts';
+import { whole } from './whole.tsx';
 
-/** Null until package 3 is finished. Then the page shows the texts first.late.* and no question anywhere. */
-export const getIn: GetIn | null = null;
+/** The switch for this folder. Off: the page shows the texts first.late.*, and there is no question anywhere. */
+const ON: boolean = true;
+
+export const getIn: GetIn | null = ON ? whole : null;

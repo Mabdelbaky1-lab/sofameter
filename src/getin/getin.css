@@ -1,0 +1,137 @@
+/* "Will it get in?": the answer, the signs in the picture, the film with its player, and the flat plan. The basic parts (sheets, fields, buttons) are
+   in page.css, and what this card shares with the majlis is in card.css. */
+.way h3 { margin: 14px 0 4px; font: 600 16px/1.35 var(--text); }
+.way .btn { width: 100%; margin: 14px 0 10px; white-space: normal; }
+.way .btn[aria-disabled="true"] { opacity: .5; }
+
+/* the piece and its way, on one line when there is room for it. The button is higher than the line, for the finger */
+.what { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-bottom: -4px; font-size: 16px; }
+.what b { font-weight: 600; }
+.which { display: contents; }
+.which > button {
+  position: relative; display: flex; align-items: center; gap: 4px; min-height: 44px; margin-inline-end: -4px; border-radius: 4px;
+  color: var(--ink-soft); font-size: 15px; line-height: 1.35; text-align: start;
+}
+.which > button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.which > button .i { width: 18px; height: 18px; }
+.which > button[aria-expanded="true"] .i { transform: scaleY(-1); }
+.which > div { width: 100%; }
+
+.way :is(.leg, .ceiling, .landing) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); line-height: 1.35; }
+.leg .size small { display: block; margin: 0; }
+.leg.marked .val, .leg.marked .size > input { outline: 3px solid var(--tape); outline-offset: 1px; }
+.landing .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr)); align-items: end; gap: 12px; }
+.landing .size { flex-flow: column; align-items: stretch; margin: 0; }
+.landing .size > label { flex: none; }
+.landing .val { justify-content: space-between; }
+
+/* Reem Kufi has a narrow space, and Arabic is set in another letter here */
+.answer b, .wrong b { word-spacing: .14em; }
+[lang="ar"] :is(.answer, .wrong) b { word-spacing: normal; }
+
+/* the answer: a sign and words, never only a colour */
+.answer, .wrong { display: flex; gap: 10px; padding: 12px; border-radius: 4px; background: var(--paper-low); }
+.answer:focus, .wrong:focus { outline: none; }
+.answer:focus-visible, .wrong:focus-visible { outline: 3px solid var(--tape); outline-offset: -3px; }
+.answer b, .wrong b { display: block; font: 600 18px/1.35 var(--label); }
+.answer span, .wrong span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+[lang="ar"] :is(.answer, .wrong) span { line-height: 1.65; }
+.wrong { background: var(--stop-low); }
+.wrong .i, .wrong b { color: var(--stop); }
+.wrong span { color: var(--ink); }
+.said { margin: 8px 0 10px; }
+/* it keeps its height while it is empty, so the margins inside have to count */
+.steady { display: flow-root; }
+.said .btn { margin: 8px 0 0; }
+/* lower than every answer, so that it takes no more room */
+.way .wait { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 4px; background: var(--paper-low); }
+.wait p { flex: 1 1 8em; }
+.wait progress { order: 1; width: 100%; }
+.wait .btn { width: auto; margin: 0; }
+
+/* the way to what could help belongs to the bad news */
+.to-help {
+  display: flex; align-items: center; gap: 4px; width: 100%; min-height: 44px; margin-top: -10px; padding: 0 12px 4px; padding-inline-start: 46px;
+  border-radius: 0 0 4px 4px; background: var(--stop-low); color: var(--ink); font-weight: 600; font-size: 15.5px; text-align: start;
+}
+.to-help:hover { text-decoration: underline; text-underline-offset: 4px; }
+.to-help .i { width: 18px; height: 18px; }
+
+/* the answer stays in sight, however far the card is scrolled, and so does the button for the film when the piece gets in. What gets the focus is
+   not under them: for everything above the answer they stand at the lower edge of the card, for everything below it the answer stands at the upper one */
+.sticky { --play: 0px; }
+.sticky:has(> .stays) { --play: 66px; }
+.sticky > :has(~ .stays) :is(button, input) { scroll-margin-bottom: calc(var(--play) + 16px); }
+.sticky > :has(~ .said) :is(button, input) { scroll-margin-bottom: calc(var(--said) + var(--play) + 16px); }
+.sticky > .said ~ button, .sticky > .said ~ * :is(button, input, summary) { scroll-margin-top: calc(var(--said) + 16px); }
+.sticky > .said:has(.answer, .wrong, .wait) { position: sticky; z-index: 2; top: 0; bottom: var(--play); background: var(--paper); box-shadow: 0 0 0 8px var(--paper); }
+.sticky > .stays { position: sticky; z-index: 1; bottom: 0; }
+/* above the button the text fades out, and below it there is nothing to read */
+.sticky > .stays::before, .sticky > .stays::after { content: ""; position: absolute; inset: -28px -4px 100%; background: linear-gradient(transparent, var(--paper) 18px); pointer-events: none; }
+.sticky > .stays::after { inset: 100% -4px -16px; background: var(--paper); }
+
+.tight, .helps, .counted { margin: 0; padding: 0; list-style: none; }
+.tight li { border-bottom: 1px solid var(--rule); font-size: 15.5px; line-height: 1.35; }
+.tight button { width: 100%; min-height: 44px; }
+.tight button:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.helps li { border-top: 1px solid var(--rule); }
+.helps button {
+  display: flex; align-items: center; gap: 10px; width: calc(100% + 16px); min-height: 58px; margin-inline: -8px; padding: 6px 8px;
+  border-radius: 4px; font-size: 15.5px; line-height: 1.35;
+}
+.helps button:hover { background: var(--press); }
+.helps button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.helps button span { flex: 1; }
+.helps small { display: block; font-weight: 600; font-size: 14px; }
+.counted li { margin-top: 8px; color: var(--ink-soft); font-size: 15px; line-height: 1.45; }
+[lang="ar"] .counted li { line-height: 1.65; }
+
+/* the player. Time runs to the right in every language */
+body:has(.player) .modes { display: none; }
+.player {
+  position: fixed; bottom: var(--edge); left: 50%; display: flex; align-items: center; gap: 12px; width: 640px; max-width: calc(100vw - 2 * var(--edge));
+  padding: 8px; transform: translateX(-50%); border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: var(--shade);
+}
+.player .ib { width: 44px; height: 44px; }
+.player .btn.small { min-height: 44px; white-space: normal; }
+.player .big { width: 48px; height: 48px; background: var(--fill); color: var(--on-fill); }
+.player .ib[aria-disabled="true"] { opacity: .35; cursor: default; }
+.player .back .i { transform: scaleX(-1); }
+.track { position: relative; flex: 1; min-width: 0; height: 44px; }
+.track::before { content: ""; position: absolute; inset-inline: 0; top: 19px; height: 6px; border-radius: 3px; background: var(--rule); }
+.track i { position: absolute; top: 9px; width: 6px; height: 26px; margin-left: -3px; border-radius: 1px; background: #FFC629; outline: 1.5px solid #16302B; }
+.track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; appearance: none; cursor: pointer; }
+.track input::-webkit-slider-thumb { width: 20px; height: 20px; border: 3px solid var(--paper); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); appearance: none; }
+.track input::-moz-range-thumb { width: 14px; height: 14px; border: 3px solid var(--paper); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+
+/* the flat plan, for a browser without 3D. It leaves room for the card, or for the player */
+.flat-way { position: fixed; inset: 84px 24px 96px; }
+body:has(.way) .flat-way { inset-inline-end: 360px; }
+.flat-way svg { width: 100%; height: 100%; }
+.flat-way rect { fill: none; stroke: #16302B; stroke-width: 2; }
+.flat-way .measure { stroke: #E2A800; stroke-width: 4; }
+.flat-way .wrong { fill: none; stroke: #B23325; stroke-width: 4; }
+.flat-way [data-filled="true"], .flat-way .piece.wrong { fill: rgb(178 51 37 / .35); }
+.flat-way .piece { fill: rgb(255 198 41 / .55); stroke: #16302B; stroke-width: 3; }
+
+@media (max-width: 559px), (max-width: 859px) and (orientation: portrait) {
+  .way .btn { margin: 10px 0 6px; }
+  .said { margin: 4px 0; }
+  .answer, .wrong { padding: 10px 12px; }
+  .answer b, .wrong b { font-size: 17.5px; }
+  .answer span, .wrong span { font-size: 14.5px; }
+  .player {
+    left: 0; right: 0; bottom: 0; flex-wrap: wrap; gap: 6px 10px; width: auto; max-width: none;
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); transform: none; border-radius: 10px 10px 0 0;
+  }
+  .player .btn.small { order: 5; width: 100%; min-height: 48px; }
+  .flat-way { inset: 68px 10px 140px; }
+  body:has(.way) .flat-way { inset: 68px 10px calc(75px + max(50vh, min(400px, 100vh - 260px))); inset-block-end: calc(75px + max(50dvh, min(400px, 100dvh - 260px))); }
+}
+
+/* a phone held sideways: the card stands at the start side */
+@media (min-width: 560px) and (max-height: 480px) {
+  .flat-way { inset: 68px 10px 84px; }
+  body:has(.way) .flat-way { inset-inline: 320px 10px; }
+}

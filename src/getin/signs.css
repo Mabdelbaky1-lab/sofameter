@@ -1,0 +1,30 @@
+/* Yellow signs that lie over the picture, each with a line to its place. */
+.flags { position: fixed; inset: 0; overflow: hidden; pointer-events: none; direction: ltr; }
+/* Reem Kufi has a narrow space, and Arabic is set in another letter here */
+.flag b, .post { padding: 3px 11px; border: 1.6px solid #16302B; border-radius: 2px; background: #FFC629; color: #16302B; font: 600 17px/1.3 var(--label); word-spacing: .14em; white-space: nowrap; }
+[lang="ar"] :is(.flag b, .post) { word-spacing: normal; }
+
+/* The line is slanted, and red where a piece gets stuck. --across and --down say on which side of the place the sign stands. */
+.flag { --x: 119px; --y: 44px; --long: 127px; --slope: 20.3deg; position: absolute; }
+.flag i {
+  position: absolute; width: var(--long); height: 1.8px; margin-top: -.9px; background: #16302B;
+  transform-origin: 0 50%; transform: scale(var(--across, -1), var(--down, 1)) rotate(var(--slope));
+}
+.flag i::before { content: ""; position: absolute; left: -3.7px; top: -2.8px; width: 7.4px; height: 7.4px; border-radius: 50%; background: inherit; }
+.flag b { position: absolute; left: calc(var(--x) * var(--across, -1)); top: calc(var(--y) * var(--down, 1)); transform: translate(calc(-50% + var(--shift, 0px)), -50%); }
+.flag.wrong { display: block; padding: 0; background: none; }
+.flag.wrong b { background: #B23325; color: #FFFFFF; }
+
+/* The line is a short post, and the sign sits on its upper end. --right and --up take it out of the way of other signs, down to a sign that hangs. */
+.flags { --high: 27.5px; }
+.post, .pole { --to: calc(-1 * (var(--high) + var(--up, 0px))); position: absolute; }
+.post { transform: translate(calc(-50% + var(--right, 0px)), calc(-100% + var(--to))); }
+.pole::before, .pole::after { content: ""; position: absolute; background: #16302B; }
+.pole::before { left: -.9px; top: min(0px, var(--to)); width: 1.8px; height: max(var(--to), -1 * var(--to)); }
+.pole::after { left: -3.7px; top: -3.7px; width: 7.4px; height: 7.4px; border-radius: 50%; }
+
+@media (max-width: 559px), (max-width: 859px) and (orientation: portrait) {
+  .flag b, .post { padding: 2px 9px; font-size: 13px; }
+  .flag { --x: 96px; --y: 16px; --long: 97.3px; --slope: 9.5deg; }
+  .flags { --high: 21px; }
+}

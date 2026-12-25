@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>All parts of the page</title>
+    <style>
+      /* Everything lies side by side here, in place of where it stands on the page. */
+      html, body { height: auto !important; overflow: auto !important; }
+      body { padding: 20px; }
+      .all-parts { columns: 356px; column-gap: 20px; }
+      .part { break-inside: avoid; margin: 0 0 20px; color: var(--on-mat); }
+      /* on a phone a sheet goes from edge to edge */
+      @media (max-width: 559px) { body { padding: 20px 0; } .part > .on-paper { border-radius: 0; } }
+      .part[data-part^="Share"] { column-span: all; max-width: 736px; }
+      .part > h2 { margin: 0 0 6px; font: 400 14px/1.4 ui-monospace, monospace; direction: ltr; text-align: left; }
+      .part > .on-paper { --side: 16px; padding: 14px var(--side); border-radius: 6px; background: var(--paper); color: var(--ink); }
+      .part .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .part :is(.sheet, .told, .bar, .modes, .mini, .hint, .live, .begin, .step) { position: static; transform: none; max-height: none; }
+      .part :is(.told, .bar, .modes, .hint, .begin, .share2) { width: auto; max-width: none; }
+      .part .live { transform: translate(0); }
+      .part .told + .told { margin-top: 10px; }
+      .part .bar { flex-wrap: wrap; }
+      .icons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 4px; font-size: 13px; text-align: center; }
+      .icons span { display: grid; justify-items: center; gap: 4px; }
+      .pins { position: relative; height: 150px; transform: translate(0); }
+      .pins .pin { z-index: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./parts.tsx"></script>
+  </body>
+</html>

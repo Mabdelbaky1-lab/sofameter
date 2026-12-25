@@ -1,0 +1,75 @@
+{
+ "home": "1fdfwckjeukec",
+ "item": "sofa-3",
+ "piece": {
+  "length": 228,
+  "depth": 95,
+  "height": 83
+ },
+ "poses": [
+  "back",
+  "flat"
+ ],
+ "spare": 8,
+ "narrow": [
+  {
+   "x": 712.5,
+   "y": 771.73,
+   "angle": 90,
+   "pose": "back",
+   "name": "door:d-gate",
+   "spare": 8
+  },
+  {
+   "x": 757.76,
+   "y": 539.09,
+   "angle": 90,
+   "pose": "back",
+   "name": "room:courtyard",
+   "spare": 10
+  }
+ ],
+ "route": [
+  {
+   "x": 712.5,
+   "y": 903,
+   "angle": 90,
+   "pose": "back"
+  },
+  {
+   "x": 712.5,
+   "y": 632.5,
+   "angle": 90,
+   "pose": "back"
+  },
+  {
+   "x": 759.5,
+   "y": 535.5,
+   "angle": 90,
+   "pose": "back"
+  },
+  {
+   "x": 759.5,
+   "y": 281,
+   "angle": 90,
+   "pose": "back"
+  },
+  {
+   "x": 751.92,
+   "y": 281,
+   "angle": 90,
+   "pose": "back"
+  },
+  {
+   "x": 751.92,
+   "y": 281,
+   "angle": 90,
+   "pose": "flat"
+  }
+ ],
+ "from": 1.46,
+ "at": {
+  "x": 713,
+  "y": 772.5
+ }
+}

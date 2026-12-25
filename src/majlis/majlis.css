@@ -1,0 +1,49 @@
+/* "Majlis seating": the small plan with a button on each wall, and the result. The basic parts are in page.css, what this card shares with
+   "Will it get in?" is in ../getin/card.css, and the signs in the picture are in ../getin/signs.css. */
+.majlis { display: contents; }
+.seat .lab { margin: 6px 0 2px; font-size: 16px; }
+
+/* The room is as large as its place allows. A button is 44 px deep, for the finger: as much of it as possible lies inside of its wall, the rest
+   outside. In a very flat room the buttons at the sides lie outside, so that no button covers another one. */
+.walls {
+  --one: min(208px / var(--wide), 156px / var(--deep)); --w: calc(var(--one) * var(--wide)); --h: calc(var(--one) * var(--deep));
+  --in-x: min(36px, max(8px, (var(--w) - 44px) / 2), max(0px, (var(--h) - 60px) * 4)); --in-y: min(36px, max(8px, (var(--h) - 44px) / 2));
+  position: relative; width: var(--w); height: var(--h); margin: calc(44px - var(--in-y)) auto; direction: ltr;
+}
+.walls button { position: absolute; border-radius: 3px; }
+.walls button:hover:enabled { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.walls :is(.north, .south) { left: 50%; width: max(44px, 100%); height: 44px; transform: translateX(-50%); }
+.walls :is(.east, .west) { top: 50%; width: 44px; height: max(44px, var(--h) - 2 * var(--in-y)); transform: translateY(-50%); }
+.walls .north { top: calc(var(--in-y) - 44px); }
+.walls .south { bottom: calc(var(--in-y) - 44px); }
+.walls .east { right: calc(var(--in-x) - 44px); }
+.walls .west { left: calc(var(--in-x) - 44px); }
+
+.walls svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.walls path { fill: none; vector-effect: non-scaling-stroke; }
+.walls .free { stroke: var(--field); stroke-width: 1.5; stroke-dasharray: 4 3; }
+/* one line around all the seats together, also where two of them meet */
+.walls .taken { fill: #FFC629; stroke: #16302B; stroke-width: 3; paint-order: stroke; }
+.walls .wall { stroke: var(--ink); stroke-width: 5; stroke-linecap: square; }
+.walls .glass { stroke: var(--field); stroke-width: 5; }
+
+/* as high as two lines, so that nothing below it jumps while somebody chooses walls */
+.result { min-height: 52px; margin: 14px 0 8px; font-size: 16px; line-height: 1.5; }
+.result b { display: block; font: 600 19px/1.35 var(--label); word-spacing: .14em; }
+[lang="ar"] .result b { word-spacing: normal; }
+.result span { color: var(--ink-soft); }
+.seat .three .val { width: auto; }
+.seat .tip { margin-top: 8px; }
+.seat .last button { margin: 6px -8px -8px; padding-inline: 8px 12px; color: var(--stop); }
+
+@media (max-width: 559px), (max-width: 859px) and (orientation: portrait) {
+  .plan-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+  .walls { --one: min(151px / var(--wide), 113px / var(--deep)); margin-inline: calc(36px - var(--in-x)); }
+  .seat .lab { margin: 0; font-size: 14.5px; }
+  .result { flex: 1; min-width: 7em; min-height: 0; margin: 0; }
+  .result b { font-size: 18px; }
+  .seat .three { margin-top: 2px; }
+  /* like the actions of any other piece: the drawing above the word */
+  .seat .last { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .seat .last button { flex-direction: column; flex: none; gap: 2px; height: auto; min-height: 48px; margin-block: 4px -4px; margin-inline: 0 -8px; padding: 4px 8px; font-size: 14px; }
+}

@@ -1,0 +1,36 @@
+/* What the cards "Will it get in?" and "Majlis seating" share. The basic parts (sheets, fields, buttons) are in page.css. */
+
+/* The head of the card stays, the rest scrolls below it. The padding is inside, so that nothing cuts off the ring around a field. */
+.sheet:has(> .card-body) { display: flex; flex-direction: column; max-height: calc(100vh - 88px - var(--edge)); max-height: calc(100dvh - 88px - var(--edge)); overflow: hidden; }
+.card-body { min-height: 0; margin: 0 -16px -16px; padding: 0 16px 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.card-body > p { margin: 6px 0; }
+
+/* a field stands beside its name, and below it when the letters are very large */
+.card-body .size { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; }
+.card-body .size > label { flex: 1 1 7em; }
+.card-body .size > p { flex-basis: 100%; }
+.card-body .three .size { margin: 0; }
+.card-body .three .val { width: 6.75em; justify-content: space-between; }
+.card-body .val input { width: 3.2em; }
+
+@media (max-width: 559px), (max-width: 859px) and (orientation: portrait) {
+  /* half of the window, or more in a low one, as long as the home can still be seen */
+  .sheet:has(> .card-body) { max-height: max(50vh, min(400px, 100vh - 260px)); max-height: max(50dvh, min(400px, 100dvh - 260px)); }
+  .card-body { margin: 0 -14px -12px; padding: 0 14px 12px; }
+  .card-body > p { margin-block: 4px 0; }
+  .card-body .tip { font-size: 14px; }
+  .card-body .three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.4em), 1fr)); }
+  .card-body .three .size { flex-flow: column; align-items: stretch; }
+  .card-body .three .size > label { flex: none; }
+  .card-body .three .val { width: auto; }
+}
+
+/* here the middle of the bottom edge belongs to the mode bar */
+@media (min-width: 560px) and (max-width: 1179px) and (orientation: landscape), (min-width: 860px) and (max-width: 1179px) {
+  .sheet:has(> .card-body) { max-height: calc(100vh - 184px); max-height: calc(100dvh - 184px); }
+}
+/* a phone held sideways: the card stands at the start side */
+@media (min-width: 560px) and (max-height: 480px) {
+  .sheet:has(> .card-body) { max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px); }
+  .card-body { margin: 0 -14px -12px; padding: 0 14px 12px; }
+}
