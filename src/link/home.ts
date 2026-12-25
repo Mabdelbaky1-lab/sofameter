@@ -1,127 +1,236 @@
-// The whole home as one row of numbers and texts. The same lines write and read, see coder.ts.
+// The whole home as one row of numbers and texts.
 //
-// What goes through here is the plan file as an object (what writeHome makes and readHome takes), so a home from a link
-// is checked by the same strict reader as a home from a file. Ids are not in the link; the reader makes new ones.
+// What goes through here is the plan file as an object: what writeHome() writes and readHome() reads. So a home from a
+// link is checked by the same strict reader as a home from a file, and nothing in here has to be believed. Ids are not
+// in the link: things are numbered in their order. Notes, prices and own 3D models have no line here, so they stay behind.
+//
+// Every function writes and reads, see coder.ts. The order of the lines is the format: a link that somebody has sent
+// opens only as long as the same things are coded one after the other, so nothing here may change places.
 import type { Coder } from './coder.ts';
 import { DOORS, FIXTURES, ITEMS, MATERIALS, PARTS, PATTERNS, SIDES, TIMES, USES } from './lists.ts';
 
 type XY = readonly number[];
-export interface LinkRoom { id: string; use: string; name?: string; ceiling?: number; corners: XY[]; typed?: number[] }
-export interface LinkDoor { id: string; kind: string; from: XY; to: XY; height: number; hinge?: string; opens?: string; clearWidth?: number }
-export interface LinkWindow { id: string; from: XY; to: XY; sill: number; top: number }
-export interface LinkFixture { id: string; kind: string; corner: XY; size: XY; back: string }
-export interface LinkCheck { id: string; from: XY; to: XY; cm: number }
-export type LinkPaint = string | { material: string; color?: string; roughness?: number; metalness?: number; relief?: number; opacity?: number; size?: number; turn?: number; joint?: number; jointColor?: string; pattern?: string; picture?: string; pictureWidth?: number };
-export type LinkLamp = false | { on: boolean; power: number; kelvin: number };
-export interface LinkItem { item: string; at: XY; turn?: number; up?: number; size?: XY; name?: string; price?: number; notes?: string; locked?: boolean; paint?: Record<string, LinkPaint>; lamp?: LinkLamp; model?: string }
-export type LinkLight = string | { time: string; exposure: number; sunFrom: number; sunHeight: number; sun: number; sky: number; lamps: boolean; lampLevel: number };
-export interface LinkDesign { name?: string; light?: LinkLight; openDoors?: string[]; paint?: Record<string, LinkPaint>; furniture?: LinkItem[]; currency?: string }
+type Corner = [x: number, y: number];
+
+interface LinkRoom { id: string; name?: string; use: string; corners: XY[]; ceiling?: number; typed?: number[] }
+interface LinkDoor { id: string; kind: string; from: XY; to: XY; height: number; hinge?: string; opens?: string; clearWidth?: number }
+interface LinkWindow { id: string; from: XY; to: XY; sill: number; top: number }
+interface LinkFixture { id: string; kind: string; corner: XY; size: XY; back: string }
+interface LinkCheck { id: string; from: XY; to: XY; cm: number }
+
+/** A material as it is, or with changes. */
+export type LinkPaint = string | Look;
+interface Look {
+  material: string; color?: string; roughness?: number; metalness?: number; relief?: number; opacity?: number;
+  size?: number; turn?: number; joint?: number; jointColor?: string; pattern?: string;
+}
+type Paints = Record<string, LinkPaint>;
+
+export interface LinkItem {
+  item: string; at: XY; turn?: number; up?: number; size?: XY; name?: string; locked?: boolean;
+  paint?: Paints; lamp?: false | { on: boolean; power: number; kelvin: number };
+}
+/** A time of day as it is, or with changes. */
+export type LinkLight = string | {
+  time: string; exposure: number; sunFrom: number; sunHeight: number; sun: number; sky: number; lamps: boolean; lampLevel: number;
+};
+interface LinkDesign { name?: string; light?: LinkLight; openDoors?: string[]; paint?: Paints; furniture?: LinkItem[] }
+
 export interface LinkFile {
-  format: string; version: number; unit?: string; name: string; ceiling: number; walls: { outer: number; inner: number };
-  rooms: LinkRoom[]; doors: LinkDoor[]; windows: LinkWindow[]; fixtures: LinkFixture[]; checks?: LinkCheck[]; start?: { at: XY; look: number };
-  designs?: LinkDesign[]; pictures?: Record<string, string>;
+  format: string; version: number; unit?: string;
+  name: string; ceiling: number; walls: { outer: number; inner: number };
+  rooms: LinkRoom[]; doors: LinkDoor[]; windows: LinkWindow[]; fixtures: LinkFixture[]; checks?: LinkCheck[];
+  start?: { at: XY; look: number };
+  designs?: LinkDesign[];
 }
 
-/** Bit n of the number is set when value n is there. */
-const mask = (...there: boolean[]): number => there.reduce((sum, yes, i) => sum + (yes ? 2 ** i : 0), 0);
-const has = (bits: number, i: number): boolean => Math.floor(bits / 2 ** i) % 2 === 1;
-/** Leaves out what is not there, so that the result equals the file. */
-const only = <T extends object>(value: T): T => Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
+/** The home with its first design. */
+export function codeHome(c: Coder, home?: LinkFile): LinkFile {
+  const design = home?.designs?.[0], isOpen = new Set(design?.openDoors);
+  const name = c.text(home?.name) ?? '', ceiling = c.uint(home?.ceiling);
+  const walls = { outer: c.uint(home?.walls.outer), inner: c.uint(home?.walls.inner) };
+  const rooms = c.list(home?.rooms, (room, n) => codeRoom(c, `r${n}`, room));
+  const doors = c.list(home?.doors.map(door => ({ ...door, open: isOpen.has(door.id) })), (door, n) => codeDoor(c, `d${n}`, door));
+  const windows = c.list(home?.windows, (window, n) => codeWindow(c, `w${n}`, window));
+  const fixtures = c.list(home?.fixtures, (fixture, n) => codeFixture(c, `f${n}`, fixture));
+  const checks = c.list(home?.checks, (check, n) => codeCheck(c, `c${n}`, check));
+  const start = ask(c, home, { there: h => !!h.start }).there ? { at: c.at(home?.start?.at), look: c.uint(home?.start?.look) } : undefined;
 
-export function codeHome(c: Coder, f?: LinkFile): LinkFile {
-  const design = f?.designs?.[0], open = new Set(design?.openDoors), standing: string[] = [];
-  const name = c.text(f?.name) ?? '';
-  const ceiling = c.uint(f?.ceiling), walls = { outer: c.uint(f?.walls.outer), inner: c.uint(f?.walls.inner) };
-  let n = 0;
-  const rooms = c.list(f?.rooms, room => codeRoom(c, `r${++n}`, room));
-  n = 0;
-  const doors = c.list(f?.doors, door => {
-    const id = `d${++n}`, kind = c.one(DOORS, door?.kind), swings = kind === 'swing';
-    const bits = c.uint(door && mask(alongY(door), swings && door.hinge === 'to', swings && (door.opens === 'south' || door.opens === 'east'), open.has(door.id), door.clearWidth !== undefined));
-    const line = codeLine(c, has(bits, 0), door), height = c.uint(door?.height);
-    if (has(bits, 3)) standing.push(id);
-    return only<LinkDoor>({ id, kind, ...line, height, hinge: swings ? (has(bits, 1) ? 'to' : 'from') : undefined, opens: swings ? (has(bits, 0) ? (has(bits, 2) ? 'east' : 'west') : (has(bits, 2) ? 'south' : 'north')) : undefined, clearWidth: has(bits, 4) ? c.uint(door?.clearWidth) : undefined });
-  });
-  n = 0;
-  const windows = c.list(f?.windows, w => ({ id: `w${++n}`, ...codeLine(c, c.uint(w && mask(alongY(w))) === 1, w), sill: c.uint(w?.sill), top: c.uint(w?.top) }));
-  n = 0;
-  const fixtures = c.list(f?.fixtures, x => ({ id: `f${++n}`, kind: c.one(FIXTURES, x?.kind), corner: c.at(x?.corner), size: [c.uint(x?.size[0]), c.uint(x?.size[1])], back: c.one(SIDES, x?.back) }));
-  n = 0;
-  const checks = c.list(f?.checks, k => ({ id: `c${++n}`, from: c.at(k?.from), to: c.at(k?.to), cm: c.uint(k?.cm) }));
-  const start = c.uint(f && mask(f.start !== undefined)) ? { at: c.at(f?.start?.at), look: c.uint(f?.start?.look) } : undefined;
-
-  // owners of paint: 0 is the building, then rooms, doors, windows and fixtures in their order
-  const owners = (file: { rooms: { id: string }[]; doors: { id: string }[]; windows: { id: string }[]; fixtures: { id: string }[] }) => ['building', ...[file.rooms, file.doors, file.windows, file.fixtures].flatMap(l => l.map(o => o.id))];
-  const before = f ? owners(f) : [], after = owners({ rooms, doors, windows, fixtures });
-  const designName = c.text(design?.name), light = codeLight(c, f && (design?.light ?? 'day'));
-  const paint = codePaint(c, design?.paint, key => {
-    const dot = key?.indexOf('.') ?? 0, owner = c.uint(key === undefined ? 0 : before.indexOf(key.slice(0, dot)));
-    return `${after[owner] ?? '?'}.${c.one(PARTS, key?.slice(dot + 1))}`;
+  const designName = c.text(design?.name), light = codeLight(c, home && (design?.light ?? 'day'));
+  // "r1.wall.north" is the part "wall.north" of the owner "r1", and the owner stands in the link as a number
+  const known = home ? ownersIn(home) : [], owners = ownersIn({ rooms, doors, windows, fixtures });
+  const paint = codePaints(c, design?.paint, (key = 'building.') => {
+    const dot = key.indexOf('.'), owner = c.uint(known.indexOf(key.slice(0, dot)));
+    return `${owners[owner] ?? '?'}.${c.one(PARTS, key.slice(dot + 1))}`;
   });
   const furniture = c.list(design?.furniture, item => codeItem(c, item));
-  return only<LinkFile>({
-    format: 'home-plan', version: 1, unit: 'cm', name, ceiling, walls, rooms, doors, windows, fixtures, checks: checks.length ? checks : undefined, start,
-    designs: [only<LinkDesign>({ name: designName, light, openDoors: standing.length ? standing : undefined, paint, furniture })],
+
+  const openDoors = doors.filter(door => door.open).map(door => door.id);
+  return onlyWhatIsThere<LinkFile>({
+    format: 'home-plan', version: 1, unit: 'cm', name, ceiling, walls,
+    rooms, doors: doors.map(({ open: _, ...door }) => door), windows, fixtures, checks: checks.length ? checks : undefined, start,
+    designs: [onlyWhatIsThere<LinkDesign>({ name: designName, light, openDoors: openDoors.length ? openDoors : undefined, paint, furniture })],
   });
 }
 
-const alongY = (o: { from: XY; to: XY }): boolean => o.from[0] === o.to[0];
-
-/** Two points on one line: the first one, and how far it goes. */
-function codeLine(c: Coder, y: boolean, o?: { from: XY; to: XY }): { from: [number, number]; to: [number, number] } {
-  const from = c.at(o?.from), way = c.int(o && (y ? o.to[1] - o.from[1] : o.to[0] - o.from[0]));
-  return { from, to: y ? [from[0], from[1] + way] : [from[0] + way, from[1]] };
-}
+// ---------- the plan ----------
 
 function codeRoom(c: Coder, id: string, room?: LinkRoom): LinkRoom {
-  const use = c.one(USES, room?.use), typed = room?.typed ?? [];
-  const bits = c.uint(room && mask(!!room.name, room.ceiling !== undefined, typed.length > 0, alongY({ from: room.corners[0], to: room.corners[1] })));
-  const name = has(bits, 0) ? c.text(room?.name) : undefined, ceiling = has(bits, 1) ? c.uint(room?.ceiling) : undefined;
-  // the sides run by turns along x and y; the last corner follows from the others
-  const count = c.uint(room?.corners.length), first = c.at(room?.corners[0]), corners: [number, number][] = [first];
-  for (let i = 1; i < count - 1; i++) {
-    const axis = (i % 2 === 1) === has(bits, 3) ? 1 : 0, last = corners[i - 1], way = c.int(room && room.corners[i][axis] - room.corners[i - 1][axis]);
-    corners.push(axis ? [last[0], last[1] + way] : [last[0] + way, last[1]]);
-  }
-  const last = corners[corners.length - 1];
-  corners.push(has(bits, 3) ? [last[0], first[1]] : [first[0], last[1]]);
-  const marks = has(bits, 2) ? c.uint(mask(...Array.from({ length: count }, (_, i) => typed.includes(i)))) : 0;
-  return only<LinkRoom>({ id, name, use, corners, ceiling, typed: marks ? Array.from({ length: count }, (_, i) => i).filter(i => has(marks, i)) : undefined });
+  const use = c.one(USES, room?.use);
+  const has = ask(c, room, {
+    name: r => !!r.name,
+    ceiling: r => r.ceiling !== undefined,
+    typed: r => !!r.typed?.length,
+    firstAlongY: r => alongY(r.corners[0], r.corners[1]),
+  });
+  const name = has.name ? c.text(room?.name) : undefined, ceiling = has.ceiling ? c.uint(room?.ceiling) : undefined;
+  // the sides run along x and y by turns, so one number each is enough, and the last corner follows from the others
+  const count = c.uint(room?.corners.length), corners: Corner[] = [c.at(room?.corners[0])];
+  for (let i = 1; i < count - 1; i++) corners.push(codeStep(c, has.firstAlongY === (i % 2 === 1), corners[i - 1], room?.corners[i - 1], room?.corners[i]));
+  const [first, last] = [corners[0], corners[corners.length - 1]];
+  corners.push(has.firstAlongY ? [last[0], first[1]] : [first[0], last[1]]);
+  // the sides whose length somebody has typed
+  const typed = has.typed ? codeSome(c, count, room && (room.typed ?? [])) : [];
+  return onlyWhatIsThere<LinkRoom>({ id, name, use, corners, ceiling, typed: typed.length ? typed : undefined });
 }
 
-function codePaint(c: Coder, paint: Record<string, LinkPaint> | undefined, codeKey: (key?: string) => string): Record<string, LinkPaint> | undefined {
-  // a surface with the person's own picture is left out: it gets its usual look
-  const entries = Object.entries(paint ?? {}).filter(([, p]) => typeof p === 'string' || !p.picture);
-  const all = c.list(entries, entry => {
-    const key = codeKey(entry?.[0]), v = entry?.[1], p = typeof v === 'string' ? { material: v } : v, material = c.one(MATERIALS, p?.material);
-    const b = c.uint(p && mask(...[p.color, p.roughness, p.metalness, p.relief, p.opacity, p.size, p.turn, p.joint, p.jointColor, p.pattern].map(x => x !== undefined)));
-    if (!b) return [key, material] as [string, LinkPaint];
-    return [key, only({
-      material, color: has(b, 0) ? c.colour(p?.color) : undefined, roughness: has(b, 1) ? c.part(1000, p?.roughness) : undefined, metalness: has(b, 2) ? c.part(1000, p?.metalness) : undefined,
-      relief: has(b, 3) ? c.part(1000, p?.relief) : undefined, opacity: has(b, 4) ? c.part(1000, p?.opacity) : undefined, size: has(b, 5) ? c.part(100, p?.size) : undefined, turn: has(b, 6) ? c.part(10, p?.turn) : undefined,
-      joint: has(b, 7) ? c.part(100, p?.joint) : undefined, jointColor: has(b, 8) ? c.colour(p?.jointColor) : undefined, pattern: has(b, 9) ? c.one(PATTERNS, p?.pattern) : undefined,
-    })] as [string, LinkPaint];
+function codeDoor(c: Coder, id: string, door?: LinkDoor & { open: boolean }): LinkDoor & { open: boolean } {
+  const kind = c.one(DOORS, door?.kind);
+  const is = ask(c, door, {
+    alongY: d => alongY(d.from, d.to),
+    hingeAtTo: d => d.hinge === 'to',
+    southOrEast: d => d.opens === 'south' || d.opens === 'east',
+    open: d => d.open,
+    clearWidth: d => d.clearWidth !== undefined,
+    // a door that opens along its own wall is a mistake, but one that the page only warns of
+    opensAlongWall: d => d.opens !== undefined && alongY(d.from, d.to) === (d.opens === 'north' || d.opens === 'south'),
   });
+  const line = codeLine(c, is.alongY, door), height = c.uint(door?.height), clearWidth = is.clearWidth ? c.uint(door?.clearWidth) : undefined;
+  const opens = is.alongY === is.opensAlongWall ? (is.southOrEast ? 'south' : 'north') : (is.southOrEast ? 'east' : 'west');
+  return onlyWhatIsThere({ id, kind, ...line, height, ...(kind === 'swing' && { hinge: is.hingeAtTo ? 'to' : 'from', opens }), clearWidth, open: is.open });
+}
+
+function codeWindow(c: Coder, id: string, window?: LinkWindow): LinkWindow {
+  const is = ask(c, window, { alongY: w => alongY(w.from, w.to) });
+  return { id, ...codeLine(c, is.alongY, window), sill: c.uint(window?.sill), top: c.uint(window?.top) };
+}
+
+const codeFixture = (c: Coder, id: string, fixture?: LinkFixture): LinkFixture => ({
+  id, kind: c.one(FIXTURES, fixture?.kind), corner: c.at(fixture?.corner),
+  size: [c.uint(fixture?.size[0]), c.uint(fixture?.size[1])], back: c.one(SIDES, fixture?.back),
+});
+
+const codeCheck = (c: Coder, id: string, check?: LinkCheck): LinkCheck =>
+  ({ id, from: c.at(check?.from), to: c.at(check?.to), cm: c.uint(check?.cm) });
+
+const alongY = (from: XY, to: XY): boolean => from[0] === to[0];
+
+/** Two points on a line along x or y: the first one, and how far it goes. */
+function codeLine(c: Coder, y: boolean, line?: { from: XY; to: XY }): { from: Corner; to: Corner } {
+  const from = c.at(line?.from);
+  return { from, to: codeStep(c, y, from, line?.from, line?.to) };
+}
+
+/** The next corner after `start`: only one of its two numbers changes. */
+function codeStep(c: Coder, y: boolean, [startX, startY]: Corner, from?: XY, to?: XY): Corner {
+  const way = c.int(from && to && (y ? to[1] - from[1] : to[0] - from[0]));
+  return y ? [startX, startY + way] : [startX + way, startY];
+}
+
+// ---------- the design ----------
+
+type Painted = Pick<LinkFile, 'rooms' | 'doors' | 'windows' | 'fixtures'>;
+const ownersIn = ({ rooms, doors, windows, fixtures }: Painted): string[] => ['building', ...[rooms, doors, windows, fixtures].flatMap(all => all.map(({ id }) => id))];
+
+function codePaints(c: Coder, paints: Paints | undefined, codeKey: (key?: string) => string): Paints | undefined {
+  const all = c.list(Object.entries(paints ?? {}), (entry): [string, LinkPaint] => [codeKey(entry?.[0]), codePaint(c, entry?.[1])]);
   return all.length ? Object.fromEntries(all) : undefined;
 }
 
+function codePaint(c: Coder, paint?: LinkPaint): LinkPaint {
+  const look = typeof paint === 'string' ? { material: paint } : paint, material = c.one(MATERIALS, look?.material);
+  const has = ask(c, look, {
+    color: l => l.color !== undefined,
+    roughness: l => l.roughness !== undefined,
+    metalness: l => l.metalness !== undefined,
+    relief: l => l.relief !== undefined,
+    opacity: l => l.opacity !== undefined,
+    size: l => l.size !== undefined,
+    turn: l => l.turn !== undefined,
+    joint: l => l.joint !== undefined,
+    jointColor: l => l.jointColor !== undefined,
+    pattern: l => l.pattern !== undefined,
+  });
+  if (!Object.values(has).includes(true)) return material;
+  return onlyWhatIsThere<Look>({
+    material,
+    color: has.color ? c.colour(look?.color) : undefined,
+    roughness: has.roughness ? c.part(1000, look?.roughness) : undefined,
+    metalness: has.metalness ? c.part(1000, look?.metalness) : undefined,
+    relief: has.relief ? c.part(1000, look?.relief) : undefined,
+    opacity: has.opacity ? c.part(1000, look?.opacity) : undefined,
+    size: has.size ? c.part(100, look?.size) : undefined,
+    turn: has.turn ? c.part(10, look?.turn) : undefined,
+    joint: has.joint ? c.part(100, look?.joint) : undefined,
+    jointColor: has.jointColor ? c.colour(look?.jointColor) : undefined,
+    pattern: has.pattern ? c.one(PATTERNS, look?.pattern) : undefined,
+  });
+}
+
 function codeLight(c: Coder, light?: LinkLight): LinkLight {
-  const own = typeof light === 'object' ? light : undefined, time = c.one(TIMES, own ? own.time : light as string | undefined);
-  if (!c.uint(light === undefined ? undefined : mask(!!own))) return time;
+  const own = typeof light === 'object' ? light : undefined, time = c.one(TIMES, typeof light === 'string' ? light : own?.time);
+  if (!ask(c, light, { changed: () => !!own }).changed) return time;
   return {
-    time, exposure: c.part(1000, own?.exposure), sunFrom: c.part(1000, own?.sunFrom), sunHeight: c.part(1000, own?.sunHeight), sun: c.part(1000, own?.sun), sky: c.part(1000, own?.sky),
-    lamps: c.uint(own && mask(own.lamps)) === 1, lampLevel: c.part(1000, own?.lampLevel),
+    time,
+    exposure: c.part(1000, own?.exposure),
+    sunFrom: c.part(1000, own?.sunFrom),
+    sunHeight: c.part(1000, own?.sunHeight),
+    sun: c.part(1000, own?.sun),
+    sky: c.part(1000, own?.sky),
+    lamps: ask(c, own, { on: l => l.lamps }).on,
+    lampLevel: c.part(1000, own?.lampLevel),
   };
 }
 
-/** Notes, prices and the person's own 3D model stay behind. */
-function codeItem(c: Coder, v?: LinkItem): LinkItem {
-  const item = c.one(ITEMS, v?.item);
-  const b = c.uint(v && mask(!!v.turn, v.up !== undefined, !!v.size, !!v.name, !!v.locked, !!v.paint && Object.values(v.paint).some(p => typeof p === 'string' || !p.picture), v.lamp === false, typeof v.lamp === 'object'));
-  const at = c.at(v?.at), lamp = typeof v?.lamp === 'object' ? v.lamp : undefined;
-  return only<LinkItem>({
-    item, at, turn: has(b, 0) ? c.uint(v?.turn) : undefined, up: has(b, 1) ? c.uint(v?.up) : undefined, size: has(b, 2) ? [c.uint(v?.size?.[0]), c.uint(v?.size?.[1]), c.uint(v?.size?.[2])] : undefined,
-    name: has(b, 3) ? c.text(v?.name) : undefined, locked: has(b, 4) ? true : undefined, paint: has(b, 5) ? codePaint(c, v?.paint, key => c.one(PARTS, key)) : undefined,
-    lamp: has(b, 6) ? false : has(b, 7) ? { on: c.uint(lamp && mask(lamp.on)) === 1, power: c.part(1000, lamp?.power), kelvin: c.uint(lamp?.kelvin) } : undefined,
+function codeItem(c: Coder, item?: LinkItem): LinkItem {
+  const what = c.one(ITEMS, item?.item), lamp = item?.lamp || undefined;
+  const has = ask(c, item, {
+    turn: i => !!i.turn,
+    up: i => i.up !== undefined,
+    size: i => !!i.size,
+    name: i => !!i.name,
+    locked: i => !!i.locked,
+    paint: i => !!i.paint,
+    lampOff: i => i.lamp === false,
+    lamp: () => !!lamp,
+  });
+  return onlyWhatIsThere<LinkItem>({
+    item: what, at: c.at(item?.at),
+    turn: has.turn ? c.uint(item?.turn) : undefined,
+    up: has.up ? c.uint(item?.up) : undefined,
+    size: has.size ? [c.uint(item?.size?.[0]), c.uint(item?.size?.[1]), c.uint(item?.size?.[2])] : undefined,
+    name: has.name ? c.text(item?.name) : undefined,
+    locked: has.locked || undefined,
+    paint: has.paint ? codePaints(c, item?.paint, key => c.one(PARTS, key)) : undefined,
+    lamp: has.lampOff ? false : has.lamp ? { on: ask(c, lamp, { on: l => l.on }).on, power: c.part(1000, lamp?.power), kelvin: c.uint(lamp?.kelvin) } : undefined,
   });
 }
+
+// ---------- yes or no ----------
+
+/** Yes or no to several questions about a value, as one number. The writer asks the value, the reader looks into the link. */
+function ask<T, Q extends string>(c: Coder, value: T | undefined, questions: Record<Q, (value: T) => boolean>): Record<Q, boolean> {
+  const all = Object.keys(questions) as Q[], numbers = all.map((_, i) => i);
+  const yes = codeSome(c, all.length, value && numbers.filter(i => questions[all[i]](value)));
+  return Object.fromEntries(all.map((question, i) => [question, yes.includes(i)])) as Record<Q, boolean>;
+}
+
+/** Some of the numbers from 0 to `count` - 1, as the bits of one number. */
+function codeSome(c: Coder, count: number, some?: readonly number[]): number[] {
+  const all = Array.from({ length: count }, (_, i) => i);
+  const bits = c.uint(some && all.reduce((sum, i) => sum + (some.includes(i) ? 2 ** i : 0), 0));
+  return all.filter(i => Math.floor(bits / 2 ** i) % 2 === 1);
+}
+
+/** Without the fields that are undefined, so that the result equals the file. */
+const onlyWhatIsThere = <T extends object>(value: T): T => Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;

@@ -44,7 +44,7 @@ export const MATERIALS = [
   'porcelain-greige', 'porcelain-dark', 'ceramic-plain', 'marble-carrara', 'marble-nero', 'stone-travertine',
   'stone-dark-slate', 'concrete', 'terrazzo', 'carpet-grey', 'carpet-cream', 'fabric-linen', 'fabric-charcoal',
   'fabric-navy', 'fabric-leather', 'leaf-green', 'leaf-dark', 'mirror', 'metal-brushed', 'metal-black', 'metal-brass',
-  'glass-clear', 'glass-smoked', 'custom-image',
+  'glass-clear', 'glass-smoked', 'custom-image', 'stone-paving', 'door-najdi', 'fabric-sadu',
 ] as const;
 
 /** What can be painted: parts of rooms, of the building, of doors, windows and fixtures, and of furniture. */

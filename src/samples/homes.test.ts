@@ -7,7 +7,7 @@ import { readHome, writeHome } from '../design/file.ts';
 import { gapsOf, shownGaps } from '../design/gaps.ts';
 import { clashes, placeNew } from '../design/place.ts';
 import { catalogById } from '../furniture/catalog.ts';
-import { fromHash, toHash } from '../link/index.ts';
+import { linkOf, openLink } from '../link/home-link.ts';
 import { checkPlan } from '../plan/check.ts';
 import { addCheck, checkResult, giveRest, setCheck, snapCheck, typeWall } from '../plan/checks.ts';
 import { homeOf } from '../plan/derive.ts';
@@ -92,15 +92,15 @@ test('somebody moves in: what has room finds a free place, the gaps are measured
       const gaps = shownGaps(gapsOf(f, furniture, home), null);
       assert.ok(gaps.length > 0 && gaps.every(g => g.cm >= 0), `${name}: no gap beside ${f.catalogId} at ${f.position}`);
     }
-    const text = writeHome(now().homeFile()), again = readHome(text);
+    const file = now().homeFile(), text = writeHome(file), again = readHome(text);
     assert.deepEqual([again.issues, writeHome(again.file!)], [[], text], name);
 
     // the link numbers rooms and doors anew, so what people see is compared
-    const link = await fromHash(await toHash(JSON.parse(text)));
-    assert.ok('file' in link, name);
-    const sent = readHome(link.file), seen = (p: Plan) => { const h = homeOf(p); return [h.rooms.map(r => [r.names, r.polygon]), [...h.doors, ...h.windows, ...h.fixtures].map(o => o.names), (p.checks ?? []).map(c => checkResult(p, c.id)!.off)]; };
-    assert.deepEqual([sent.issues, seen(sent.file!.plan)], [[], seen(plan)], name);
-    assert.deepEqual(sent.file!.designs[0].furniture.map(f => [f.catalogId, f.position, f.rotationY]), furniture.map(f => [f.catalogId, f.position, f.rotationY]), name);
+    const sent = await openLink((await linkOf(file, file.designs[0].id, '')).url);
+    assert.ok('file' in sent, name);
+    const seen = (p: Plan) => { const h = homeOf(p); return [h.rooms.map(r => [r.names, r.polygon]), [...h.doors, ...h.windows, ...h.fixtures].map(o => o.names), (p.checks ?? []).map(c => checkResult(p, c.id)!.off)]; };
+    assert.deepEqual([sent.issues, seen(sent.file.plan)], [[], seen(plan)], name);
+    assert.deepEqual(sent.file.designs[0].furniture.map(f => [f.catalogId, f.position, f.rotationY]), furniture.map(f => [f.catalogId, f.position, f.rotationY]), name);
   }
   // a double bed fills the maid's room of 230 by 240 cm: beside its door there is no place left for a wardrobe, and the page says so
   assert.deepEqual(without, { 'maids-room': ['wardrobe-2 in maid'] });
