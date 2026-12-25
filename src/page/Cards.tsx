@@ -1,15 +1,20 @@
-// The cards that several places need.
+// The cards that several places need, and what all cards have in common under a finger.
 import { useEffect, useRef } from 'react';
 import { getIn } from '../getin/index.ts';
 import { majlis } from '../majlis/index.ts';
+import { useKeyboardAway, useSizeInUse, useSteadyTaps } from './fields.ts';
+import { useMark } from './hooks.ts';
 import { leaveMajlis, placeSeats, placeSized, sizeTyped, trySeats } from './question.ts';
 import { useLang } from './speak.tsx';
 import { page, take, useHome, usePage, view } from './state.ts';
 
-/** "Will it get in?" and the seats of a majlis. As long as one of them is not built, nothing leads to it. */
+/** "Will it get in?" and the seats of a majlis. Where one of them is switched off, nothing leads to it. */
 export function Cards() {
   const lang = useLang(), question = usePage(s => s.question), majlisRoom = usePage(s => s.majlisRoom), calm = usePage(s => s.calm), live = usePage(s => s.picture === 'live');
   useWayBack(question !== null);
+  useKeyboardAway();
+  useSteadyTaps();
+  useMark(useSizeInUse() ? 'sizing' : null);
   const plan = useHome(s => s.plan), home = useHome(s => s.home), design = useHome(s => s.design), linked = useHome(s => s.open.link);
   const both = { home, design, lang, calm, stage: live ? view.studio : null };
   return (

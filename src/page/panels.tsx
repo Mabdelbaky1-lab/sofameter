@@ -33,7 +33,7 @@ export function Sheet({ title, at, look, head, over, onClose, children }: SheetP
   useKeys({ Escape: () => { if (!onClose) return false; onClose(); } });
   return (
     <section className={names('sheet', at === 'end' && 'end', look)} aria-label={title} data-covers={over ? undefined : ''}>
-      {head === undefined ? <div className="head"><h2>{title}</h2>{onClose && <CloseButton onClose={onClose} />}</div> : head}
+      {head === undefined ? <div className="head"><h2 tabIndex={-1}>{title}</h2>{onClose && <CloseButton onClose={onClose} />}</div> : head}
       {children}
     </section>
   );
@@ -71,9 +71,9 @@ export function Dialog({ title, at = 'middle', look, onBack, onClose, children }
   return createPortal(
     <>
       <div className={names('veil', !middle && 'light')} onClick={onClose} />
-      <section ref={box} className={names(middle ? 'dialog' : 'sheet menu', look)} role="dialog" aria-modal="true" aria-label={title}>
+      <section ref={box} className={names(middle ? 'dialog' : 'sheet menu', look)} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
         {onBack ? <div className="head"><button type="button" className="tb" onClick={onBack}><Icon name="next" back />{title}</button><CloseButton onClose={onClose} /></div>
-          : middle && <div className="head"><h2>{title}</h2><CloseButton onClose={onClose} /></div>}
+          : middle && <div className="head"><h2 tabIndex={-1}>{title}</h2><CloseButton onClose={onClose} /></div>}
         {children}
       </section>
     </>, document.body);

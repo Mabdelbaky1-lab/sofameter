@@ -1,5 +1,5 @@
 // The card of the chosen piece: its sizes and its colour, whether it gets in, and turn, copy, remove. Everything else is one step further.
-import { useState, type MouseEvent } from 'react';
+import { useState } from 'react';
 import { newGesture } from '../../core/store.ts';
 import type { FurnitureItem } from '../../design/types.ts';
 import { itemName } from '../../export/list.ts';
@@ -35,7 +35,7 @@ export function Piece({ item, trouble, space, small }: PieceProps) {
   return (
     <>
       {/* it only steps aside for the list of all materials, so that everything in it stays as it was */}
-      <div hidden={part !== undefined} {...STEADY}>
+      <div hidden={part !== undefined}>
         <Sheet
           title={name} at="end" look="piece" onClose={close}
           head={
@@ -63,15 +63,6 @@ export function Piece({ item, trouble, space, small }: PieceProps) {
     </>
   );
 }
-
-const usedField = (): HTMLElement | null => document.querySelector('.piece :is(.val input, .pull):focus');
-const onButton = ({ target }: MouseEvent): boolean => target instanceof Element && target.closest('button') !== null;
-/** On a low phone the tape is there only while a field is in use. If a button took the focus at once, the tape would go before the tap is
- *  over, and the button would slip away from under the finger. So the field keeps the focus until the click. */
-const STEADY = {
-  onMouseDownCapture: (e: MouseEvent): void => { if (onButton(e) && usedField()) e.preventDefault(); },
-  onClickCapture: (e: MouseEvent): void => { if (onButton(e)) usedField()?.blur(); },
-};
 
 /** What is wrong with its place, what to do, and what it is that stands in the way. */
 function InTheWay({ title, what, tooTall }: Trouble) {

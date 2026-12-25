@@ -11,7 +11,7 @@
 .star { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; color: var(--ink-soft); }
 .star::after { content: ""; position: absolute; inset: -4px; }
 .star .i { width: 20px; height: 20px; }
-.star:hover { color: var(--ink); background: var(--press); }
+@media (hover: hover) { .star:hover { color: var(--ink); background: var(--press); } }
 .star.on { color: var(--ink); }
 .star.on .i path { fill: var(--tape); }
 :is(.list, .picker, .materials) h3 { margin: 18px 0 4px; font: 600 16px/1.35 var(--text); }
@@ -37,9 +37,6 @@
 }
 .piece textarea { display: block; resize: vertical; }
 .size select { width: 158px; padding-inline: 6px; }
-.level p { display: flex; justify-content: space-between; margin-top: 10px; font-size: 16px; }
-/* page.css keeps a slider from left to right for the film. "Matt or shiny" begins on the right in Arabic, and so does its slider */
-.level .slider { direction: inherit; }
 
 /* Colours: the first five stand in one row with the plus, own ones begin the next */
 .colours.many { flex-wrap: wrap; row-gap: 14px; }
@@ -50,9 +47,6 @@
   direction: ltr; text-align: center;
 }
 .colour-field .code[aria-invalid="true"] { border-color: var(--stop); }
-
-/* page.css shows the focus of such a field with the frame around it, but leaves the ring of every other focus inside */
-:is(.find, .val) input:focus-visible { box-shadow: none; }
 
 /* Materials: a picture, or its colour as long as there is none */
 .tone { display: block; width: 100%; height: 44px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--rule); }
@@ -86,12 +80,6 @@
 /* A phone has one place for the list and for the card. The card is still there when the list closes */
 @media (max-width: 559px), (max-width: 859px) and (orientation: portrait), (min-width: 560px) and (max-height: 480px) {
   .adding :is(.piece, .paint) { visibility: hidden; }
-}
-
-/* page.css shows the tape on a low phone when anything in the sheet has the focus. Every button would get it, and then the sheet grows
-   while the finger is still down, and the tap is lost */
-@media (max-width: 559px) and (max-height: 760px) {
-  .piece:not(:has(.val:focus-within, .pull:focus)) .pull { display: none; }
 }
 
 @media (max-width: 559px), (max-width: 859px) and (orientation: portrait) {

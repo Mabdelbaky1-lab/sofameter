@@ -24,8 +24,6 @@
   :is(.menu, .about) .head .tb { min-height: 44px; }
 }
 
-/* A value with a slider under it */
-.level p { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 16px; line-height: 1.35; }
 .menu .tick small { color: var(--ink-soft); font-size: 14px; }
 .moring .menu > .tb { margin-top: 8px; margin-inline-start: -12px; }
 
@@ -46,7 +44,7 @@
 
 /* A sample home: its drawing and what it is */
 .thumb { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 6px 8px; border-radius: 4px; text-align: start; }
-.thumb:hover { background: var(--press); }
+@media (hover: hover) { .thumb:hover { background: var(--press); } }
 .thumb img { flex: none; width: 84px; height: 72px; object-fit: contain; border-radius: 3px; background: #FBFCFA; }
 .thumb b { display: block; font-weight: 600; }
 .thumb small { display: block; color: var(--ink-soft); font-size: 14px; line-height: 1.35; }

@@ -1,4 +1,5 @@
 // The part of the window that the open panels leave free: the home is always fitted into it.
+import type { PlanRoom } from '../plan/types.ts';
 import { isSmall } from '../scene/first.ts';
 import type { Insets } from '../scene/studio.ts';
 import { placeStill, wordsNow, type Words } from './first/still.ts';
@@ -52,6 +53,20 @@ function widen(before: number, after: number, all: number, least: number, edge: 
 
 /** The first page has no panels, but its home stands beside the words, exactly where the still picture shows it. */
 export const freeOn = (place: Place, free: Free): Free => (place === 'first' && free.words ? { ...free, insets: placeStill(free.width, free.height, free.words).insets } : free);
+
+/** Pixels that a corner of the home may lie outside of the free part. */
+const OUTSIDE = 24;
+
+/**
+ * Is a part of the home hidden or out of the picture? `screenOf` says where a place on the plan stands in the window. Only corners of
+ * rooms count: where an L-shaped home has none, there is nothing to miss.
+ */
+export function isCutOff(rooms: readonly Pick<PlanRoom, 'corners'>[], screenOf: (at: [number, number]) => [number, number] | null, { width, height, insets: { left, top, right, bottom } }: Free): boolean {
+  return rooms.some(({ corners }) => corners.some(corner => {
+    const at = screenOf(corner);
+    return !at || at[0] < left - OUTSIDE || at[0] > width - right + OUTSIDE || at[1] < top - OUTSIDE || at[1] > height - bottom + OUTSIDE;
+  }));
+}
 
 /** How high the panels at the lower edge are that go from side to side: on a phone the places, and the sheet that stands on them. */
 export function coveredBelow(panels: readonly Box[], width: number, height: number): number {

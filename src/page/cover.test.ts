@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FIRST } from '../scene/first.ts';
-import { coveredBelow, freeInsets, freeOn, type Box, type Free } from './cover.ts';
+import { coveredBelow, freeInsets, freeOn, isCutOff, type Box, type Free } from './cover.ts';
 
 /** left, top, width, height: as the panels stand in the pictures of the design. */
 const box = (left: number, top: number, width: number, height: number): Box => ({ left, top, right: left + width, bottom: top + height });
@@ -85,4 +85,14 @@ test('what stands at the lower edge of a phone: the places, and the sheet on top
   assert.equal(coveredBelow([sheet, bar, small, places390], 390, 844), 321);
   assert.equal(coveredBelow([bar, sheet], 390, 844), 0, 'a sheet in the air covers nothing below');
   assert.equal(coveredBelow([box(512, 816, 416, 60)], 1440, 900), 0, 'on a computer nothing goes from side to side');
+});
+
+test('"Show all" is offered when a room is cut off, and not for the place where an L-shaped home has no room', () => {
+  const home: { corners: [number, number][] }[] = [{ corners: [[0, 0], [300, 0], [300, 900], [0, 900]] }, { corners: [[315, 500], [900, 500], [900, 900], [315, 900]] }];
+  const free: Free = { width: 1000, height: 1000, insets: { left: 100, top: 100, right: 100, bottom: 100 } };
+  // the corner in the north east, where nothing stands, lies outside
+  const view = ([x, y]: [number, number]): [number, number] => [x * 0.85 + 100, y * 0.85 + 100 - (x > 800 ? 300 : 0)];
+  assert.equal(isCutOff(home, view, free), false);
+  assert.equal(isCutOff(home, ([x, y]) => [x + 100, y + 200], free), true);
+  assert.equal(isCutOff(home, () => null, free), true);
 });

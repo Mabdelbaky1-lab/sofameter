@@ -13,7 +13,7 @@ import { CheckCard, LongSizes } from './Check.tsx';
 import { chooseTool, clearDesk, desk, followHome, letGo, selectedId, tryAgain, useDesk, useIsOver, useIsPulled, useSelectedId } from './desk.ts';
 import './draw.css';
 import { Flat } from './Flat.tsx';
-import { useFocusInSheet, useSizeInUse } from './focus.ts';
+import { useFocusInSheet } from './focus.ts';
 import { drawHand } from './hand.ts';
 import { KINDS, kindOf } from './kinds.ts';
 import { OpeningCard } from './Opening.tsx';
@@ -42,7 +42,6 @@ export function Draw({ studio }: PlaceProps) {
   useCursor();
   useMark(hasCorners ? 'cornered' : null);
   useMark(held || goesBack ? 'pulling' : null);
-  useMark(useSizeInUse() ? 'sizing' : null);
   return (
     <>
       <DrawSheet />

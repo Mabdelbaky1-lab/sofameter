@@ -47,3 +47,13 @@ test('every colour and size that is asked for by name exists', () => {
   const named = new Set([...HANDED, ...code, ...rules.flatMap(([, , lines]) => lines.flatMap(line => line.match(/^(--[\w-]+):/)?.[1] ?? []))]);
   assert.deepEqual(rules.flatMap(rule => rule[2].flatMap(line => [...line.matchAll(/var\((--[\w-]+)\)/g)].filter(m => !named.has(m[1])).map(m => where(rule, m[1])))), []);
 });
+
+test('colours for the mouse are only there where there is one, because after a tap they would stay on the button', () => {
+  const withMouse = /@media \(hover: hover\) \{(?:[^{}]*\{[^{}]*\})*\s*\}/g;
+  assert.deepEqual(files.filter(([path]) => path.endsWith('.css')).flatMap(([path, text]) => (text.replace(withMouse, '').includes(':hover') ? [path] : [])), []);
+});
+
+test('a name and its mark stand apart, because Arabic letters would join over a border between two words on one line', () => {
+  const beside = rules.filter(([, selector, lines]) => selector.endsWith('.size small') && lines.some(line => line.startsWith('display:')));
+  assert.ok(beside.length); assert.deepEqual(beside.filter(([, , lines]) => lines.includes('display: inline')).map(rule => where(rule, 'display: inline')), []);
+});

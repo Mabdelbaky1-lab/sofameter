@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getIn } from '../getin/index.ts';
 import type { Studio } from '../scene/studio.ts';
 import { stillOf } from '../scene/stills.ts';
+import { isCutOff } from './cover.ts';
 import { placeStill, stillGround } from './first/still.ts';
 import { useFree } from './hooks.ts';
 import { showPicture } from './picture.ts';
@@ -61,23 +62,18 @@ export function Loading() {
   return <p className="loading" role="status" style={{ animationDelay: `${wait}ms` }}>{say('load.home')}</p>;
 }
 
-/** Pixels that a corner of the home may lie outside of the free part, and how long, in milliseconds: the camera may be on its way. */
-const OUTSIDE = 24, PATIENCE = 400;
+/** Milliseconds: the camera may be on its way. */
+const PATIENCE = 400;
 
-/** Appears when a corner of the home is hidden or out of the picture. */
+/** Appears when a part of the home is hidden or out of the picture, but not in the middle of a pull: a wall may well go past the edge. */
 function ShowAll({ studio }: { studio: Studio }) {
-  const say = useSay(), free = useFree(), latest = useRef(free), [needed, setNeeded] = useState(false);
+  const say = useSay(), held = usePage(s => s.held), free = useFree(), latest = useRef(free), [needed, setNeeded] = useState(false);
   latest.current = free;
   useEffect(() => {
     let wait = 0;
     const isOut = (): boolean => {
-      const { rooms, bounds: [x0, y0, x1, y1] } = home.getState().home, { current: now } = latest;
-      if (!now || !rooms.length) return false;
-      const { width, height, insets: { left, top, right, bottom } } = now;
-      return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].some(([x, y]) => {
-        const at = studio.screenOf([x * 100, y * 100]);
-        return !at || at[0] < left - OUTSIDE || at[0] > width - right + OUTSIDE || at[1] < top - OUTSIDE || at[1] > height - bottom + OUTSIDE;
-      });
+      const { current: now } = latest;
+      return !!now && isCutOff(home.getState().plan.rooms, at => studio.screenOf(at), now);
     };
     const look = (): void => {
       if (!isOut()) { window.clearTimeout(wait); wait = 0; setNeeded(false); return; }
@@ -87,7 +83,7 @@ function ShowAll({ studio }: { studio: Studio }) {
     const stop = studio.onDrawn(look);
     return () => { window.clearTimeout(wait); stop(); };
   }, [studio]);
-  if (!needed) return null;
+  if (!needed || held) return null;
   // the button goes away with this, so the keyboard goes on in the picture
   return <Button look="btn paper all" icon="grow" onClick={() => { studio.frame(); studio.canvas.focus({ preventScroll: true }); }}>{say('view.all')}</Button>;
 }
