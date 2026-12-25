@@ -43,8 +43,12 @@ addEventListener('fetch', e => {
 /** The name of the tool stands in src/name.ts and nowhere else. */
 const named = (): Plugin => ({ name: 'named', transformIndexHtml: html => html.replaceAll('%NAME%', NAME.en) });
 
+/** The one-file version stays one file: it has no still pictures, and the list of furniture draws its pieces itself. */
+const bare = (): Plugin => ({ name: 'bare', enforce: 'pre', load: id => (id.includes('.webp?') ? "export default ''" : null) });
+
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [named(), react(), ...(mode === 'single' ? [viteSingleFile()] : []), sealed(mode === 'single')],
+  publicDir: mode === 'single' ? false : 'public',
+  plugins: [named(), react(), ...(mode === 'single' ? [bare(), viteSingleFile()] : []), sealed(mode === 'single')],
   build: { outDir: mode === 'single' ? 'dist-single' : 'dist', target: 'es2022', chunkSizeWarningLimit: 1200 },
 }));
