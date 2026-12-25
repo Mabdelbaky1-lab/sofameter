@@ -37,8 +37,9 @@ export interface PageStudio {
   camera(): CameraState;
   /** False when somebody took hold of the picture on the way. With 0 seconds it is a cut. */
   moveCamera(to: Partial<CameraState>, seconds: number): Promise<boolean>;
-  /** The camera from which all these points can be seen in the part of the picture that the insets leave free. */
-  cameraFor(points: readonly XY[], look: { azimuth: number; elevation: number }, insets?: Insets): CameraState;
+  /** The camera from which all these points can be seen in the part of the picture that the insets leave free. `height`: also what stands
+   *  there up to this height, for a room about 260 for its walls. */
+  cameraFor(points: readonly XY[], look: { azimuth: number; elevation: number; height?: number }, insets?: Insets): CameraState;
   setTapes(tapes: readonly Tape[]): void;
   setOutlines(outlines: readonly Outline[]): void;
   /** Walks to a point of the floor by itself. False when no way leads there. */
@@ -73,7 +74,7 @@ export interface FilmStage extends Pick<PageStudio, 'camera' | 'moveCamera' | 'c
   pale(items: readonly string[]): () => void;
   /** These doors stand open at a right angle, those in `off` have no leaf, and every other door is shut. */
   open(doors: readonly string[], off?: readonly string[]): () => void;
-  /** All walls only so high. */
+  /** All walls only so high, but for the outer ones behind the home: they never hide the way. */
   cut(height: number): () => void;
   hide(items: readonly string[]): () => void;
   /** Called before every picture with the seconds since the last one, as long as it is needed. */

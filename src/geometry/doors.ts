@@ -5,6 +5,8 @@ import type { Door, Vec2 } from '../plan/home.ts';
 export const DOOR_FRAME = 0.05;
 /** How far a leaf swings open, in radians. */
 export const DOOR_ANGLE = (88 * Math.PI) / 180;
+/** 0 is closed and 1 is as far as people open a door. This is a little more: the leaf stands at a right angle to the wall. */
+export const RIGHT_ANGLE = Math.PI / 2 / DOOR_ANGLE;
 
 export interface DoorLeaf {
   /** The hinge: on the face of the wall on the side the leaf swings to. */

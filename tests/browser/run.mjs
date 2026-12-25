@@ -64,12 +64,18 @@ async function open(address = '', options = {}, { url } = server) {
   return page;
 }
 const clean = ({ count, wrong }) => { assert.deepEqual(wrong, []); return Object.entries(count).map(([k, v]) => `${k} ${v}`).join(', '); };
+/** The usual picture has low walls. The rays want whole ones: every wall is tested up to the ceiling. */
+async function wholeWalls(page) {
+  await page.run(() => window.planner.app.setState(({ settings }) => ({ settings: { ...settings, walls: 'full' } })));
+  await page.settled();
+  return clean(await page.run(shootAtWalls));
+}
 
 // --- the three sample homes --------------------------------------------------------------------------------------------
 
 const tries = args.includes('--long') ? [[1500, 7], [1500, 8], [1500, 9]] : [[300, 7]];
 for (const id of SAMPLES) {
-  await part('walls', `${id}: walls, windows and doors are where the plan has them`, async () => { const page = await open(`&home=${id}`), result = clean(await page.run(shootAtWalls)); await page.done(); return result; });
+  await part('walls', `${id}: walls, windows and doors are where the plan has them`, async () => { const page = await open(`&home=${id}`), result = await wholeWalls(page); await page.done(); return result; });
   for (const [n, seed] of tries) await part('walker', `${id}: the walker never passes a wall, a window or a closed door`, async () => { const page = await open(`&home=${id}`), result = clean(await page.run(pushWalker, n, seed)); await page.done(); return result; });
   await part('doors', `${id}: every open door can be walked through, there and back`, async () => { const page = await open(`&home=${id}`), { count, wrong } = await page.run(useDoors); assert.deepEqual(wrong, []); await page.done(); return `${count} times`; });
 }
@@ -155,7 +161,7 @@ await part('draw', 'draw a room, add a door and a window, furnish, walk, undo, r
   await page.shot('draw-3-room');
 
   // the new home: rays again, and into the new room on foot
-  clean(await page.run(shootAtWalls));
+  await wholeWalls(page);
   clean(await page.run(useDoors));
   await page.run(() => { window.planner.home.getState().setDoors(false); window.planner.view.studio.setMode(window.planner.app.getState().mode); });
 
@@ -340,7 +346,7 @@ await part('arabic', 'Arabic: right to left, Arabic names, and back', async () =
   const page = await open('&home=family', { lang: 'ar' });
   const seen = () => page.run(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang, nav: document.querySelector('nav').getBoundingClientRect().left > innerWidth / 2, label: document.querySelector('.room-labels').textContent }));
   let s = await seen();
-  assert.equal(s.dir, 'rtl'); assert.equal(s.lang, 'ar'); assert.ok(s.nav, 'the tabs are on the right'); assert.match(s.label, /غرفة المعيشة/); assert.ok(!/[a-z]{3}/i.test(s.label), s.label);
+  assert.equal(s.dir, 'rtl'); assert.equal(s.lang, 'ar'); assert.ok(s.nav, 'the tabs are on the right'); assert.match(s.label, /الصالة/); assert.ok(!/[a-z]{3}/i.test(s.label), s.label);
   await page.clickOn('button', 'English'); await page.settled(); s = await seen();
   assert.equal(s.dir, 'ltr'); assert.ok(!s.nav); assert.match(s.label, /Living room/);
   await page.reload(); await page.until(ready);

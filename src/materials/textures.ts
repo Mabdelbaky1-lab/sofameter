@@ -1,6 +1,7 @@
 // Procedural textures at physical scale. Each generated image covers one pattern period (metres), so a
 // surface whose UVs are in metres gets a consistent tile/plank size whatever its dimensions.
 import * as THREE from 'three';
+import { dice } from '../geometry/round.ts';
 import type { Generator, Pattern } from './library.ts';
 
 export interface TexParams {
@@ -15,7 +16,8 @@ export interface TexParams {
   size?: number;            // pixels
 }
 
-export interface TexResult { map: THREE.Texture; normal: THREE.Texture | null; period: number; roughness?: THREE.Texture | null }
+/** `period`: how many metres the picture covers. `tall`: its height, if it is not square. `centred`: its middle lies on the middle of a body. */
+export interface TexResult { map: THREE.Texture; normal: THREE.Texture | null; period: number; tall?: number; centred?: boolean }
 
 const cache = new Map<string, TexResult>();
 /** So many patterns stay in memory. The oldest go first; what is in use on screen is not touched. */
@@ -33,13 +35,9 @@ function rgb(c: [number, number, number], k = 1): string {
 function mix(a: [number, number, number], b: [number, number, number], t: number): [number, number, number] {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
-function mulberry(seed: number) {
-  let t = seed >>> 0;
-  return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
-}
 /** Tileable value noise on a grid of n cells across the image. */
 function valueNoise(size: number, n: number, seed: number): Float32Array {
-  const rnd = mulberry(seed);
+  const rnd = dice(seed);
   const g = new Float32Array(n * n);
   for (let i = 0; i < n * n; i++) g[i] = rnd();
   const out = new Float32Array(size * size);
@@ -105,14 +103,14 @@ function finishMap(c: HTMLCanvasElement): THREE.Texture {
 }
 
 // ---------- generators (each returns { canvas, height?, period }) ----------
-type Gen = { c: HTMLCanvasElement; height: Float32Array | null; period: number; normalStrength: number };
+type Gen = Pick<TexResult, 'period' | 'tall' | 'centred'> & { c: HTMLCanvasElement; height: Float32Array | null; normalStrength: number };
 
-function genFlat(p: TexParams, size: number, plasterLike: boolean): Gen {
-  const { c, ctx } = canvas(size); const base = hexToRgb(p.color);
-  ctx.fillStyle = rgb(base); ctx.fillRect(0, 0, size, size);
-  const n = fbm(size, 7, plasterLike ? 5 : 3, plasterLike ? 3 : 8);
-  applyNoise(ctx, size, n, plasterLike ? 0.07 : 0.015);
-  return { c, height: plasterLike ? n : null, period: p.scale || 1, normalStrength: 1.2 };
+/** Plain paint, or plaster that a hand has smoothed: a little uneven, without clouds. */
+function genFlat(p: TexParams, size: number, plaster: boolean): Gen {
+  const { c, ctx } = canvas(size);
+  ctx.fillStyle = p.color; ctx.fillRect(0, 0, size, size);
+  applyNoise(ctx, size, fbm(size, 7, plaster ? 5 : 3, plaster ? 3 : 8), 0.015);
+  return { c, height: plaster ? fbm(size, 3, 3, 14) : null, period: p.scale || 1, normalStrength: 0.7 };
 }
 
 function genStripes(p: TexParams, size: number): Gen {
@@ -137,50 +135,36 @@ function genLattice(p: TexParams, size: number): Gen {
   return { c, height: null, period: p.scale, normalStrength: 0 };
 }
 
-function drawGrain(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, base: [number, number, number], dark: [number, number, number], seed: number, vertical: boolean) {
-  const rnd = mulberry(seed);
-  const tone = mix(base, dark, rnd() * 0.5);
-  ctx.fillStyle = rgb(tone, 0.94 + rnd() * 0.12); ctx.fillRect(x, y, w, h);
-  const lines = Math.max(3, Math.round((vertical ? w : h) / 3));
-  ctx.lineWidth = 1;
-  for (let i = 0; i < lines; i++) {
-    ctx.strokeStyle = rgb(mix(tone, dark, 0.3 + rnd() * 0.5), 0.9 + rnd() * 0.2); ctx.globalAlpha = 0.25 + rnd() * 0.35;
-    ctx.beginPath();
-    if (vertical) { const gx = x + rnd() * w; ctx.moveTo(gx, y); ctx.bezierCurveTo(gx + (rnd() - 0.5) * 6, y + h * 0.33, gx + (rnd() - 0.5) * 6, y + h * 0.66, gx + (rnd() - 0.5) * 4, y + h); }
-    else { const gy = y + rnd() * h; ctx.moveTo(x, gy); ctx.bezierCurveTo(x + w * 0.33, gy + (rnd() - 0.5) * 6, x + w * 0.66, gy + (rnd() - 0.5) * 6, x + w, gy + (rnd() - 0.5) * 4); }
-    ctx.stroke();
+/** One board. Boards differ a little in tone, and the grain runs along x without shouting. */
+function drawBoard(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, base: [number, number, number], dark: [number, number, number], seed: number) {
+  const rnd = dice(seed), light = mix(base, [255, 244, 222], 0.35), tone = rnd() < 0.3 ? mix(base, light, rnd() * 0.7) : mix(base, dark, rnd() * 0.42);
+  ctx.fillStyle = rgb(tone, 0.98 + rnd() * 0.05); ctx.fillRect(x, y, w, h);
+  for (let i = 0; i < Math.max(6, h / 3); i++) {
+    const at = y + rnd() * h, sway = h * 0.1;
+    ctx.strokeStyle = rgb(rnd() < 0.7 ? mix(tone, dark, 0.7) : light); ctx.globalAlpha = 0.06 + rnd() * 0.13; ctx.lineWidth = 0.7 + rnd() * 1.6;
+    ctx.beginPath(); ctx.moveTo(x, at);
+    ctx.bezierCurveTo(x + w * 0.33, at + (rnd() - 0.5) * sway, x + w * 0.66, at + (rnd() - 0.5) * sway, x + w, at + (rnd() - 0.5) * sway * 0.6); ctx.stroke();
   }
   ctx.globalAlpha = 1;
 }
 
+/** Twelve rows with two boards each. The joints of a row lie a third of a board beside those of the row before. */
 function genPlanks(p: TexParams, size: number): Gen {
-  // period: width = 2 plank widths? We keep period square = plankLength (x) and the y period = plankLength too, with
-  // rows of plank width; joints staggered by 1/3.
-  const w = p.scale, L = p.plankLength ?? Math.max(1, w * 8);
-  const period = L;
-  const px = size / period; // pixels per metre
-  const { c, ctx } = canvas(size);
-  const base = hexToRgb(p.color), dark = hexToRgb(p.color2 ?? p.color);
-  const height = new Float32Array(size * size).fill(1);
-  const rows = Math.ceil(period / w) + 1;
-  const rowH = w * px;
-  let seed = 1;
-  for (let r = -1; r < rows; r++) {
-    const y = r * rowH;
-    const offset = ((r % 3) + 3) % 3 * (L / 3) * px;
-    for (let k = -2; k < 3; k++) {
-      const x = k * L * px + offset;
-      drawGrain(ctx, x, y, L * px, rowH, base, dark, seed++ + r * 31, false);
-      // joints
-      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x, y, 1.5, rowH); ctx.fillRect(x, y, L * px, 1.5);
+  const long = p.plankLength ?? Math.max(1, p.scale * 8), rows = 12, period = 2 * long, tall = rows * p.scale, w = size / 2, h = size / rows;
+  const { c, ctx } = canvas(size), base = hexToRgb(p.color), dark = hexToRgb(p.color2 ?? p.color), half = size >> 1, height = new Float32Array(half * half).fill(1);
+  const across = Math.max(1, (0.0015 * size) / period), along = Math.max(1, (0.0015 * size) / tall);
+  for (let r = 0; r < rows; r++) for (let k = 0; k < 2; k++) {
+    const x = ((k + r * 0.382) * w) % size, y = r * h;
+    // a board that leaves the picture on one side comes in again on the other
+    for (const at of [x - size, x]) {
+      drawBoard(ctx, at, y, w, h, base, dark, 1 + r * 2 + k);
+      ctx.fillStyle = rgb(dark, 0.6); ctx.globalAlpha = 0.4; ctx.fillRect(at, y, across, h); ctx.fillRect(at, y, w, along); ctx.globalAlpha = 1;
     }
+    const y0 = Math.round(y / 2), y1 = Math.round((y + h) / 2), x0 = Math.round(x / 2) % half;
+    for (let q = y0; q < y1; q++) height[q * half + x0] = 0.3;
+    for (let q = 0; q < w / 2; q++) height[y0 * half + ((x0 + q) % half)] = 0.3;
   }
-  // height: joints low
-  const jointPx = Math.max(1, Math.round(0.003 * px));
-  for (let r = 0; r <= rows; r++) { const y = Math.round(r * rowH) % size; for (let x = 0; x < size; x++) for (let j = 0; j < jointPx; j++) height[((y + j) % size) * size + x] = 0.3; }
-  for (let r = -1; r < rows; r++) { const offset = ((r % 3) + 3) % 3 * (L / 3) * px; for (let k = -2; k < 3; k++) { const x = Math.round(k * L * px + offset); for (let yy = Math.round(r * rowH); yy < Math.round((r + 1) * rowH); yy++) { if (yy < 0 || yy >= size) continue; for (let j = 0; j < jointPx; j++) height[yy * size + (((x + j) % size) + size) % size] = 0.3; } } }
-  const n = fbm(size, 5, 3, 12); applyNoise(ctx, size, n, 0.04);
-  return { c, height, period, normalStrength: 4 };
+  return { c, height, period, tall, normalStrength: 1.2 };
 }
 
 /** Long, quiet grain without joints: for table tops, fronts and door leaves. */
@@ -188,7 +172,7 @@ function genGrain(p: TexParams, size: number): Gen {
   const { c, ctx } = canvas(size);
   const base = hexToRgb(p.color), dark = hexToRgb(p.color2 ?? p.color);
   ctx.fillStyle = rgb(mix(base, dark, 0.12)); ctx.fillRect(0, 0, size, size);
-  const rnd = mulberry(61);
+  const rnd = dice(61);
   for (let i = 0; i < size * 0.9; i++) {
     // the grain runs along v, so it stands upright on doors; every line closes at the edges of the picture
     const x = rnd() * size, sway = (rnd() - 0.5) * size * 0.03;
@@ -203,27 +187,39 @@ function genGrain(p: TexParams, size: number): Gen {
   return { c, height: null, period: p.scale, normalStrength: 0 };
 }
 
+/** How many times longer than wide a board of the herringbone floor is, and the side of its picture in widths of a board. */
+export const BOARD = 5, HERRINGBONE = 2 * BOARD * Math.SQRT2;
+const positive = (value: number, by: number): number => ((value % by) + by) % by;
+const nameOf = (standing: boolean, row: number, turn: number): number => 4 * positive(row, 2 * BOARD) + 2 * positive(turn, 2) + Number(standing);
+
+/** The board of a herringbone floor at a point, in widths of a board: a zigzag that runs down the picture. Each board has a number, and
+ *  the numbers repeat with the picture. `standing`: the board leans to the other side. */
+export function boardAt(x: number, y: number): { id: number; standing: boolean; along: number; across: number } {
+  // in this turned grid all boards lie along one of its two directions
+  const a = (x + y) * Math.SQRT1_2, b = (y - x) * Math.SQRT1_2, row = Math.floor(b), along = positive(a - row, 2 * BOARD);
+  if (along < BOARD) return { id: nameOf(false, row, Math.round((a - row - along) / (2 * BOARD))), standing: false, along, across: b - row };
+  const column = Math.floor(a), up = positive(b - column - 1, 2 * BOARD), foot = Math.round(b - up);
+  return { id: nameOf(true, foot, Math.round((column + 1 - foot) / (2 * BOARD))), standing: true, along: up, across: a - column };
+}
+
 function genHerringbone(p: TexParams, size: number): Gen {
-  const w = p.scale, L = 2 * w; const period = 3 * w; const px = size / period;
-  const { c, ctx } = canvas(size);
-  const base = hexToRgb(p.color), dark = hexToRgb(p.color2 ?? p.color);
-  const height = new Float32Array(size * size).fill(1);
-  let seed = 100;
-  const rects: [number, number, number, number][] = [];
-  for (let s = -2; s < 3; s++) for (let k = -4; k < 9; k++) {
-    rects.push([k * w + s * 3 * w, k * w, L, w]);       // horizontal plank
-    rects.push([k * w + L + s * 3 * w, k * w, w, L]);   // vertical plank
+  const w = size / HERRINGBONE, { c, ctx } = canvas(size), base = hexToRgb(p.color), dark = hexToRgb(p.color2 ?? p.color), height = new Float32Array(size * size).fill(1);
+  ctx.save(); ctx.rotate(Math.PI / 4);
+  for (let row = -3 * BOARD; row <= 2 * BOARD; row++) for (let turn = -2; turn <= 3; turn++) for (const standing of [false, true]) {
+    const x = row + turn * 2 * BOARD - Number(standing), across = (x - row) * Math.SQRT1_2, down = (x + row) * Math.SQRT1_2;
+    if (Math.max(across, down) > HERRINGBONE + BOARD || Math.min(across, down) < -BOARD) continue;
+    ctx.save(); ctx.translate(x * w, row * w);
+    if (standing) { ctx.translate(w, 0); ctx.rotate(Math.PI / 2); }
+    drawBoard(ctx, 0, 0, BOARD * w, w, base, dark, 100 + nameOf(standing, row, turn));
+    ctx.fillStyle = rgb(dark, 0.55); ctx.globalAlpha = 0.6; ctx.fillRect(0, 0, BOARD * w, 1.5); ctx.fillRect(0, 0, 1.5, w);
+    ctx.restore();
   }
-  for (const [x, y, rw, rh] of rects) {
-    if (x > period + w || y > period + w || x + rw < -w || y + rh < -w) continue;
-    drawGrain(ctx, x * px, y * px, rw * px, rh * px, base, dark, seed++, rh > rw);
-    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(x * px, y * px, rw * px, 1.5); ctx.fillRect(x * px, y * px, 1.5, rh * px);
-    const x0 = Math.round(x * px), y0 = Math.round(y * px), x1 = Math.round((x + rw) * px), y1 = Math.round((y + rh) * px);
-    for (let xx = x0; xx < x1; xx++) { const xi = ((xx % size) + size) % size; if (y0 >= 0 && y0 < size) height[y0 * size + xi] = 0.3; }
-    for (let yy = y0; yy < y1; yy++) { const yi = ((yy % size) + size) % size; if (x0 >= 0 && x0 < size) height[yi * size + x0] = 0.3; }
+  ctx.restore();
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const { along, across } = boardAt(x / w, y / w);
+    if (Math.min(along, BOARD - along, across, 1 - across) * w < 1) height[y * size + x] = 0.3;
   }
-  const n = fbm(size, 9, 3, 12); applyNoise(ctx, size, n, 0.04);
-  return { c, height, period, normalStrength: 4 };
+  return { c, height, period: HERRINGBONE * p.scale, normalStrength: 4 };
 }
 
 function tileCells(p: TexParams): { period: number; cells: [number, number, number, number][] } {
@@ -245,7 +241,7 @@ function genTiles(p: TexParams, size: number, style: 'ceramic' | 'marble' | 'ter
   const height = new Float32Array(size * size).fill(0.2);
   let seed = 400;
   for (const [x, y, w, h] of cells) {
-    const rnd = mulberry(seed++);
+    const rnd = dice(seed++);
     const X = x * px + g / 2, Y = y * px + g / 2, W = w * px - g, H = h * px - g;
     ctx.save(); ctx.beginPath(); ctx.rect(X, Y, W, H); ctx.clip();
     ctx.fillStyle = rgb(base, 0.97 + rnd() * 0.06); ctx.fillRect(X, Y, W, H);
@@ -269,7 +265,7 @@ function genTiles(p: TexParams, size: number, style: 'ceramic' | 'marble' | 'ter
       const n = valueNoise(size, 24, seed * 7); // mottle inside the clip
       const img = ctx.getImageData(Math.max(0, Math.floor(X)), Math.max(0, Math.floor(Y)), Math.max(1, Math.min(size, Math.ceil(W))), Math.max(1, Math.min(size, Math.ceil(H))));
       const d = img.data; const iw = img.width;
-      for (let i = 0, q = 0; i < d.length; i += 4, q++) { const k = 0.85 + n[(Math.floor(q / iw) * size + (q % iw)) % n.length] * 0.3; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
+      for (let i = 0, q = 0; i < d.length; i += 4, q++) { const k = 0.96 + n[(Math.floor(q / iw) * size + (q % iw)) % n.length] * 0.08; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
       ctx.putImageData(img, Math.max(0, Math.floor(X)), Math.max(0, Math.floor(Y)));
     }
     ctx.restore();
@@ -278,54 +274,132 @@ function genTiles(p: TexParams, size: number, style: 'ceramic' | 'marble' | 'ter
     const x0 = Math.round(X), y0 = Math.round(Y), x1 = Math.round(X + W), y1 = Math.round(Y + H);
     for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const xi = ((xx % size) + size) % size, yi = ((yy % size) + size) % size; height[yi * size + xi] = style === 'stone' ? 0.85 + 0.15 * rnd() : 1; }
   }
-  const n = fbm(size, 21, 3, 8); applyNoise(ctx, size, n, style === 'stone' ? 0.08 : style === 'marble' ? 0.02 : 0.03);
-  return { c, height, period, normalStrength: style === 'stone' ? 5 : 3 };
+  const n = fbm(size, 21, 3, 8); applyNoise(ctx, size, n, style === 'stone' ? 0.03 : 0.02);
+  return { c, height, period, normalStrength: style === 'stone' ? 2 : 3 };
 }
 
 function genConcrete(p: TexParams, size: number): Gen {
   const { c, ctx } = canvas(size); const base = hexToRgb(p.color), c2 = hexToRgb(p.color2 ?? p.color);
   ctx.fillStyle = rgb(base); ctx.fillRect(0, 0, size, size);
   const n = fbm(size, 31, 5, 3); applyNoise(ctx, size, n, 0.12);
-  const rnd = mulberry(77); ctx.fillStyle = rgb(c2, 0.8);
+  const rnd = dice(77); ctx.fillStyle = rgb(c2, 0.8);
   for (let i = 0; i < 120; i++) { ctx.globalAlpha = 0.25 + rnd() * 0.4; ctx.beginPath(); ctx.arc(rnd() * size, rnd() * size, 0.5 + rnd() * 2, 0, Math.PI * 2); ctx.fill(); }
   ctx.globalAlpha = 1;
   return { c, height: n, period: p.scale, normalStrength: 1.5 };
 }
 
 function genCarpet(p: TexParams, size: number): Gen {
-  const { c, ctx } = canvas(size); const base = hexToRgb(p.color);
-  ctx.fillStyle = rgb(base); ctx.fillRect(0, 0, size, size);
-  const n = valueNoise(size, 128, 5); applyNoise(ctx, size, n, 0.14);
-  const n2 = fbm(size, 8, 2, 32); applyNoise(ctx, size, n2, 0.04);
-  return { c, height: n, period: p.scale, normalStrength: 1.6 };
+  const { c, ctx } = canvas(size), n = valueNoise(size, 128, 5);
+  ctx.fillStyle = p.color; ctx.fillRect(0, 0, size, size);
+  applyNoise(ctx, size, n, 0.03);
+  applyNoise(ctx, size, fbm(size, 8, 2, 32), 0.02);
+  return { c, height: n, period: p.scale, normalStrength: 0.25 };
 }
 
+/** Plain cloth: an even weave without blotches. */
 function genFabric(p: TexParams, size: number): Gen {
-  const { c, ctx } = canvas(size); const base = hexToRgb(p.color);
-  ctx.fillStyle = rgb(base); ctx.fillRect(0, 0, size, size);
-  const img = ctx.getImageData(0, 0, size, size); const d = img.data; const h = new Float32Array(size * size);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const weave = ((x % 6 < 3) !== (y % 6 < 3)) ? 1.06 : 0.94; const i = (y * size + x) * 4;
-    d[i] *= weave; d[i + 1] *= weave; d[i + 2] *= weave; h[y * size + x] = weave > 1 ? 1 : 0.6;
+  const { c, ctx } = canvas(size), rnd = dice(6), u = size / 64;
+  ctx.fillStyle = p.color; ctx.fillRect(0, 0, size, size);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+    const over = (x + y) % 2 === 0, [a, b] = over ? [0.06, 0.19] : [0.19, 0.06];
+    ctx.globalAlpha = 0.05 + rnd() * 0.07; ctx.fillStyle = over ? '#ffffff' : '#000000';
+    ctx.fillRect((x + a) * u, (y + b) * u, u * (1 - 2 * a), u * (1 - 2 * b));
   }
-  ctx.putImageData(img, 0, 0);
-  const n = fbm(size, 17, 2, 48); applyNoise(ctx, size, n, 0.045);
-  return { c, height: h, period: p.scale, normalStrength: 0.5 };
+  ctx.globalAlpha = 1;
+  return { c, height: null, period: p.scale, normalStrength: 0 };
 }
 
 function genMetal(p: TexParams, size: number): Gen {
   const { c, ctx } = canvas(size); const base = hexToRgb(p.color);
   ctx.fillStyle = rgb(base); ctx.fillRect(0, 0, size, size);
-  const rnd = mulberry(99);
-  for (let y = 0; y < size; y++) { ctx.fillStyle = `rgba(255,255,255,${(rnd() * 0.08).toFixed(3)})`; ctx.fillRect(0, y, size, 1); ctx.fillStyle = `rgba(0,0,0,${(rnd() * 0.08).toFixed(3)})`; ctx.fillRect(0, (y + 3) % size, size, 1); }
+  const rnd = dice(99);
+  for (let y = 0; y < size; y++) { ctx.fillStyle = `rgba(255,255,255,${(rnd() * 0.03).toFixed(3)})`; ctx.fillRect(0, y, size, 1); ctx.fillStyle = `rgba(0,0,0,${(rnd() * 0.03).toFixed(3)})`; ctx.fillRect(0, (y + 3) % size, size, 1); }
   return { c, height: null, period: p.scale, normalStrength: 0 };
 }
+
+/** Pale slabs of stone, each a little different, every row half a slab beside the row before. */
+function genPaving(p: TexParams, size: number): Gen {
+  const { c, ctx } = canvas(size), n = 4, u = size / n, joint = (size * (p.groutWidth ?? 0.004)) / (n * p.scale) / 2, base = hexToRgb(p.color), light = mix(base, [255, 250, 236], 0.6), dark = hexToRgb(p.color2 ?? p.color), rnd = dice(7);
+  ctx.fillStyle = p.groutColor ?? p.color; ctx.fillRect(0, 0, size, size);
+  for (let row = 0; row < n; row++) for (let i = 0; i < n; i++) {
+    ctx.fillStyle = rgb(base, [1, 0.97, 1.02, 0.945, 0.99][(i * 3 + row * 2) % 5]);
+    const x = (i + (row % 2) / 2) * u;
+    for (const at of [x, x - size]) ctx.fillRect(at + joint, row * u + joint, u - 2 * joint, u - 2 * joint);
+  }
+  for (let i = 0; i < 3400; i++) {
+    const r = (0.7 + rnd() * 3.3) * (size / 1024);
+    ctx.globalAlpha = 0.05 + rnd() * 0.07; ctx.fillStyle = rgb(rnd() < 0.5 ? dark : light);
+    ctx.beginPath(); ctx.ellipse(rnd() * size, rnd() * size, r * 1.8, r, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  return { c, height: null, period: n * p.scale, normalStrength: 0 };
+}
+
+/** The face of a door from Najd: five carved boards, painted by hand. Around them there is plain wood, for doors that are wider or higher. */
+function genDoor(p: TexParams, size: number): Gen {
+  const { c, ctx } = canvas(size), wide = 1.2, tall = 2.4, wood = hexToRgb(p.color), cream = '#e9d7b4', red = '#a8362a', green = '#3c6b52', board = rgb(mix(wood, [255, 190, 130], 0.12)), rnd = dice(9);
+  ctx.scale(size / wide, size / tall); // from here on in metres
+  ctx.fillStyle = p.color; ctx.fillRect(0, 0, wide, tall);
+  for (let i = 0; i < 360; i++) {
+    const x = rnd() * wide;
+    ctx.globalAlpha = 0.12; ctx.strokeStyle = rgb(mix(wood, rnd() < 0.5 ? [30, 12, 2] : [205, 140, 95], 0.45)); ctx.lineWidth = 0.001 + rnd() * 0.002;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + (rnd() - 0.5) * 0.02, tall); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  const n = 5, w = 0.72, gap = 0.075, h = (1.98 - gap * (n - 1)) / n, x = (wide - w) / 2;
+  for (let i = 0; i < n; i++) {
+    const y = (tall - 1.98) / 2 + i * (h + gap), painted = i % 2 === 0;
+    ctx.fillStyle = '#2b1710'; ctx.fillRect(x - 0.008, y - 0.008, w + 0.016, h + 0.016);
+    ctx.fillStyle = painted ? red : board; ctx.fillRect(x, y, w, h);
+    if (painted) for (let k = 0; k < 6; k++) for (const [edge, down] of [[y, 1], [y + h, -1]] as const) {
+      const s = w / 6;
+      ctx.fillStyle = k % 2 ? cream : green;
+      ctx.beginPath(); ctx.moveTo(x + k * s, edge); ctx.lineTo(x + (k + 1) * s, edge); ctx.lineTo(x + (k + 0.5) * s, edge + down * s); ctx.fill();
+    }
+    // the rosette: stars with eight points, one in the other
+    for (const [share, color] of [[1, cream], [0.82, painted ? board : green], [0.5, cream], [0.3, red]] as const) {
+      ctx.fillStyle = color; ctx.beginPath();
+      for (let a = 0; a < 16; a++) { const r = h * 0.3 * share * (a % 2 ? 0.72 : 1), t = (a / 8) * Math.PI; ctx.lineTo(x + w / 2 + Math.cos(t) * r, y + h / 2 + Math.sin(t) * r); }
+      ctx.fill();
+    }
+  }
+  return { c, height: null, period: wide, tall, centred: true, normalStrength: 0 };
+}
+
+/** Bands after the weaving of the Bedouin: triangles, diamonds and plain lines on a coloured ground. */
+function genSadu(p: TexParams, size: number): Gen {
+  const { c, ctx } = canvas(size), u = size / 8, black = '#2a2321', white = '#eadfcb', rust = '#b47a55';
+  ctx.fillStyle = p.color; ctx.fillRect(0, 0, size, size);
+  const line = (y: number, tall: number, color: string): void => { ctx.fillStyle = color; ctx.fillRect(0, y, size, tall); };
+  const teeth = (y: number, ground: string, color: string): void => {
+    line(y, 0.8 * u, ground); ctx.fillStyle = color;
+    for (let x = 0; x < size; x += u) { ctx.beginPath(); ctx.moveTo(x, y + 0.8 * u); ctx.lineTo(x + u / 2, y); ctx.lineTo(x + u, y + 0.8 * u); ctx.fill(); }
+  };
+  const diamonds = (y: number): void => {
+    line(y, 2 * u, black);
+    for (let x = u; x < size; x += 2 * u) for (const [share, color] of [[1, white], [0.62, p.color], [0.28, white]] as const) {
+      ctx.fillStyle = color; ctx.beginPath();
+      ctx.moveTo(x, y + u - u * share); ctx.lineTo(x + u * share, y + u); ctx.lineTo(x, y + u + u * share); ctx.lineTo(x - u * share, y + u); ctx.fill();
+    }
+  };
+  let y = 1.3 * u;
+  const band: [number, (y: number) => void][] = [
+    [0.25, at => line(at, 0.25 * u, white)], [0.35, at => line(at, 0.35 * u, black)], [0.8, at => teeth(at, black, white)], [0.3, at => line(at, 0.3 * u, rust)], [2, diamonds],
+    [0.3, at => line(at, 0.3 * u, rust)], [0.8, at => teeth(at, white, black)], [0.35, at => line(at, 0.35 * u, black)], [0.25, at => line(at, 0.25 * u, white)]];
+  for (const [tall, draw] of band) { draw(y); y += tall * u; }
+  ctx.fillStyle = black;
+  for (let x = u / 2; x < size; x += u) ctx.fillRect(x - 0.18 * u, 0, 0.36 * u, 0.18 * u), ctx.fillRect(x - 0.18 * u, size - 0.18 * u, 0.36 * u, 0.18 * u);
+  return { c, height: null, period: p.scale, centred: true, normalStrength: 0 };
+}
+
+/** Patterns of long boards, slabs and figures need more points than cloth and plaster. */
+const FINE = new Set<Generator>(['planks', 'herringbone', 'paving', 'door', 'sadu']);
 
 export function makeTextures(p: TexParams): TexResult {
   const key = JSON.stringify({ ...p, size: p.size ?? 0 });
   const hit = cache.get(key);
   if (hit) { cache.delete(key); cache.set(key, hit); return hit; }
-  const size = p.size ?? 512;
+  const size = p.size ?? (FINE.has(p.generator) ? 1024 : 512);
   let g: Gen;
   switch (p.generator) {
     case 'flat': g = genFlat(p, size, false); break;
@@ -343,9 +417,12 @@ export function makeTextures(p: TexParams): TexResult {
     case 'carpet': g = genCarpet(p, size); break;
     case 'fabric': g = genFabric(p, size); break;
     case 'metal': g = genMetal(p, size); break;
+    case 'paving': g = genPaving(p, size); break;
+    case 'door': g = genDoor(p, size); break;
+    case 'sadu': g = genSadu(p, size); break;
     default: g = genFlat(p, size, false);
   }
-  const res: TexResult = { map: finishMap(g.c), normal: g.height ? normalFromHeight(g.height, size, g.normalStrength) : null, period: g.period };
+  const { height, period, tall, centred } = g, res: TexResult = { map: finishMap(g.c), normal: height ? normalFromHeight(height, Math.sqrt(height.length), g.normalStrength) : null, period, tall, centred };
   cache.set(key, res);
   if (cache.size > KEEP) cache.delete(cache.keys().next().value!);
   return res;

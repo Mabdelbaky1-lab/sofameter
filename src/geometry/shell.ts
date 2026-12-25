@@ -1,140 +1,288 @@
 // The 3D body of a home: floors, ceilings, walls with their openings, doors, windows, railings and fixtures.
 // It is built from a derived home and nothing else, so a changed plan simply gets a new shell. The meshes carry the
 // names of their surfaces (see surfaces.ts); the scene gives them their materials.
+// The walls come in parts (see parts.ts), and every part can stand at another height. Cut walls are built, not hidden: they have
+// a top, and what hangs in them is cut with them.
 import * as THREE from 'three';
-import type { Door, Fixture, Home, Room, Vec2, WallFace, Window } from '../plan/home.ts';
-import type { Rect } from '../plan/types.ts';
-import { bodies, Quads, type Body } from './bodies.ts';
-import { DOOR_FRAME, angleOf, doorLeaves, leafDirection } from './doors.ts';
-import { SCREEN_HEIGHT, fixtureFrame, showerScreens } from './fixtures.ts';
+import type { Door, Home, Room, Vec2, WallFace } from '../plan/home.ts';
+import { bodies, box, Quads, type Body } from './bodies.ts';
+import { buildFixture, type Fit } from './fittings.ts';
+import { buildDoor, buildWindow, type MakeMesh } from './openings.ts';
+import { GROUND, WAYS, wallsOf, type Block, type WallPart } from './parts.ts';
 import { hasSkirting, surfacesOf, type Surface } from './surfaces.ts';
 
 /** What a mouse click finds on a mesh of the building. `fixed` = a small part with its own material, such as a tap. */
-export interface SurfaceMeta extends Surface { kind: 'surface'; fixed?: string }
+export interface SurfaceMeta extends Surface { kind: 'surface'; fixed?: string; color?: string }
 
-export interface DoorRig { door: Door; open: number; target: number; show: (open: number) => void }
+/** `off`: the leaf is taken out of its hinges. `show` brings the leaves to where `open` and `off` say. */
+export interface DoorRig { door: Door; open: number; target: number; off: boolean; show: () => void }
 
-export interface Shell {
-  home: Home;
-  group: THREE.Group;
-  /** All meshes of a surface. A door frame or a wall can have several. */
-  surfaces: Map<string, THREE.Mesh[]>;
-  meshes: THREE.Mesh[];
-  floors: THREE.Mesh[];
-  walls: THREE.Mesh[];
-  ceilings: THREE.Group;
-  /** The pieces of wall above doors and windows; hidden in the view from above so that openings can be seen. */
-  lintels: THREE.Group;
-  /** Arcs of the doors and lines of the windows, only for the view from above. */
-  marks: THREE.LineSegments;
-  /** Never seen, only throws the shadow of the building. Both sides of every wall count and the roof stands higher than
-   *  the ceilings; otherwise the sun shines in as thin bright lines along ceilings and corners. */
-  hull: { group: THREE.Group; walls: THREE.Mesh; lintels: THREE.Mesh; roof: THREE.Mesh };
-  doors: Map<string, DoorRig>;
-  dispose: () => void;
-}
+/** A part of the walls, built up to one height. */
+interface Version { group: THREE.Group; meshes: THREE.Mesh[]; faces: THREE.Mesh[]; bodies: THREE.Mesh[]; doors: Map<string, (open: number, off: boolean) => void> }
+/** Where a part of the walls comes from and goes to. `share` = how much of the way is done, `pace` = how much more in a second,
+ *  `risen` = how much of its height the wall of a new room has. */
+interface Standing { part: WallPart; versions: Map<number, Version>; from: number; to: number; share: number; pace: number; risen: number }
 
-/** Level of the ground around the home. */
-export const GROUND = -0.12;
 /** The painted face of a wall stands this far in front of the wall's body. */
 const SKIN = 0.004;
+/** The face beside a joint is never farther away than this, in metres. */
+const JOINT = 0.6;
 const blank = new THREE.MeshStandardMaterial({ color: '#cfcac0' });
+/** Only throws a shadow. */
 const unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
-const caster = (): THREE.Mesh => { const m = new THREE.Mesh(new THREE.BufferGeometry(), unseen); m.castShadow = true; return m; };
 
-const box = (x: number, y: number, z: number, w: number, h: number, d: number): Body => ({ type: 'box', x, y, z, w, h, d });
-const cyl = (x: number, y: number, z: number, radius: number, h: number, r = 1, turn?: Body['turn']): Body => ({ type: 'cyl', x, y, z, w: radius * 2, h, d: radius * 2, r, turn });
-const soft = (x: number, y: number, z: number, w: number, h: number, d: number, r: number): Body => ({ type: 'soft', x, y, z, w, h, d, r });
+export class Shell {
+  readonly home: Home;
+  readonly group = new THREE.Group();
+  /** All meshes of a surface. A door frame or a wall can have several. */
+  readonly surfaces = new Map<string, THREE.Mesh[]>();
+  readonly meshes = new Set<THREE.Mesh>();
+  readonly parts: readonly WallPart[];
+  readonly doors = new Map<string, DoorRig>();
+  readonly ceilings = new THREE.Group();
+  /** The slabs in front of the outside doors. */
+  readonly steps = new THREE.Group();
+  /** Never seen, only keeps the light out. It stands higher than the ceilings; otherwise the sun shines in as thin bright lines. */
+  readonly roof: THREE.Mesh;
+  /** Everything flat that throws a shadow: the roof, and the floors under the free sky. */
+  readonly slabs: THREE.Mesh[] = [];
 
-/** `cut`: build everything only up to this height, so that all rooms can be seen from outside. */
-export function buildShell(home: Home, cut = Infinity): Shell {
-  const known = surfacesOf(home), group = new THREE.Group();
-  const shell: Shell = {
-    home, group, surfaces: new Map(), meshes: [], floors: [], walls: [], ceilings: new THREE.Group(), lintels: new THREE.Group(),
-    marks: new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#7c8794' })), doors: new Map(),
-    hull: { group: new THREE.Group(), walls: caster(), lintels: caster(), roof: caster() },
-    dispose: () => {
-      group.removeFromParent(); shell.hull.group.removeFromParent();
-      [shell.hull.walls, shell.hull.lintels, shell.hull.roof].forEach(m => m.geometry.dispose());
-      shell.meshes.forEach(m => m.geometry.dispose());
-      shell.marks.geometry.dispose(); (shell.marks.material as THREE.Material).dispose();
-    },
-  };
-  group.add(shell.ceilings, shell.lintels, shell.marks);
-  shell.hull.group.add(shell.hull.walls, shell.hull.lintels, shell.hull.roof);
+  private known: ReadonlyMap<string, Surface>;
+  private blockAt: (x: number, y: number) => Block | null;
+  private standing = new Map<WallPart, Standing>();
+  private fits: Fit[] = [];
+
+  /** `added`: rooms that are new, whose walls can grow. */
+  constructor(home: Home, added: readonly string[] = []) {
+    this.home = home;
+    this.known = surfacesOf(home);
+    const { parts, blockAt } = wallsOf(home, added);
+    this.parts = parts; this.blockAt = blockAt;
+    this.group.add(this.ceilings, this.steps);
+    for (const part of parts) this.standing.set(part, { part, versions: new Map(), from: part.height, to: part.height, share: 1, pace: 1, risen: 1 });
+
+    for (const room of home.rooms) {
+      const floor = this.make(`${room.id}.floor`, floorOf(room, home), this.group, { cast: room.outdoor });
+      floor.geometry.setAttribute('open', new THREE.BufferAttribute(new Float32Array(floor.geometry.getAttribute('position').count), 1));
+      if (room.outdoor) this.slabs.push(floor);
+      // a ceiling is lit by the floor below it. With shadows every sofa would leave a dark cloud on it
+      if (room.ceiling !== null) this.make(`${room.id}.ceiling`, ceilingOf(room, home), this.ceilings, { cast: false }).receiveShadow = false;
+      const skirting = hasSkirting(room) ? skirtingOf(room) : null;
+      if (skirting) this.make(`${room.id}.skirting`, skirting, this.group, { cast: false });
+    }
+    if (home.landings.length) this.slabs.push(this.make('building.step', bodies(home.landings.map(({ rect: [x0, y0, x1, y1] }) => box((x0 + x1) / 2, (GROUND - 0.02) / 2, (y0 + y1) / 2, x1 - x0, -0.02 - GROUND, y1 - y0))), this.steps));
+    for (const door of home.doors) if (door.kind !== 'open') {
+      const rig: DoorRig = { door, open: 0, target: 0, off: false, show: () => this.standing.forEach(s => s.versions.forEach(v => v.doors.get(door.id)?.(rig.open, rig.off))) };
+      this.doors.set(door.id, rig);
+    }
+    for (const f of home.fixtures) {
+      const fit = buildFixture(f, home, this.make, this.group);
+      if (fit) this.fits.push(fit);
+    }
+    const { height, rings, blocks } = home.structure, roof = new Quads();
+    const covers = [...rings.map(r => r.exterior), ...blocks.filter(b => b.kind === 'lintel' && b.z1 === height).map(({ rect: [x0, y0, x1, y1] }): Vec2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), ...home.rooms.filter(r => !r.outdoor).map(r => r.polygon)];
+    covers.forEach(ring => outline(roof, ring, false, height, height + 0.4));
+    this.roof = new THREE.Mesh(covers.length ? join(roof.geometry(), flat(covers.map(ring => shapeOf(ring)), height + 0.4).toNonIndexed()) : new THREE.BufferGeometry(), unseen);
+    this.roof.castShadow = true;
+    this.group.add(this.roof);
+    this.slabs.push(this.roof);
+  }
+
+  /** Tells the floor of each room how much more or less light of the sky it gets than the average floor. */
+  openFloors(share: (room: string) => number): void {
+    for (const { id } of this.home.rooms) for (const { geometry } of this.surfaces.get(`${id}.floor`) ?? []) {
+      const open = geometry.getAttribute('open') as THREE.BufferAttribute;
+      open.array.fill(share(id)); open.needsUpdate = true;
+    }
+  }
+
+  /** Every part of the walls gets ready to stand at these heights and nothing else is kept. Gives back everything new that throws a
+   *  shadow: the bodies of the walls and what is in them. All new meshes still need their materials. */
+  prepare(heights: (part: WallPart) => readonly number[]): THREE.Mesh[] {
+    const fresh: THREE.Mesh[] = [];
+    for (const s of this.standing.values()) {
+      const wanted = new Set(heights(s.part));
+      for (const [height, version] of s.versions) if (!wanted.has(height)) { this.free(version); s.versions.delete(height); }
+      for (const height of wanted) if (!s.versions.has(height)) { const version = this.build(s.part, height); s.versions.set(height, version); fresh.push(...version.bodies); }
+    }
+    return fresh;
+  }
+
+  /** Lets the walls stand at heights they are prepared for. They get there in `seconds`, or at once. True when something changed. */
+  stand(height: (part: WallPart) => number, seconds = 0): boolean {
+    let changed = false;
+    for (const s of this.standing.values()) {
+      const to = height(s.part);
+      if (to === s.to && (seconds || s.share === 1) && [...s.versions].every(([h, { group }]) => group.visible === (h === to) || s.share < 1)) continue;
+      // a wall that turns back halfway starts from where it is
+      s.from = this.now(s); s.to = to; s.share = seconds ? 0 : 1; s.pace = 1 / (seconds || 1); changed = true;
+      this.show(s);
+    }
+    if (changed) for (const fit of this.fits) fit(point => this.heightAt(...point));
+    return changed;
+  }
+
+  /** Moves walls and doors towards where they should be. Says what has moved and whether more is to come. */
+  move(dt: number): { doors: boolean; walls: boolean } {
+    const moved = { doors: false, walls: false };
+    for (const rig of this.doors.values()) {
+      if (rig.open === rig.target) continue;
+      const step = dt * 2.2, left = rig.target - rig.open;
+      rig.open = Math.abs(left) <= step ? rig.target : rig.open + Math.sign(left) * step;
+      rig.show(); moved.doors = true;
+    }
+    for (const s of this.standing.values()) {
+      if (s.share === 1) continue;
+      s.share = Math.min(1, s.share + dt * s.pace);
+      this.show(s); moved.walls = true;
+    }
+    return moved;
+  }
+
+  /** Lets the walls of the new rooms stand up to a share of their height, whatever that is. */
+  rise(share: number): void { for (const s of this.standing.values()) if (s.part.added) { s.risen = share; this.show(s); } }
+
+  /** How high the wall at a point of the plan stands, 0 where there is none. */
+  heightAt(x: number, y: number): number {
+    const block = this.blockAt(x, y);
+    return block ? Math.min(this.standing.get(block.part)!.to, Math.max(0, ...block.solid.map(s => s[1]))) : 0;
+  }
+
+  /** Where the wall at a point of the plan is cut, in metres above the floor. Infinity when it stands whole or when there is none. */
+  cutAt(x: number, y: number): number {
+    const part = this.blockAt(x, y)?.part, height = part ? this.heightOf(part) : 0;
+    return part && height < part.height ? height : Infinity;
+  }
+
+  /** The height a part of the walls stands at, or moves to. */
+  heightOf(part: WallPart): number { return this.standing.get(part)!.to; }
+
+  /** The painted faces of the walls that are in the picture. */
+  get faces(): THREE.Mesh[] { return [...this.standing.values()].flatMap(s => [...s.versions.values()].filter(v => v.group.visible).flatMap(v => v.faces)); }
+
+  dispose(): void {
+    this.group.removeFromParent();
+    this.meshes.forEach(m => m.geometry.dispose());
+    this.roof.geometry.dispose();
+  }
 
   /** Adds a mesh under the name of a surface. */
-  const mesh = (id: string, geometry: THREE.BufferGeometry, parent: THREE.Object3D = group, more: { fixed?: string; cast?: boolean } = {}): THREE.Mesh => {
-    const surface = known.get(id);
+  private make: MakeMesh = (id, geometry, parent, more = {}) => {
+    const surface = this.known.get(id);
     if (!surface) throw new Error(`No surface called ${id}`);
     const m = new THREE.Mesh(geometry, blank);
-    m.userData = { ...surface, kind: 'surface', ...(more.fixed ? { fixed: more.fixed } : {}) } satisfies SurfaceMeta;
+    m.userData = { ...surface, kind: 'surface', ...(more.fixed ? { fixed: more.fixed, color: more.color } : {}) } satisfies SurfaceMeta;
     m.castShadow = more.cast ?? true; m.receiveShadow = true;
-    parent.add(m); shell.meshes.push(m);
-    if (!more.fixed) shell.surfaces.set(id, [...(shell.surfaces.get(id) ?? []), m]);
+    parent.add(m); this.meshes.add(m);
+    if (!more.fixed) this.surfaces.set(id, [...(this.surfaces.get(id) ?? []), m]);
     return m;
   };
 
-  for (const room of home.rooms) {
-    shell.floors.push(mesh(`${room.id}.floor`, floorOf(room, home), group, { cast: room.outdoor }));
-    if (room.ceiling !== null && cut === Infinity) mesh(`${room.id}.ceiling`, ceilingOf(room, home), shell.ceilings);
-    for (const face of room.walls) shell.walls.push(mesh(face.id, wallOf(face, Math.min(face.height, cut)), group, { cast: false }));
-    if (hasSkirting(room)) { const g = skirtingOf(room); if (g) mesh(`${room.id}.skirting`, g, group, { cast: false }); }
-    const rails = room.rails.filter(r => r.visible);
-    if (rails.length) mesh(`${room.id}.rail`, bodies(rails.map(r => onPlan(r.rect, GROUND, Math.min(r.height, cut)))));
+  private build(part: WallPart, height: number): Version {
+    const group = new THREE.Group(), version: Version = { group, meshes: [], faces: [], bodies: [], doors: new Map() };
+    const make: MakeMesh = (id, geometry, parent, more) => { const m = this.make(id, geometry, parent, more); version.meshes.push(m); return m; };
+    group.visible = false;
+    this.group.add(group);
+    const sides = new Map<string, Quads>(), tops = new Quads();
+    bodyOf(part, height, id => sides.get(id) ?? sides.set(id, new Quads()).get(id)!, tops);
+    for (const [id, q] of sides) make(id, q.geometry(), group);
+    if (!tops.empty) make('building.top', tops.geometry(), group, { cast: false });
+    const painted = new Map<string, Quads>(), faceOf = (id: string) => painted.get(id) ?? painted.set(id, new Quads()).get(id)!;
+    for (const { face, from, to } of part.faces) paint(face, from, to, Math.min(face.height, height), faceOf(face.id));
+    paintJoints(part, this.parts.flatMap(p => p.faces), height, faceOf);
+    for (const [id, q] of painted) if (!q.empty) version.faces.push(make(id, q.geometry(), group, { cast: false }));
+    for (const door of part.doors) if (door.kind !== 'open') {
+      const show = buildDoor(door, Math.min(height, part.height), make, group);
+      const { open, off } = this.doors.get(door.id)!;
+      version.doors.set(door.id, show); show(open, off);
+    }
+    for (const win of part.windows) buildWindow(win, height, make, group);
+    version.bodies = version.meshes.filter(m => m.castShadow);
+    return version;
   }
 
-  // the body of the walls: outside faces, the inner sides of openings, and the top
-  const { rings } = home.structure, height = Math.min(home.structure.height, cut);
-  const blocks = home.structure.blocks.filter(b => b.kind === 'sill' || b.z0 < height).map(b => ({ ...b, z1: Math.min(b.z1, height) }));
-  const sides = new Quads(), tops: THREE.Shape[] = [];
-  for (const ring of rings) {
-    outline(sides, ring.exterior, false, GROUND, height);
-    ring.holes.forEach(h => outline(sides, h, true, GROUND, height));
-    tops.push(shapeOf(ring.exterior, ring.holes));
+  private free(version: Version): void {
+    version.group.removeFromParent();
+    for (const m of version.meshes) {
+      const { id } = m.userData as SurfaceMeta, left = this.surfaces.get(id)?.filter(x => x !== m);
+      this.meshes.delete(m); m.geometry.dispose();
+      if (left?.length) this.surfaces.set(id, left); else this.surfaces.delete(id);
+    }
   }
-  if (!sides.empty) { mesh('building.outside', sides.geometry(), group, { cast: false }); mesh('building.top', flat(tops, height), group, { cast: false }); }
-  const lintels = blocks.filter(b => b.kind === 'lintel'), sills = blocks.filter(b => b.kind === 'sill');
-  const fence = home.structure.yard, fenceTop = Math.min(home.structure.yardHeight, height);
-  if (fence.length) {
-    const side = new Quads(), top = new Quads();
-    for (const r of fence) { side.sides(r, GROUND, fenceTop); top.level(r, fenceTop); }
-    mesh('building.outside', side.geometry(), group, { cast: true }); mesh('building.top', top.geometry(), group, { cast: false });
-  }
-  if (lintels.length) {
-    const side = new Quads(), top = new Quads();
-    for (const b of lintels) { side.sides(b.rect, b.z0, b.z1); underside(side, b.rect, b.z0); top.level(b.rect, b.z1); }
-    mesh('building.outside', side.geometry(), shell.lintels, { cast: false }); mesh('building.top', top.geometry(), shell.lintels, { cast: false });
-  }
-  if (sills.length) {
-    const q = new Quads();
-    for (const b of sills) { q.sides(b.rect, GROUND, b.z1); q.level(b.rect, b.z1); }
-    mesh('building.outside', q.geometry(), group, { cast: false });
-  }
-  const { hull } = shell, corners = ([x0, y0, x1, y1]: Rect): Vec2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-  const solid = (parts: { ring: readonly Vec2[]; holes?: readonly (readonly Vec2[])[]; z0: number; z1: number }[]): THREE.BufferGeometry => {
-    const q = new Quads();
-    for (const p of parts) { outline(q, p.ring, false, p.z0, p.z1); p.holes?.forEach(h => outline(q, h, true, p.z0, p.z1)); }
-    return parts.length ? join(q.geometry(), ...parts.map(p => flat([shapeOf(p.ring, p.holes)], p.z1).toNonIndexed())) : new THREE.BufferGeometry();
-  };
-  hull.walls.geometry = solid([...rings.map(r => ({ ring: r.exterior, holes: r.holes, z0: GROUND, z1: height })), ...sills.map(b => ({ ring: corners(b.rect), z0: GROUND, z1: b.z1 }))]);
-  hull.lintels.geometry = solid(lintels.map(b => ({ ring: corners(b.rect), z0: b.z0, z1: b.z1 })));
-  hull.roof.geometry = solid([...rings.map(r => r.exterior), ...lintels.map(b => corners(b.rect)), ...home.rooms.filter(r => !r.outdoor).map(r => r.polygon)].map(ring => ({ ring, z0: height, z1: height + 0.4 })));
-  hull.roof.visible = false;
-  if (home.landings.length) mesh('building.step', bodies(home.landings.map(l => onPlan(l.rect, GROUND, -0.02))));
 
-  const arcs: number[] = [];
-  for (const door of home.doors) if (door.kind !== 'open') shell.doors.set(door.id, buildDoor(door, mesh, group, arcs, height));
-  for (const w of home.windows) if (w.sill < height) buildWindow(w, mesh, group, arcs, height);
-  shell.marks.geometry.setAttribute('position', new THREE.Float32BufferAttribute(arcs, 3));
-  shell.marks.visible = false;
-  for (const f of home.fixtures) buildFixture(f, home, mesh, group, height);
-  return shell;
+  private now(s: Standing): number { return s.from + (s.to - s.from) * s.share; }
+
+  /** While a wall moves, its higher version is pressed down; it keeps its foot on the ground. */
+  private show(s: Standing): void {
+    const now = this.now(s), heights = [...s.versions.keys()].sort((a, b) => a - b), height = s.share === 1 ? s.to : heights.find(h => h >= now - 1e-6) ?? heights[heights.length - 1], squeeze = ((now - GROUND) * s.risen) / (height - GROUND);
+    for (const [h, { group }] of s.versions) group.visible = h === height;
+    const { group } = s.versions.get(height)!;
+    group.scale.y = squeeze; group.position.y = GROUND * (1 - squeeze);
+  }
 }
 
-type MakeMesh = (id: string, geometry: THREE.BufferGeometry, parent?: THREE.Object3D, more?: { fixed?: string; cast?: boolean }) => THREE.Mesh;
+/** The body of a part of the walls up to a height: its sides, the inner sides of its openings, and its top. */
+function bodyOf(part: WallPart, height: number, sidesOf: (surface: string) => Quads, tops: Quads): void {
+  const cut = (b: Block) => b.solid.filter(([z0]) => z0 < height).map(([z0, z1]): [number, number] => [z0, Math.min(z1, height)]);
+  // the same cuts everywhere, so that no corner of one piece lies on the edge of another: that would show as thin bright lines
+  const levels = [...new Set(part.blocks.flatMap(b => cut(b).flat()))].sort((a, b) => a - b), filled = (b: Block, z: number) => cut(b).some(([z0, z1]) => z > z0 && z < z1);
+  for (const b of part.blocks) {
+    const [x0, y0, x1, y1] = b.rect, sides = sidesOf(b.rail ? `${b.rail}.rail` : 'building.outside');
+    const edges: [Vec2, Vec2, Vec2, number][] = [[[x0, y0], [x1, y0], [0, -1], x0], [[x1, y0], [x1, y1], [1, 0], y0], [[x0, y1], [x1, y1], [0, 1], x0], [[x0, y0], [x0, y1], [-1, 0], y0]];
+    for (let k = 0; k + 1 < levels.length; k++) {
+      const [z0, z1] = [levels[k], levels[k + 1]], z = (z0 + z1) / 2;
+      if (!filled(b, z)) continue;
+      // another part may stand lower, so there the side is needed
+      edges.forEach(([from, to, out, along], way) => { const next = b.near[way]; if (!(next?.part === part && filled(next, z))) sides.wall(from, to, z0, z1, out, along); });
+    }
+    for (const [z0, z1] of cut(b)) {
+      if (z0 > 0) sides.add([[x0, z0, y0], [x1, z0, y0], [x1, z0, y1], [x0, z0, y1]], [0, -1, 0], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+      (b.rail || z1 < Math.min(height, b.solid[b.solid.length - 1][1]) ? sides : tops).level(b.rect, z1);
+    }
+  }
+}
 
-const onPlan = ([x0, y0, x1, y1]: Rect, low: number, high: number): Body => box((x0 + x1) / 2, (low + high) / 2, (y0 + y1) / 2, x1 - x0, high - low, y1 - y0);
+/** Where another wall of the house meets this part, no room has a face. When that wall is cut lower, the gap would show the paint of
+ *  the outside, so a face goes on over it: of the one that ends here and the one that begins here the higher one. */
+function paintJoints(part: WallPart, faces: WallPart['faces'], height: number, faceOf: (id: string) => Quads): void {
+  for (const b of part.blocks) b.near.forEach((next, way) => {
+    if (!next || next.part === part || next.part.kind === 'yard') return;
+    const [x0, y0, x1, y1] = b.rect, n = WAYS[way], p: Vec2 = [way === 1 ? x1 : x0, way === 2 ? y1 : y0], q: Vec2 = [way === 3 ? x0 : x1, way === 0 ? y0 : y1];
+    const nearest = (end: 'from' | 'to'): WallFace | null => {
+      let found: WallFace | null = null, far = JOINT;
+      for (const { face, [end]: s } of faces) if (face.inward[0] === n[0] && face.inward[1] === n[1]) {
+        const [dx, dy] = [0, 1].map(k => face.a[k] + ((face.b[k] - face.a[k]) / face.length) * s - (p[k] + q[k]) / 2), off = Math.hypot(dx, dy);
+        if (Math.abs(dx * n[0] + dy * n[1]) < 1e-6 && off < far) { found = face; far = off; }
+      }
+      return found;
+    };
+    const face = [nearest('to'), nearest('from')].reduce((one, other) => (other && other.height > (one?.height ?? 0) ? other : one));
+    if (!face) return;
+    // the pattern of the paint goes on without a step
+    const { id, a, b: end, length } = face, along = ([x, y]: Vec2) => ((x - a[0]) * (end[0] - a[0]) + (y - a[1]) * (end[1] - a[1])) / length;
+    const [first, last] = along(p) < along(q) ? [p, q] : [q, p], skin = (at: Vec2) => at.map((v, k) => v + n[k] * SKIN), top = Math.min(height, face.height);
+    for (const [z0, z1] of b.solid) if (Math.min(z1, top) > Math.max(0, z0)) faceOf(id).wall(skin(first), skin(last), Math.max(0, z0), Math.min(z1, top), n, along(first));
+  });
+}
+
+/** Paints a stretch of the face of a wall in plain rectangles around its openings. */
+function paint(face: WallFace, from: number, to: number, height: number, q: Quads): void {
+  const ux = (face.b[0] - face.a[0]) / face.length, uy = (face.b[1] - face.a[1]) / face.length;
+  const at = (s: number): Vec2 => [face.a[0] + ux * s + face.inward[0] * SKIN, face.a[1] + uy * s + face.inward[1] * SKIN];
+  const sorted = (v: number[]) => [...new Set(v.map(x => Math.round(x * 1e4) / 1e4))].sort((a, b) => a - b);
+  const levels = sorted([0, height, ...face.openings.flatMap(o => [o.z0, o.z1]).filter(z => z > 0 && z < height)]);
+  for (const span of face.spans) {
+    const t0 = Math.max(from, span[0]), t1 = Math.min(to, span[1]);
+    if (t1 - t0 < 1e-6) continue;
+    const cuts = sorted([t0, t1, ...face.openings.flatMap(o => [o.s0, o.s1]).filter(s => s > t0 && s < t1)]);
+    for (let i = 0; i + 1 < cuts.length; i++) for (let j = 0; j + 1 < levels.length; j++) {
+      const s = (cuts[i] + cuts[i + 1]) / 2, z = (levels[j] + levels[j + 1]) / 2;
+      if (face.openings.some(o => s > o.s0 && s < o.s1 && z > o.z0 && z < o.z1)) continue;
+      q.wall(at(cuts[i]), at(cuts[i + 1]), levels[j], levels[j + 1], face.inward, cuts[i]);
+    }
+  }
+}
+
 /** The plan as three.js wants it: y upwards on the sheet. */
 const shapeOf = (corners: readonly Vec2[], holes: readonly (readonly Vec2[])[] = []): THREE.Shape => {
   const line = (points: readonly Vec2[]) => points.map(([x, y]) => new THREE.Vector2(x, -y)), shape = new THREE.Shape(line(corners));
@@ -147,10 +295,6 @@ function flat(shapes: THREE.Shape[], y: number): THREE.BufferGeometry {
   const g = new THREE.ShapeGeometry(shapes);
   g.rotateX(-Math.PI / 2); g.translate(0, y, 0);
   return g;
-}
-
-function underside(q: Quads, [x0, z0, x1, z1]: Rect, y: number): void {
-  q.add([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, -1, 0], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
 }
 
 /** The sides of a wall body along one closed line. The walls lie inside of it, or around it when it is a hole. */
@@ -211,24 +355,6 @@ function ceilingOf(room: Room, home: Home): THREE.BufferGeometry {
   return steps.empty ? g : join(g.toNonIndexed(), steps.geometry());
 }
 
-/** The painted face of a wall, cut into plain rectangles around its openings. */
-function wallOf(face: WallFace, height: number): THREE.BufferGeometry {
-  const q = new Quads(), ux = (face.b[0] - face.a[0]) / face.length, uy = (face.b[1] - face.a[1]) / face.length;
-  const at = (s: number): Vec2 => [face.a[0] + ux * s + face.inward[0] * SKIN, face.a[1] + uy * s + face.inward[1] * SKIN];
-  const sorted = (v: number[]) => [...new Set(v.map(x => Math.round(x * 1e4) / 1e4))].sort((a, b) => a - b);
-  // the same cuts everywhere, so that no corner of one piece lies on the edge of another: that would show as thin bright lines
-  const levels = sorted([0, height, ...face.openings.flatMap(o => [o.z0, o.z1]).filter(z => z > 0 && z < height)]);
-  for (const [t0, t1] of face.spans) {
-    const cuts = sorted([t0, t1, ...face.openings.flatMap(o => [o.s0, o.s1]).filter(s => s > t0 && s < t1)]);
-    for (let i = 0; i + 1 < cuts.length; i++) for (let j = 0; j + 1 < levels.length; j++) {
-      const s = (cuts[i] + cuts[i + 1]) / 2, z = (levels[j] + levels[j + 1]) / 2;
-      if (face.openings.some(o => s > o.s0 && s < o.s1 && z > o.z0 && z < o.z1)) continue;
-      q.wall(at(cuts[i]), at(cuts[i + 1]), levels[j], levels[j + 1], face.inward, cuts[i]);
-    }
-  }
-  return q.geometry();
-}
-
 function skirtingOf(room: Room): THREE.BufferGeometry | null {
   const list: Body[] = [], high = 0.07, thick = 0.012;
   for (const face of room.walls) {
@@ -247,132 +373,4 @@ function skirtingOf(room: Room): THREE.BufferGeometry | null {
     }
   }
   return list.length ? bodies(list) : null;
-}
-
-/** A group in the middle of an opening: x along the wall, z across it. */
-function inWall(o: { axis: 'x' | 'y'; s0: number; s1: number; faceA: number; faceB: number }, parent: THREE.Object3D): THREE.Group {
-  const g = new THREE.Group(), s = (o.s0 + o.s1) / 2, a = (o.faceA + o.faceB) / 2;
-  g.position.set(o.axis === 'x' ? s : a, 0, o.axis === 'x' ? a : s);
-  g.rotation.y = o.axis === 'x' ? 0 : -Math.PI / 2;
-  parent.add(g);
-  return g;
-}
-
-function buildDoor(door: Door, mesh: MakeMesh, parent: THREE.Object3D, arcs: number[], top: number): DoorRig {
-  const w = door.width, t = door.faceB - door.faceA, f = DOOR_FRAME, g = inWall(door, parent), markHeight = top + 0.05;
-  // where the walls are cut low, the door is cut with them and has no upper frame
-  const whole = door.height + 0.055 <= top, h = whole ? door.height : top, c = whole ? h + 0.055 : h;
-  const casing = (z: number): Body[] => [
-    box(-w / 2 - 0.0275, c / 2, z, 0.055, c, 0.014), box(w / 2 + 0.0275, c / 2, z, 0.055, c, 0.014), ...(whole ? [box(0, h + 0.0275, z, w, 0.055, 0.014)] : []),
-  ];
-  mesh(`${door.id}.frame`, bodies([
-    box(-w / 2 + f / 2, h / 2, 0, f, h, t), box(w / 2 - f / 2, h / 2, 0, f, h, t), ...(whole ? [box(0, h - f / 2, 0, w - 2 * f, f, t)] : []),
-    ...casing(t / 2 + 0.007), ...casing(-t / 2 - 0.007),
-  ]), g);
-  const rig: DoorRig = { door, open: 0, target: 0, show: () => {} };
-
-  if (door.kind === 'slide') {
-    // two glass panels; the first one slides in front of the second
-    const half = w / 2 - f + 0.03, panels = [0, 1].map(k => {
-      const panel = new THREE.Group(), post = 0.045, tall = h - f - 0.01;
-      panel.position.set(k === 0 ? -w / 2 + f + half / 2 : w / 2 - f - half / 2, 0.005, k === 0 ? 0.026 : -0.026);
-      g.add(panel);
-      mesh(`${door.id}.frame`, bodies([box(-half / 2 + post / 2, tall / 2, 0, post, tall, 0.04), box(half / 2 - post / 2, tall / 2, 0, post, tall, 0.04), box(0, post / 2, 0, half - 2 * post, post, 0.04), box(0, tall - post / 2, 0, half - 2 * post, post, 0.04)]), panel);
-      mesh(`${door.id}.glass`, bodies([box(0, tall / 2, 0, half - 2 * post, tall - 2 * post, 0.012)]), panel, { cast: false });
-      return panel;
-    });
-    const from = panels[0].position.x, by = panels[1].position.x - from;
-    rig.show = open => { panels[0].position.x = from + by * open; };
-    return rig;
-  }
-
-  const leaves = doorLeaves(door).map(leaf => {
-    const pivot = new THREE.Group(), thick = 0.04, tall = h - f - 0.012, angle = angleOf(leaf.along);
-    // the closed leaf lies inside the wall, flush with the side it opens to
-    const into = Math.sin(angle) * leaf.into[0] + Math.cos(angle) * leaf.into[1] > 0 ? 1 : -1;
-    pivot.position.set(leaf.hinge[0], 0.006, leaf.hinge[1]);
-    parent.add(pivot);
-    mesh(`${door.id}.leaf`, bodies([box(leaf.width / 2, tall / 2, (-into * thick) / 2, leaf.width, tall, thick)]), pivot);
-    if (h > 1.1) mesh(`${door.id}.leaf`, bodies([1, -1].flatMap(s => {
-      const z = (-into * thick) / 2 + s * (thick / 2);
-      return [cyl(leaf.width - 0.07, 1.02, z + s * 0.004, 0.025, 0.008, 1, [Math.PI / 2, 0, 0]), box(leaf.width - 0.07, 1.02, z + s * 0.022, 0.016, 0.016, 0.044), box(leaf.width - 0.125, 1.02, z + s * 0.045, 0.125, 0.018, 0.012)];
-    })), pivot, { fixed: 'metal-brushed' });
-    const step = 14;
-    for (let i = 0; i < step; i++) for (const k of [i / step, (i + 1) / step]) { const d = leafDirection(leaf, k); arcs.push(leaf.hinge[0] + d[0] * leaf.width, markHeight, leaf.hinge[1] + d[1] * leaf.width); }
-    return { pivot, leaf };
-  });
-  rig.show = open => leaves.forEach(({ pivot, leaf }) => { pivot.rotation.y = angleOf(leafDirection(leaf, open)); });
-  rig.show(0);
-  return rig;
-}
-
-function buildWindow(win: Window, mesh: MakeMesh, parent: THREE.Object3D, marks: number[], top: number): void {
-  // on the drawing a window is three thin lines in the wall
-  for (const a of [win.faceA + 0.01, (win.faceA + win.faceB) / 2, win.faceB - 0.01]) for (const s of [win.s0, win.s1]) marks.push(win.axis === 'x' ? s : a, top + 0.05, win.axis === 'x' ? a : s);
-  const w = win.width, h = Math.min(win.head, top) - win.sill, y = win.sill, f = 0.05, d = 0.06, t = win.faceB - win.faceA, g = inWall(win, parent);
-  const above = win.head <= top ? f : 0, glass = h - f - above;
-  const panes = Math.max(1, Math.round(w / 0.9)), frame: Body[] = [
-    box(-w / 2 + f / 2, y + h / 2, 0, f, h, d), box(w / 2 - f / 2, y + h / 2, 0, f, h, d), box(0, y + f / 2, 0, w - 2 * f, f, d),
-  ];
-  if (above) frame.push(box(0, y + h - f / 2, 0, w - 2 * f, f, d));
-  if (glass < 0.02) { mesh(`${win.id}.frame`, bodies(frame), g); return; }
-  for (let i = 1; i < panes; i++) frame.push(box(-w / 2 + (w / panes) * i, y + f + glass / 2, 0, 0.045, glass, d));
-  if (y > 0.2) frame.push(box(0, y + 0.008, 0, w + 0.06, 0.022, t + 0.06));
-  mesh(`${win.id}.frame`, bodies(frame), g);
-  mesh(`${win.id}.glass`, bodies([box(0, y + f + glass / 2, 0, w - 2 * f, glass, 0.008)]), g, { cast: false });
-}
-
-function buildFixture(f: Fixture, home: Home, mesh: MakeMesh, parent: THREE.Object3D, top: number): void {
-  const { back, width: w, depth: d, rotationY } = fixtureFrame(f), h = f.height, g = new THREE.Group();
-  g.position.set(back[0], home.roomsById.get(f.room)?.floorLevel ?? 0, back[1]);
-  g.rotation.y = THREE.MathUtils.degToRad(rotationY);
-  parent.add(g);
-  const add = (part: string, list: Body[], fixed?: string) => mesh(`${f.id}.${part}`, bodies(list), g, { fixed, cast: part !== 'glass' });
-  const tap = (z: number, y: number): Body[] => [cyl(0, y + 0.1, z, 0.013, 0.2), box(0, y + 0.19, z + 0.07, 0.022, 0.018, 0.16), box(0.045, y + 0.03, z, 0.06, 0.014, 0.014)];
-  switch (f.kind) {
-    case 'toilet':
-      add('body', [soft(0, 0.6, 0.085, Math.min(w, 0.4), 0.42, 0.17, 0.03), soft(0, h / 2, 0.17 + (d - 0.17) * 0.42, w * 0.62, h, (d - 0.17) * 0.84, 0.05), { ...cyl(0, h - 0.05, 0.17 + (d - 0.17) / 2, w * 0.46, 0.1, 1.04), d: d - 0.19 }, { ...cyl(0, h + 0.012, 0.17 + (d - 0.17) / 2, w * 0.47, 0.024), d: d - 0.18 }]);
-      add('body', [cyl(0, 0.815, 0.085, 0.022, 0.012)], 'metal-brushed');
-      break;
-    case 'basin':
-      add('body', [soft(0, h - 0.07, d / 2, w, 0.14, d, 0.03), cyl(0, (h - 0.14) / 2, d * 0.42, Math.min(0.11, w * 0.25), h - 0.14, 1.15)]);
-      add('body', [{ ...cyl(0, h + 0.001, d * 0.56, w * 0.36, 0.004), d: d * 0.58 }], 'paint-warm-grey');
-      add('body', tap(d * 0.14, h), 'metal-brushed');
-      break;
-    case 'bathtub': {
-      const rim = 0.07, deep = h - 0.12;
-      add('body', [box(0, h / 2, rim / 2, w, h, rim), box(0, h / 2, d - rim / 2, w, h, rim), box(-w / 2 + rim / 2, h / 2, d / 2, rim, h, d - 2 * rim), box(w / 2 - rim / 2, h / 2, d / 2, rim, h, d - 2 * rim), box(0, h - deep, d / 2, w - 2 * rim, 0.06, d - 2 * rim)]);
-      add('body', tap(rim / 2, h), 'metal-brushed');
-      break;
-    }
-    case 'shower':
-      add('tray', [box(0, h / 2, d / 2, w, h, d)]);
-      add('tray', [cyl(0, h + 0.002, d / 2, 0.05, 0.006), ...(top > 2.2 ? [cyl(0, 2.08, 0.26, 0.11, 0.015), box(0, 2.1, 0.13, 0.02, 0.02, 0.26), box(0, 1.1, 0.015, 0.14, 0.05, 0.03), cyl(0, 1.58, 0.02, 0.009, 1)] : [])], 'metal-brushed');
-      { const panes = showerScreens(home, f); if (panes.length) mesh(`${f.id}.glass`, bodies(panes.map(r => onPlan(r, h, Math.min(SCREEN_HEIGHT, top)))), parent, { cast: false }); }
-      break;
-    case 'kitchen-sink': {
-      const n = Math.max(1, Math.round(w / 0.5)), dw = w / n, low = 0.1, top = h - 0.036;
-      add('cabinet', [box(0, low + (top - low) / 2, (d - 0.04) / 2, w, top - low, d - 0.04), ...Array.from({ length: n }, (_, i) => box(-w / 2 + dw * (i + 0.5), low + (top - low) / 2, d - 0.03, dw - 0.006, top - low - 0.012, 0.02))]);
-      add('cabinet', [box(0, low / 2, d / 2 - 0.05, w - 0.02, low, d - 0.1)], 'paint-charcoal');
-      add('cabinet', Array.from({ length: n }, (_, i) => box(-w / 2 + dw * (i + 0.5) + (i % 2 ? -1 : 1) * (dw / 2 - 0.045), h - 0.26, d - 0.008, 0.012, 0.3, 0.018)), 'metal-black');
-      // the worktop goes around the bowl
-      const bw = Math.min(w - 0.12, 0.5), bz0 = 0.13, bz1 = d - 0.08, y = h - 0.018;
-      add('counter', [box(0, y, bz0 / 2, w, 0.036, bz0), box(0, y, (bz1 + d) / 2, w, 0.036, d - bz1), box(-(w + bw) / 4, y, (bz0 + bz1) / 2, (w - bw) / 2, 0.036, bz1 - bz0), box((w + bw) / 4, y, (bz0 + bz1) / 2, (w - bw) / 2, 0.036, bz1 - bz0)]);
-      const bowl = h - 0.17, bm = (bz0 + bz1) / 2;
-      add('counter', [box(0, bowl, bm, bw, 0.01, bz1 - bz0), box(-bw / 2, bowl + 0.08, bm, 0.008, 0.17, bz1 - bz0), box(bw / 2, bowl + 0.08, bm, 0.008, 0.17, bz1 - bz0), box(0, bowl + 0.08, bz0, bw, 0.17, 0.008), box(0, bowl + 0.08, bz1, bw, 0.17, 0.008), ...tap(bz0 / 2, h)], 'metal-brushed');
-      break;
-    }
-  }
-}
-
-/** Moves the doors towards where they should be. True while one is still moving. */
-export function moveDoors(shell: Shell, dt: number): boolean {
-  let moving = false;
-  for (const rig of shell.doors.values()) {
-    if (rig.open === rig.target) continue;
-    const step = dt * 2.2, left = rig.target - rig.open;
-    rig.open = Math.abs(left) <= step ? rig.target : rig.open + Math.sign(left) * step;
-    rig.show(rig.open); moving = true;
-  }
-  return moving;
 }

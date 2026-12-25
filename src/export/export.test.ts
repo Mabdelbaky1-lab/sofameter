@@ -4,6 +4,7 @@ import { homeOf } from '../plan/derive.ts';
 import { fixture, randomHome, twoRooms } from '../plan/testing.ts';
 import { emptyDesign, type Design, type FurnitureItem } from '../design/types.ts';
 import { CATALOG } from '../furniture/catalog.ts';
+import { doorLeaves, leafDirection } from '../geometry/doors.ts';
 import { planDrawing } from './drawing.ts';
 import { itemDrawing } from './itemDrawing.ts';
 import { furnitureList } from './list.ts';
@@ -39,6 +40,42 @@ test('the drawing is sound, and names are only text', () => {
     assert.ok(wellFormed(svg)); assert.ok(!svg.includes('<script')); assert.ok(svg.includes('&lt;script&gt;')); assert.ok(!/NaN|undefined|Infinity/.test(svg));
   }
   for (let seed = 1; seed <= 100; seed++) { const svg = planDrawing(homeOf(randomHome(seed)), null, { lang: 'en' }); assert.ok(wellFormed(svg) && !/NaN|undefined/.test(svg), `home ${seed}`); }
+});
+
+test('a courtyard has its walls in the drawing, and every door that opens outwards has room on the paper', () => {
+  for (const { id } of SAMPLES) for (const sizes of [true, false]) {
+    const h = homeOf(openSample(id).plan), svg = planDrawing(h, null, { lang: 'en', sizes }), [vx, vy, vw, vh] = /viewBox="([^"]*)"/.exec(svg)![1].split(' ').map(Number);
+    const dark = [...svg.matchAll(/<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="#16302b"[^>]*>/g)].map(m => m.slice(1).map(Number));
+    for (const [x0, y0, x1, y1] of h.structure.yard) assert.ok(dark.some(([x, y, w, d]) => Math.abs(x - x0 * 100) < 0.1 && Math.abs(y - y0 * 100) < 0.1 && Math.abs(w - (x1 - x0) * 100) < 0.1 && Math.abs(d - (y1 - y0) * 100) < 0.1), `${id}: ${[x0, y0, x1, y1]}`);
+    assert.equal(h.structure.yard.length > 0, id === 'courtyard');
+    for (const d of h.doors) for (const leaf of doorLeaves(d)) for (const open of [0, 1]) {
+      const way = leafDirection(leaf, open), x = (leaf.hinge[0] + way[0] * leaf.width) * 100, y = (leaf.hinge[1] + way[1] * leaf.width) * 100;
+      assert.ok(x > vx + 5 && x < vx + vw - 5 && y > vy + 5 && y < vy + vh - 5, `${id}: ${d.id} leaves the paper at ${x}, ${y}`);
+    }
+  }
+});
+
+test('the scale on the drawing with sizes is as long as it says, and nothing lies over it', () => {
+  for (const { id } of SAMPLES) for (const lang of ['en', 'ar'] as const) {
+    const h = homeOf(openSample(id).plan), svg = planDrawing(h, null, { lang, sizes: true }), [vx, vy, vw, vh] = /viewBox="([^"]*)"/.exec(svg)![1].split(' ').map(Number);
+    const [, x, y, w, d] = (/<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="#ffc629"/.exec(svg) ?? []).map(Number), said = new RegExp(`>(\\d+) ${lang === 'ar' ? 'م' : 'm'}</text>`).exec(svg)!;
+    assert.equal(Number(said[1]) * 100, w, id); assert.ok(w <= 500 && w >= 100 && w < vw / 2);
+    assert.ok(y > h.bounds[3] * 100 && y + d < vy + vh && x >= vx && x + w < vx + vw, `${id}: ${[x, y, w, d]}`);
+    for (const leaf of h.doors.flatMap(doorLeaves)) { const way = leafDirection(leaf, 1), at = [(leaf.hinge[0] + way[0] * leaf.width) * 100, (leaf.hinge[1] + way[1] * leaf.width) * 100]; assert.ok(!(at[0] > x - 5 && at[0] < x + w + 5 && at[1] > y - 5 && at[1] < y + d + 5), id); }
+    assert.ok(!planDrawing(h, null, { lang }).includes('#ffc629'), 'a small preview has none');
+  }
+});
+
+test('round things are round, and a rug lies below what stands on it', () => {
+  const on = (catalogId: string, size: FurnitureItem['size'], y = 0) => item({ id: catalogId, catalogId, size, position: [1, y, 1], rotationY: 0 });
+  const svg = planDrawing(home, { ...design, furniture: [on('coffee-table-round', [0.9, 0.4, 0.9]), on('bed-double', [1.6, 1, 2.1]), on('rug', [2, 0.01, 1.4])] }, { lang: 'en', names: false });
+  const order = [...svg.matchAll(/<(rect|ellipse)[^>]*transform="translate\(100 100\)/g)].map(m => m[1]);
+  assert.deepEqual(order, ['rect', 'rect', 'ellipse']); assert.ok(/<rect x="-100"[^>]*transform/.exec(svg)!.index < /<rect x="-80"[^>]*transform/.exec(svg)!.index, 'the rug first');
+});
+
+test('the page can use its own colours', () => {
+  const svg = planDrawing(home, design, { lang: 'en', colours: { wall: 'var(--ink)' } });
+  assert.ok(svg.includes('fill="var(--ink)"') && !svg.includes('#16302b"/>'));
 });
 
 test('names in the drawing are large enough to read and stay in their room', () => {

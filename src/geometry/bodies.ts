@@ -14,6 +14,10 @@ export interface Body {
   turn?: [number, number, number];
 }
 
+export const box = (x: number, y: number, z: number, w: number, h: number, d: number): Body => ({ type: 'box', x, y, z, w, h, d });
+export const cyl = (x: number, y: number, z: number, radius: number, h: number, r = 1, turn?: Body['turn']): Body => ({ type: 'cyl', x, y, z, w: radius * 2, h, d: radius * 2, r, turn });
+export const soft = (x: number, y: number, z: number, w: number, h: number, d: number, r: number): Body => ({ type: 'soft', x, y, z, w, h, d, r });
+
 function single(p: Body): THREE.BufferGeometry {
   let g: THREE.BufferGeometry;
   if (p.type === 'box') g = new THREE.BoxGeometry(p.w, p.h, p.d);

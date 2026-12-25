@@ -19,7 +19,7 @@
     { "id": "study-door", "kind": "swing", "from": [804, 150], "to": [804, 235], "height": 205, "hinge": "to", "opens": "east" },
     { "id": "bath-door", "kind": "swing", "from": [804, 290], "to": [804, 375], "height": 205, "hinge": "from", "opens": "east" },
     { "id": "bedroom-door", "kind": "swing", "from": [650, 514], "to": [740, 514], "height": 205, "hinge": "from", "opens": "south" },
-    { "id": "terrace-door", "kind": "slide", "from": [150, 820], "to": [450, 820], "height": 230 }
+    { "id": "terrace-door", "kind": "slide", "from": [450, 820], "to": [150, 820], "height": 230 }
   ],
   "windows": [
     { "id": "kitchen-north", "from": [120, 0], "to": [300, 0], "sill": 105, "top": 215 },

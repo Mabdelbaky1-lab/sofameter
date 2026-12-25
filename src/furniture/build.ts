@@ -1,32 +1,35 @@
-// Builds the 3D body of a piece of furniture. All bodies of one part and one material become a single mesh, so a
-// furnished home needs a few hundred draw calls instead of thousands. Pieces of the same size share their geometry.
+// Builds the 3D body of a piece of furniture: its soft shape if it has one, else the simple bodies of the catalogue. All bodies
+// of one part and one material become a single mesh, so a furnished home needs a few hundred draw calls instead of thousands.
+// Pieces of the same size share their geometry.
 import * as THREE from 'three';
 import { bodies } from '../geometry/bodies.ts';
 import type { FurnitureItem } from '../design/types.ts';
 import type { MaterialStore } from '../materials/build.ts';
 import { catalogById, type CatalogItem, type Prim } from './catalog.ts';
+import { softShape, type ShapePart } from './shapes.ts';
 
 /** What a mouse click finds on a mesh of furniture. */
 export interface FurnitureMeta { kind: 'furniture'; id: string; part: string }
 
-interface Part { part: string; mat: string; glow?: string; geometry: THREE.BufferGeometry }
+type Part = Omit<ShapePart, 'glow' | 'above'> & { glow?: string };
 interface Shape { parts: Part[]; users: number }
 
 const shapes = new Map<string, Shape>();
-const shapeKey = (item: Pick<FurnitureItem, 'catalogId' | 'size'>): string => `${item.catalogId}|${item.size.join('|')}`;
+/** Two pictures on one wall do not show the same: which one it is depends on the name of the piece. */
+const variantOf = ({ id, catalogId }: Pick<FurnitureItem, 'id' | 'catalogId'>): number => (catalogId === 'art-frame' ? [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 2 : 0);
+const shapeKey = (item: FurnitureItem): string => [item.catalogId, ...item.size, variantOf(item)].join('|');
+
+function buildParts(def: CatalogItem, item: FurnitureItem): Part[] {
+  const plain = def.build(item.size), soft = softShape(def.id, item.size, variantOf(item)), light = plain.find(p => p.glow)?.glow;
+  if (soft) return soft.map(({ glow, above: _, ...part }) => ({ ...part, ...(glow ? { glow: light } : {}) }));
+  const groups = new Map<string, Prim[]>();
+  for (const p of plain) { const k = `${p.part}|${p.mat}|${p.glow ?? ''}`; groups.set(k, [...(groups.get(k) ?? []), p]); }
+  return [...groups.values()].map(list => ({ part: list[0].part, mat: list[0].mat, glow: list[0].glow, geometry: bodies(list) }));
+}
 
 function takeShape(def: CatalogItem, item: FurnitureItem): Shape {
-  const key = shapeKey(item);
-  let shape = shapes.get(key);
-  if (!shape) {
-    const groups = new Map<string, Prim[]>();
-    for (const p of def.build(item.size)) { const k = `${p.part}|${p.mat}|${p.glow ?? ''}`; groups.set(k, [...(groups.get(k) ?? []), p]); }
-    shape = {
-      users: 0,
-      parts: [...groups.values()].map(list => ({ part: list[0].part, mat: list[0].mat, glow: list[0].glow, geometry: bodies(list) })),
-    };
-    shapes.set(key, shape);
-  }
+  const key = shapeKey(item), shape = shapes.get(key) ?? { parts: buildParts(def, item), users: 0 };
+  shapes.set(key, shape);
   shape.users++;
   return shape;
 }
@@ -47,7 +50,8 @@ export function buildFurniture(item: FurnitureItem, materials: MaterialStore, li
   const def = catalogById.get(item.catalogId) ?? catalogById.get('own-model')!;
   const shape = takeShape(def, item), group = new THREE.Group(), keys: string[] = [];
   const meshes = shape.parts.map(p => {
-    const { key, material } = materials.get(item.materials?.[p.part], p.mat, lit && p.glow ? { glow: p.glow } : {});
+    const paint = (p.own ? undefined : item.materials?.[p.part]) ?? (p.color ? { materialId: p.mat, color: p.color } : undefined);
+    const { key, material } = materials.get(paint, p.mat, { slab: true, ...(lit && p.glow ? { glow: { color: p.glow, strength: def.light?.glow ?? 2.3 } } : {}) });
     keys.push(key);
     const mesh = new THREE.Mesh(p.geometry, material);
     mesh.castShadow = !material.transparent && !(lit && p.glow); mesh.receiveShadow = true;
@@ -72,14 +76,4 @@ export function buildFurniture(item: FurnitureItem, materials: MaterialStore, li
 export function place(group: THREE.Object3D, item: Pick<FurnitureItem, 'position' | 'rotationY'>): void {
   group.position.set(...item.position);
   group.rotation.y = THREE.MathUtils.degToRad(item.rotationY);
-}
-
-/** The colour of a lamp from its colour temperature in kelvin (Tanner Helland's approximation). */
-export function lampColor(kelvin: number): THREE.Color {
-  const t = Math.max(1000, Math.min(12000, kelvin)) / 100;
-  const r = t <= 66 ? 255 : 329.7 * Math.pow(t - 60, -0.1332);
-  const g = t <= 66 ? 99.47 * Math.log(t) - 161.12 : 288.12 * Math.pow(t - 60, -0.0755);
-  const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04;
-  const part = (v: number) => Math.max(0, Math.min(255, v)) / 255;
-  return new THREE.Color(part(r), part(g), part(b));
 }

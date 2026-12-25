@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { homeOf, roomAt, type Home, type Plan } from '../plan/index.ts';
 import { box, dice, door, plan, randomHome, room, window } from '../plan/testing.ts';
 import { blocked, doorColliders, furnitureCollider, homeColliders, rectsOverlap, type Collider } from '../geometry/collision.ts';
-import { Player } from './player.ts';
+import { Doorbell, Player } from './player.ts';
 
 const world = (home: Home, open: number): Collider[] => [...homeColliders(home), ...home.doors.flatMap(d => doorColliders(d, open))];
 
@@ -146,4 +146,65 @@ test('a two-leaf door opens to both sides', () => {
   const [a, b] = doorColliders(home.doors[0], 1);
   assert.ok(a.cx < 3 && b.cx < 3, 'both swing west');
   assert.ok(a.cz < 0.95 && b.cz > 2.05, 'one to each side of the opening');
+});
+
+test('the arrows left and right turn, A and D step aside, and holding W walks where the walker looks', () => {
+  const home = homeOf(plan({ rooms: [room('a', box(0, 0, 1000, 1000))] })), colliders = world(home, 0);
+  const press = (key: string, seconds: number, look = 0) => {
+    const p = new Player(); p.enabled = true; p.x = 5; p.z = 5; p.yaw = (-look * Math.PI) / 180; p.key(key, true);
+    for (let t = 0; t < seconds - 1e-9; t += 1 / 60) p.update(1 / 60, colliders);
+    return { east: p.x - 5, south: p.z - 5, look: (-p.yaw * 180) / Math.PI };
+  };
+  const right = press('ArrowRight', 0.5), left = press('ArrowLeft', 0.5);
+  assert.ok(right.look > 30 && right.look < 60 && Math.abs(right.look + left.look) < 1e-9, `${right.look} degrees in half a second`);
+  assert.deepEqual([right.east, right.south], [0, 0]);
+  const aside = press('KeyD', 0.5); assert.ok(aside.east > 0.7 && Math.abs(aside.south) < 1e-9 && aside.look === 0);
+  const ahead = press('KeyW', 0.5, 90); assert.ok(ahead.east > 0.7 && Math.abs(ahead.south) < 1e-9);
+});
+
+test('somebody who follows a way goes 3 metres in a second, turns where the way turns, and stops as soon as somebody takes over', () => {
+  const home = homeOf(plan({ rooms: [room('a', box(0, 0, 1000, 1000))] })), colliders = world(home, 0), way: [number, number][] = [[1, 9], [1, 1], [9, 1]];
+  const go = (each: (p: Player, seconds: number) => void = () => {}) => {
+    const p = new Player(); p.enabled = true; p.x = 1; p.z = 9; p.follow(way, 3);
+    let seconds = 0;
+    for (; p.wantsToMove && seconds < 20; seconds += 1 / 60) { each(p, seconds); p.update(1 / 60, colliders); }
+    return { p, seconds };
+  };
+  const { p, seconds } = go();
+  assert.deepEqual([p.x, p.z], [9, 1]); assert.ok(seconds > 5.3 && seconds < 6.2, `16 metres in ${seconds} seconds`);
+  assert.ok(Math.abs((-p.yaw * 180) / Math.PI - 90) < 25, `he looks ${(-p.yaw * 180) / Math.PI} degrees from the north instead of east`);
+  // the way to the north does not turn a look that has it in the picture already
+  const slanted = go((q, t) => { if (t === 0) q.yaw = 0.2; if (t < 2) assert.equal(q.yaw, 0.2); }); assert.ok(slanted.p.x === 9);
+  // somebody looks around on the way: the look stays with him
+  const around = go((q, t) => { if (t > 1 && t < 1.01) { q.look(400, 0); } }); assert.ok(Math.abs(around.p.yaw + 0.88) < 0.01 && around.p.x === 9);
+  const taken = go((q, t) => { if (t > 1) q.key('KeyS', true); if (t > 1.2) q.stop(); }); assert.ok(taken.p.x < 1.01 && taken.p.z > 5, 'a key ends the way');
+});
+
+test('on his way he waits for a door that is not open yet, says which one it is, and gives up when nobody opens it', () => {
+  const home = homeOf(two), d = home.doors[0], middle = (d.faceA + d.faceB) / 2, across = (d.s0 + d.s1) / 2, way: [number, number][] = [[middle - 2.6, across], [middle + 1.5, across]];
+  const go = (openAfter: number) => {
+    const p = new Player(); p.enabled = true; [p.x, p.z] = way[0]; p.follow(way, 3);
+    let open = 0, waited: string | null = null, seconds = 0, nearest = 0;
+    for (; p.wantsToMove && seconds < 9; seconds += 1 / 60) {
+      if (p.ahead) waited ??= p.ahead;
+      if (waited && seconds > openAfter) open = Math.min(1, open + 1 / 24);
+      if (open === 0) nearest = Math.max(nearest, p.x);
+      p.update(1 / 60, world(home, open));
+    }
+    return { p, waited, seconds, nearest };
+  };
+  const opened = go(1.5); assert.equal(opened.waited, 'd'); assert.ok(opened.p.x === way[1][0] && opened.seconds > 1.9, `${opened.p.x}`);
+  assert.ok(opened.nearest < middle - 0.5, 'he does not walk into the leaf that swings towards him');
+  const shut = go(Infinity); assert.ok(shut.p.x < middle - 0.5 && shut.seconds > 1.5 && shut.seconds < 5, `gives up after ${shut.seconds} seconds at ${shut.p.x}`);
+});
+
+test('the page is told once about a closed door that somebody comes near to, and again only after he has gone away', () => {
+  const bell = new Doorbell(), rings = (far: number, closed = true) => bell.near([{ id: 'd', far, closed }]);
+  // at the start the front door is behind him
+  assert.deepEqual([0.6, 0.7, 0.8, 0.95, 1.5].map(far => rings(far)), [[], [], [], [], []]);
+  assert.deepEqual([1.2, 0.95, 0.88, 0.8, 0.7].map(far => rings(far)), [[], [], ['d'], [], []], 'once');
+  assert.deepEqual([0.9, 0.8, 1.2, 0.85].map(far => rings(far)), [[], [], [], []], 'a few steps back are not away');
+  assert.deepEqual([1.6, 1, 0.8].map(far => rings(far)), [[], [], ['d']], 'again after he was away');
+  assert.deepEqual([1.6, 0.8, 0.7].map(far => rings(far, false)), [[], [], []], 'an open door needs nobody');
+  bell.forget(); assert.deepEqual([0.8, 0.8, 0.79].map(far => rings(far)), [[], [], ['d']], 'after a jump he has to move towards it');
 });

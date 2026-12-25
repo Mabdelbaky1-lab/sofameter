@@ -1,27 +1,46 @@
 // The 3D picture of a home: from outside, from above and while walking. It knows nothing about the app around it:
 // it is told what to show (setHome, setDesign, setMode …) and draws a new picture only when something has changed.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import type { Design, FurnitureItem, Vec3 } from '../design/types.ts';
+import { LIGHTING, type Design, type FurnitureItem, type SurfaceAssignment, type Vec3 } from '../design/types.ts';
 import { usualMaterial } from '../design/styles.ts';
-import { buildFurniture, lampColor, place, type BuiltFurniture, type FurnitureMeta } from '../furniture/build.ts';
+import { buildFurniture, place, type BuiltFurniture, type FurnitureMeta } from '../furniture/build.ts';
 import { catalogById, standOf } from '../furniture/catalog.ts';
 import { loadModel, placeModel } from '../furniture/ownModel.ts';
-import { doorColliders, furnitureCollider, homeColliders, type Collider } from '../geometry/collision.ts';
-import { GROUND, buildShell, moveDoors, type Shell, type SurfaceMeta } from '../geometry/shell.ts';
-import { surfacesOf } from '../geometry/surfaces.ts';
-import { MaterialStore } from '../materials/build.ts';
-import type { Home, Vec2 } from '../plan/home.ts';
+import { distanceTo, doorColliders, furnitureCollider, homeColliders, type Collider } from '../geometry/collision.ts';
+import { RIGHT_ANGLE } from '../geometry/doors.ts';
+import { GROUND, type WallPart } from '../geometry/parts.ts';
+import { Shell, type SurfaceMeta } from '../geometry/shell.ts';
+import { surfacesOf, type SurfaceType } from '../geometry/surfaces.ts';
+import { MaterialStore, materialsOf } from '../materials/build.ts';
+import type { Door, Home, Room, Vec2 } from '../plan/home.ts';
+import type { Rect } from '../plan/types.ts';
 import { roomAt } from '../plan/derive.ts';
 import type { Lang } from '../plan/words.ts';
 import { roomSize, squareMetres } from '../units.ts';
+import { soft, type Sight } from './cross.ts';
 import { Labels } from './labels.ts';
-import { CLASH, HOVERED, LOOK, PLAN_BACKDROP, PLAN_LIGHT, PLAN_WALL, SELECTED } from './look.ts';
+import './finish.ts';
+import { lampsOf, nearby, roomByRoom } from './lamps.ts';
+import { SceneLight } from './light.ts';
+import { CUT_TOP, LIGHT, between, lightAt, type Light } from './look.ts';
+import { HIDING, INNER, SIDES, heightFrom, heightsOf, isBetween, type Cut } from './low.ts';
+import { Marks, aroundPiece, aroundRoom, onWall, outlined, over, swingOf, type Mark } from './marks.ts';
+import { Mat } from './mat.ts';
+import { Motions } from './motion.ts';
 import type { CameraState, FilmStage, Outline, PageStudio, Tape, WalkSettings, XY } from './page.ts';
-import { Player } from './player.ts';
+import { pale } from './pale.ts';
+import { Doorbell, Player } from './player.ts';
+import { Ground, openDoors } from './way.ts';
+import { meanOf, reachOf, type Piece, type Reach } from './rays.ts';
+import { Second, type Place } from './second.ts';
+import { Sky } from './sky.ts';
+import { Soft, type Eye } from './soft.ts';
+import { Tapes } from './tape.ts';
+import { View, drawingEye, modelEye, towards, type Insets, type Size, type ViewMode } from './view.ts';
+import { Wishes } from './wishes.ts';
 
-export type ViewMode = 'orbit' | 'plan' | 'walk';
+export type { Insets, ViewMode } from './view.ts';
 export type Quality = 'low' | 'medium' | 'high';
 
 export interface ViewSettings {
@@ -47,18 +66,36 @@ export interface StudioEvents {
   near?: (door: string) => void;
 }
 
-export interface Insets { top: number; right: number; bottom: number; left: number }
+/** A light, and how much of the sky reaches the rooms in it. */
+interface Lit { light: Light; reach: Reach }
 
 const QUALITY: Record<Quality, { pixels: number; shadow: number; lamps: number }> = {
   low: { pixels: 1, shadow: 1024, lamps: 4 },
   medium: { pixels: 1.5, shadow: 2048, lamps: 8 },
   high: { pixels: 2, shadow: 4096, lamps: 14 },
 };
-/** Height of low walls. */
-const CUT = 1.15;
-/** Pixels per metre of the plan camera at zoom 1. */
-const PLAN_UNIT = 100;
-const LAMP_REACH = 7;
+/** What the cut edges of the walls look like until somebody paints them. */
+const CUT_EDGE: SurfaceAssignment = { materialId: 'paint-charcoal', color: CUT_TOP };
+/** Surfaces on which stone is one piece, without joints. */
+const SLABS: ReadonlySet<SurfaceType> = new Set(['fixture', 'counter', 'cabinet']);
+/** Seconds in which a wall changes its height while the camera passes it. */
+const WALL_TIME = 0.15;
+/** In so many seconds a new room or piece grows from the floor, a piece turns by a quarter, and a home that is put away sinks into the mat. */
+const GROW = 0.18, QUARTER = 0.15, SINK = 0.4;
+/** From where the small picture beside the drawing sees the home. */
+const BESIDE = { azimuth: 32, elevation: 42 };
+/** Seconds in which the home moves aside for a panel. */
+const ASIDE = 0.25;
+/** Seconds from the model to the drawing and back, and down to a walker or up from him. */
+const TILT = 0.6, DOWN = 1.2;
+/** Metres per second of somebody who goes to a point by himself. */
+const GLIDE = 3;
+/** How much of a piece can still be seen while the film passes through it, and before somebody has put it down. */
+const PALE = 0.25, GHOST = 0.6;
+/** Milliseconds without any movement before the soft light begins. */
+const PAUSE = 200;
+/** Seconds until the eyes of the walker are used to another light. */
+const ADAPT = 0.5;
 /** A picture waits at most this long for new programs, in milliseconds. Then it is drawn anyway, and the page stands still meanwhile. */
 const PATIENCE = 15000;
 /** Slower than this many pictures per second: fewer pixels while something moves, but never fewer than half per side. */
@@ -71,60 +108,85 @@ export class Studio implements PageStudio, FilmStage {
   mode: ViewMode = 'orbit';
 
   private renderer: THREE.WebGLRenderer;
-  /** One camera for each way of looking, so that every view is found again as it was left. */
-  private eye = new THREE.PerspectiveCamera(38, 1, 0.2, 300);
-  private eyes = new THREE.PerspectiveCamera(62, 1, 0.03, 300);
-  private top = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 100);
-  private orbit: OrbitControls;
-  private pan: OrbitControls;
+  private view: View;
   private labels = new Labels();
   private materials: MaterialStore;
   private settings: ViewSettings = { quality: 'medium', labels: true, walls: 'full', lang: 'en' };
-  private insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
   private home: Home | null = null;
   private design: Design | null = null;
   private shell: Shell | null = null;
+  /** The ways to cut the walls that the shell is prepared for, how high every part of them stands, and whether one is on its way. */
+  private cutsNow = '';
+  private heights = new Map<string, number>();
+  private wallsMove = false;
   private pieces = new Map<string, BuiltFurniture>();
   private pieceGroup = new THREE.Group();
+  /** Which materials the walls and floors have, and which one the cut edges of the walls have in the present picture. */
   private paintKeys: string[] = [];
+  private edgeKey = '';
+  private motions = new Motions();
+  /** Rooms whose walls are growing. */
+  private added: string[] = [];
+  /** The materials of a home that is sinking into the mat. */
+  private sinking: string[] = [];
   private fixed: Collider[] = [];
   private walls: Collider[] | null = null;
+  /** Where somebody can go by himself, worked out when it is first needed. */
+  private paths: Ground | null = null;
+  private bell = new Doorbell();
+  /** How fast somebody walks, times the usual speed. */
+  private speed = 1;
 
-  private sun = new THREE.DirectionalLight();
-  private soft = new THREE.HemisphereLight();
-  private lamps: THREE.PointLight[] = [];
-  /** How many of them the programs for the surfaces are made for. */
+  private lights: SceneLight;
+  /** How many lamps the programs for the surfaces are made for. */
   private lampCount = 0;
-  /** The field around the home while walking; from outside only the shadow on it is seen. */
-  private ground: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
-  private shade: THREE.Mesh<THREE.BufferGeometry, THREE.ShadowMaterial>;
-  private skies = new Map<string, THREE.Texture>();
+  private mat: Mat;
+  private sky = new Sky();
+  private tapes: Tapes;
+  private greeting = false;
+  /** The light of the picture now, and the one it had when the camera set off from another way of looking. */
+  private lit: Lit = { light: LIGHT.day.model, reach: { floor: 0, wall: 0, ceiling: 0 } };
+  private crossing: (Lit & { from: ViewMode }) | null = null;
+  /** What the eyes of the walker are used to: 0 for a room or 1 for a courtyard, and how much of the sky gets in there. */
+  private used: { yard: number; reach: Reach } = { yard: 0, reach: { floor: 0, wall: 0, ceiling: 0 } };
+  /** How much of the sky gets into each room the way it is seen now, by its id. */
+  private reaches = new Map<string, Reach>();
+  /** The home has changed since then. That waits for the next rest, or the light would flicker while somebody drags a wall. */
+  private oldReaches = false;
   /** Stands for the reflections until they are made. It has their size, because the programs for the surfaces depend on it. */
   private standIn = new THREE.WebGLRenderTarget(768, 1024);
-  private marks = { selected: new THREE.Group(), hovered: new THREE.Group() };
+  private marks: Marks;
   private marked: { selected: Target | null; hovered: Target | null } = { selected: null, hovered: null };
-  private ghost: { piece: BuiltFurniture; paint: THREE.MeshBasicMaterial } | null = null;
+  private ghost: { piece: BuiltFurniture; solid: () => void } | null = null;
 
   private ray = new THREE.Raycaster();
-  private size = { width: 0, height: 0 };
-  /** Nobody has moved the camera since the whole home was shown: then it may follow when panels open and close. */
-  private framed = true;
+  /** The home that was last fitted into the picture as a whole. */
   private framedHome: Home | null = null;
-  private framing = false;
   private held = false;
   /** Share of the pixels per side that this device can draw smoothly, and how long its last pictures took. */
   private ease = 1;
   private pace: number[] = [];
+  private soft: Soft;
+  private second: Second;
+  /** A still picture is being made. The picture on the screen waits for it. */
+  private making: Promise<void> | null = null;
   private request = 0;
+  private stage: PageStudio['rest'] = 'moving';
+  /** A finger or a button is down on the picture. */
+  private touched = false;
   /** false: the next picture needs programs that the graphics card has not translated yet. The last picture stays as long. */
   private ready = false;
   private preparing = false;
   private last = 0;
+  /** Since when nothing moves, and which picture gets the soft light now. */
+  private quiet = 0;
+  private adding: 'large' | 'small' | null = null;
   private busyUntil = 0;
   private waiting: (() => void)[] = [];
   private frames = 0;
   private watch: ResizeObserver;
+  private stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
   private gone = false;
 
   /** Throws when the browser offers no 3D graphics. `picture` gives the data URL of a person's own picture or model. */
@@ -132,38 +194,29 @@ export class Studio implements PageStudio, FilmStage {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.canvas = this.renderer.domElement;
     this.canvas.tabIndex = 0;
-    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMapping = THREE.CustomToneMapping;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.holder.append(this.canvas, this.labels.element);
-    this.materials = new MaterialStore(id => this.picture(id), () => this.invalidate());
 
-    this.top.up.set(0, 0, -1);
-    this.orbit = new OrbitControls(this.eye, this.canvas);
-    Object.assign(this.orbit, { enableDamping: true, dampingFactor: 0.12, maxPolarAngle: Math.PI / 2 - 0.03, minDistance: 1.2, maxDistance: 90, zoomToCursor: true });
-    this.pan = new OrbitControls(this.top, this.canvas);
-    Object.assign(this.pan, { enableDamping: true, dampingFactor: 0.2, enableRotate: false, screenSpacePanning: true, zoomToCursor: true, minZoom: 0.08, maxZoom: 6 });
-    this.pan.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
-    this.pan.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
-    for (const c of [this.orbit, this.pan]) c.addEventListener('change', () => { if (!this.framing) this.framed = false; this.invalidate(); });
-
-    this.sun.castShadow = true;
-    this.sun.shadow.bias = -0.0004;
-    this.sun.shadow.normalBias = 0.02;
-    this.sun.shadow.radius = 3;
-    this.ground = new THREE.Mesh(new THREE.CircleGeometry(1, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, alphaMap: fade() }));
-    this.ground.position.y = GROUND - 0.03;
-    this.shade = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: '#1d2530', opacity: 0.24 }));
-    this.shade.receiveShadow = true;
-    this.shade.position.y = GROUND - 0.01;
-    this.scene.add(this.sun, this.sun.target, this.soft, this.ground, this.shade, this.pieceGroup, this.marks.selected, this.marks.hovered);
+    this.view = new View(this.canvas, () => this.invalidate());
+    this.lights = new SceneLight(this.scene, this.renderer);
+    this.materials = new MaterialStore(id => this.picture(id), () => { this.second.state = 'old'; this.invalidate(); }, this.lights.shades);
+    this.marks = new Marks(look => this.materials.lit(look));
+    this.mat = new Mat(this.lights.open);
+    this.soft = new Soft(this.renderer, this.scene, this.lights);
+    this.second = new Second(this.renderer, this.scene, this.lights, draw => this.inSecond(draw));
+    this.tapes = new Tapes(this.renderer.capabilities.maxTextureSize, () => this.invalidate());
+    this.scene.add(this.lights.group, this.mat.mesh, this.sky.mesh, this.tapes.group, this.pieceGroup, this.marks.group);
     this.standIn.texture.mapping = THREE.CubeUVReflectionMapping;
     this.scene.environment = this.standIn.texture;
     this.applyQuality();
 
     this.canvas.addEventListener('webglcontextlost', this.onLost);
     this.canvas.addEventListener('webglcontextrestored', this.onRestored);
+    this.canvas.addEventListener('pointerdown', this.onTouch);
+    window.addEventListener('pointerup', this.onRelease);
+    window.addEventListener('pointercancel', this.onRelease);
     this.watch = new ResizeObserver(() => this.resize());
     this.watch.observe(holder);
     this.setMode('orbit');
@@ -175,12 +228,20 @@ export class Studio implements PageStudio, FilmStage {
   /** Shows a home. Call it again with a new home after every change of the plan. `frame` also moves the camera. */
   setHome(home: Home, options: { frame?: boolean } = {}): void {
     if (home === this.home && !options.frame) return;
-    const before = this.shell;
+    if (options.frame) this.motions.finish();
+    const { view, mode, shell: before } = this, old = before?.home, sinks = !home.rooms.length && !!old?.rooms.length, seen = view.sight(mode);
+    const added = old && !options.frame ? home.rooms.map(r => r.id).filter(id => !old.roomsById.has(id)) : [];
     this.home = home;
+    view.keepTo(home.bounds);
     this.fixed = homeColliders(home);
-    this.buildHome(before);
-    if (this.mode === 'walk' || options.frame) this.freeWalker(options.frame ?? false);
-    if (options.frame) this.frame();
+    if (sinks) this.putAway(before!);
+    this.added.push(...added);
+    this.buildHome(sinks ? null : before);
+    if (added.length) this.motions.run('rooms', this.lasting(GROW), share => this.shell?.rise(risen(share)), () => { this.added = []; });
+    if (mode === 'walk' || options.frame) this.freeWalker(options.frame ?? false);
+    if (options.frame) this.frame(); else this.follow();
+    // while the old home sinks the camera sets off from where it was
+    if (options.frame && sinks && mode !== 'walk' && this.ready) this.travel(seen, this.lasting(SINK));
   }
 
   /** Shows a design: only what differs from the last one is built anew. `fresh` puts doors in place at once. */
@@ -189,18 +250,21 @@ export class Studio implements PageStudio, FilmStage {
     if (design === old && !options.fresh) return;
     this.design = design;
     if (!old || old.surfaces !== design.surfaces) this.paint();
-    if (!old || old.lighting !== design.lighting) { this.light(); this.furnish(true); } else if (old.furniture !== design.furniture) this.furnish(false);
+    const relight = old?.lighting !== design.lighting;
+    if (relight || old?.furniture !== design.furniture) { this.furnish(relight, !!old && !options.fresh); this.oldReaches = true; }
+    if (!old) this.reaches.clear();
+    if (relight) this.light();
     this.aimDoors(options.fresh ?? !old);
     this.sweep();
     this.mark();
-    this.invalidate(true);
+    this.invalidate('home');
   }
 
   setSettings(patch: Partial<ViewSettings>): void {
     const old = this.settings;
     this.settings = { ...old, ...patch };
     if (old.quality !== this.settings.quality) this.applyQuality();
-    if (old.walls !== this.settings.walls && this.home) this.buildHome(this.shell);
+    if (old.walls !== this.settings.walls) { this.second.state = 'old'; this.cutWalls(); }
     if (old.lang !== this.settings.lang || old.labels !== this.settings.labels || old.walls !== this.settings.walls) this.name();
     this.invalidate();
   }
@@ -208,105 +272,85 @@ export class Studio implements PageStudio, FilmStage {
   /** Parts of the picture that are covered by panels, in pixels. The home is kept in the middle of the free part.
    *  true: the home was fitted into the picture anew. */
   setInsets(insets: Insets): boolean {
-    if ((Object.keys(insets) as (keyof Insets)[]).every(k => insets[k] === this.insets[k])) return false;
-    this.insets = insets;
-    this.resize(true);
-    return this.framed;
+    const { view } = this, { framed } = view;
+    if ((Object.keys(insets) as (keyof Insets)[]).every(k => insets[k] === view.insets[k])) return false;
+    this.cover(view.size, insets, this.lasting(ASIDE));
+    return framed;
+  }
+
+  /** As long as nobody has moved the home by hand, it is fitted into the free part anew. After that the same piece of it stays there, and a
+   *  home that was seen whole stays whole. */
+  private cover(size: Size, insets: Insets, seconds: number): void {
+    const { view, mode, edges } = this, { framed } = view;
+    // the picture on the screen comes last: only one of them can glide
+    const whole = (mode === 'plan' ? ['orbit', 'plan'] as const : ['plan', 'orbit'] as const).filter(m => !framed && view.holds(m, edges));
+    view.cover(size, insets, seconds);
+    if (framed) this.frame(seconds);
+    for (const m of whole) if (!view.holds(m, edges, 1)) view.stepBack(m, m === 'plan' ? edges : this.corners(view.camera(m).azimuth), m === mode ? seconds : 0);
   }
 
   setMode(mode: ViewMode): void {
-    const old = this.mode;
+    const old = this.mode, seconds = mode === old || !this.ready ? 0 : this.lasting(mode === 'walk' || old === 'walk' ? DOWN : TILT);
+    // rooms may have been added since the last look from here
+    if (this.view.framed && this.home !== this.framedHome) this.frame();
     this.mode = mode;
-    this.orbit.enabled = mode === 'orbit';
-    this.pan.enabled = mode === 'plan';
+    this.held = false;
+    this.view.use(mode);
     this.player.enabled = mode === 'walk';
     this.player.stop();
-    if (this.home && (old === 'orbit') !== (mode === 'orbit') && this.settings.walls === 'low') this.buildHome(this.shell);
+    if (mode === 'walk' && old !== 'walk') { this.freeWalker(false); this.lookOut(); }
+    this.travel(old, seconds);
+    this.cutWalls(seconds);
+    this.aimDoors(false);
     this.dress();
-    if (mode === 'walk' && old !== 'walk') this.freeWalker(false);
-    this.project();
-    // rooms may have been added since the last look from here
-    if (this.framed && this.home !== this.framedHome) this.frame();
+    this.reaches.clear();
     this.light();
+    this.greet();
     this.name();
     this.mark();
-    this.invalidate(true);
+    this.invalidate('shadows');
   }
 
   /** Puts the whole home into the picture. */
-  frame(): void {
-    if (!this.home) return;
-    this.framing = true;
-    const { structure, landings } = this.home, free = this.free();
-    const [x0, y0, x1, y1] = landings.reduce(([a, b, c, d], { rect }) => [Math.min(a, rect[0]), Math.min(b, rect[1]), Math.max(c, rect[2]), Math.max(d, rect[3])], this.home.bounds), center = [(x0 + x1) / 2, (y0 + y1) / 2];
-    this.top.position.set(center[0], 50, center[1]);
-    this.pan.target.set(center[0], 0, center[1]);
-    // around a home that has only just been begun there is room to draw more
-    const around = this.home.area.indoor < 25 ? 6 : 0.5;
-    this.top.zoom = Math.min(free.width / (x1 - x0 + around), free.height / (y1 - y0 + around)) / PLAN_UNIT;
-    this.top.updateProjectionMatrix();
-    this.pan.update();
+  frame(seconds = 0): void {
+    if (!this.home || !this.shell) return;
+    const { ground } = this, points = [...this.corners(this.view.first.azimuth), ...this.tapes.corners];
+    this.view.frame(points.length ? points : [ground[0], ground[2]].flatMap(x => [ground[1], ground[3]].map(z => new THREE.Vector3(x, 0, z))), ground, seconds);
+    this.framedHome = this.home;
+    this.cutWalls();
+  }
 
-    // the smallest distance from which all corners can be seen, from the direction that shows the home largest
-    const tan = Math.tan(THREE.MathUtils.degToRad(this.eye.fov / 2)), tv = tan * (free.height / this.size.height) * 0.93, th = tan * (free.width / this.size.height) * 0.93;
-    const high = this.settings.walls === 'low' ? CUT : structure.height;
-    const corners = [
-      ...structure.rings.flatMap(r => r.exterior.flatMap(([x, z]) => [0, high].map(y => new THREE.Vector3(x, y, z)))),
-      ...this.home.rooms.filter(r => r.outdoor).flatMap(r => r.polygon.flatMap(([x, z]) => [0, 1].map(y => new THREE.Vector3(x, y, z)))),
-      ...landings.flatMap(({ rect: [a, b, c, d] }) => [[a, b], [c, b], [c, d], [a, d]].map(([x, z]) => new THREE.Vector3(x, 0, z))),
-    ];
-    if (!corners.length) corners.push(...[x0, x1].flatMap(x => [y0, y1].map(z => new THREE.Vector3(x, 0, z))));
-    const sun = THREE.MathUtils.degToRad(180 - (this.design ?? { lighting: PLAN_LIGHT }).lighting.sunFrom);
-    let best: { distance: number; rank: number; target: THREE.Vector3; to: THREE.Vector3 } | null = null;
-    for (const azimuth of [28, -28, 62, -62]) {
-      const a = THREE.MathUtils.degToRad(azimuth), e = THREE.MathUtils.degToRad(52);
-      const to = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
-      const right = new THREE.Vector3(0, 1, 0).cross(to).normalize(), up = to.clone().cross(right), target = new THREE.Vector3(center[0], high / 2, center[1]);
-      let distance = 1;
-      for (let round = 0; round < 6; round++) {
-        const seen = corners.map(c => c.clone().sub(target)).map(c => ({ x: c.dot(right), y: c.dot(up), z: c.dot(to) }));
-        distance = Math.max(1, ...seen.map(c => c.z + Math.max(Math.abs(c.x) / th, Math.abs(c.y) / tv)));
-        const at = seen.map(c => ({ x: c.x / (distance - c.z), y: c.y / (distance - c.z) }));
-        const mid = (k: 'x' | 'y') => (Math.min(...at.map(c => c[k])) + Math.max(...at.map(c => c[k]))) / 2;
-        target.addScaledVector(right, mid('x') * distance).addScaledVector(up, mid('y') * distance);
-      }
-      // light from behind the camera makes everything flat; from the side, one wall is bright and the next one is not
-      const rank = distance * (Math.cos(a - sun) > 0.7 ? 1.25 : 1);
-      if (!best || rank < best.rank * 0.97) best = { distance, rank, target, to };
-    }
-    // the camera turns around a point near the floor, not one in the air
-    const hit = best!.target.clone().addScaledVector(best!.to, -(best!.target.y - 0.4) / best!.to.y);
-    this.eye.position.copy(best!.target).addScaledVector(best!.to, best!.distance);
-    this.orbit.target.copy(hit);
-    this.eye.lookAt(hit);
-    this.orbit.update();
-    this.framing = false; this.framed = true; this.framedHome = this.home;
-    this.invalidate();
+  /** As long as nobody has moved the picture by hand, a home that grows stays in it. */
+  private follow(): void {
+    const { mode, view, home } = this;
+    if (!home || mode === 'walk' || this.held || !view.framed || home === this.framedHome) return;
+    if (!view.holds(mode, mode === 'plan' ? this.edges : this.corners(view.first.azimuth))) this.frame(this.lasting(ASIDE));
+  }
+
+  /** The corners of the home as it stands there when it is seen from a direction. */
+  private corners(azimuth: number): THREE.Vector3[] {
+    const { x, z } = towards(azimuth, 0), found = new Map<string, THREE.Vector3>();
+    for (const part of this.shell?.parts ?? []) if (part.out) for (const { rect } of part.blocks) for (const px of [rect[0], rect[2]]) for (const pz of [rect[1], rect[3]]) for (const y of [0, heightFrom(part, this.modelCut, [x, z], 0, false)]) found.set(`${px} ${y} ${pz}`, new THREE.Vector3(px, y, pz));
+    return [...found.values()];
+  }
+
+  /** The home on the floor. */
+  private get edges(): THREE.Vector3[] { const [x0, z0, x1, z1] = this.home?.bounds ?? [0, 0, 0, 0]; return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => new THREE.Vector3(x, 0, z)); }
+
+  /** What has to be on the drawing. Around a home that has only just been begun there is room to draw more, and an empty mat shows the
+   *  place for a first room of 4 by 3 m. */
+  private get ground(): Rect {
+    if (!this.home?.rooms.length) return [-0.4, -1.4, 4.4, 4.4];
+    const [x0, z0, x1, z1] = this.home.bounds, wider = Math.max(0, 8 - (x1 - x0)) / 2, deeper = Math.max(0, 6 - (z1 - z0)) / 2;
+    return [x0 - wider, z0 - deeper, x1 + wider, z1 + deeper];
   }
 
   /** Moves the picture just so far that a thing is not hidden behind panels at the edges. Otherwise nothing moves. */
   reveal(target: Target, covered: Insets): void {
     const things = target.kind === 'furniture' ? [this.pieces.get(target.id)?.group] : this.shell?.surfaces.get(target.id) ?? [], box = new THREE.Box3();
-    for (const t of things) if (t) box.expandByObject(t);
-    if (box.isEmpty() || this.mode === 'walk' || this.held) return;
-    const { width, height } = this.size, camera = this.lens, seen = new THREE.Box2(), free = new THREE.Box2(new THREE.Vector2(covered.left, covered.top), new THREE.Vector2(width - covered.right, height - covered.bottom));
-    camera.updateMatrixWorld();
-    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
-      const p = new THREE.Vector3(x, y, z).project(camera);
-      seen.expandByPoint(new THREE.Vector2(((p.x + 1) / 2) * width, ((1 - p.y) / 2) * height));
-    }
-    const all = seen.getSize(new THREE.Vector2()), room = free.getSize(new THREE.Vector2()), part = seen.clone().intersect(free).getSize(new THREE.Vector2());
-    if (target.kind === 'furniture' ? part.x * part.y > all.x * all.y * 0.85 : part.x * part.y > all.x * all.y * 0.5 || (part.x > 160 && part.y > 160)) return;
-    const middle = seen.getCenter(new THREE.Vector2()), by = (k: 'x' | 'y') => { const half = Math.min(all[k] / 2 + 16, room[k] / 2); return THREE.MathUtils.clamp(middle[k], free.min[k] + half, free.max[k] - half) - middle[k]; };
-    const controls = this.mode === 'plan' ? this.pan : this.orbit, away = camera.position.distanceTo(box.getCenter(new THREE.Vector3()));
-    const metres = this.mode === 'plan' ? 1 / this.planScale : (2 * Math.tan(THREE.MathUtils.degToRad(this.eye.fov / 2)) * away) / height;
-    // along the ground, so that the point the camera turns around stays near the floor
-    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion), ahead = new THREE.Vector3(0, 1, 0).cross(right).normalize(), slope = this.mode === 'plan' ? 1 : Math.max(0.3, (camera.position.y - controls.target.y) / camera.position.distanceTo(controls.target));
-    const move = right.multiplyScalar(-by('x') * metres).addScaledVector(ahead, (by('y') * metres) / slope);
-    this.framing = true;
-    camera.position.add(move); controls.target.add(move); controls.update();
-    this.framing = false;
-    this.invalidate();
+    // what was built just now has not been drawn yet, and does not know its place
+    this.motions.ended(() => { for (const t of things) if (t && isShown(t)) { t.updateWorldMatrix(true, false); box.expandByObject(t); } });
+    if (!box.isEmpty() && this.mode !== 'walk' && !this.held) this.view.show(this.mode, box, covered, target.kind === 'furniture');
   }
 
   // --- pointing --------------------------------------------------------------------------------------------------
@@ -341,7 +385,7 @@ export class Studio implements PageStudio, FilmStage {
 
   /** The point of the floor in the middle of the part of the picture that no panel covers. */
   middle(): Vec2 | null {
-    const box = this.canvas.getBoundingClientRect(), i = this.insets;
+    const box = this.canvas.getBoundingClientRect(), i = this.view.insets;
     return this.floorPoint(box.left + (i.left + box.width - i.right) / 2, box.top + (i.top + box.height - i.bottom) / 2);
   }
 
@@ -349,24 +393,24 @@ export class Studio implements PageStudio, FilmStage {
   wallPoint(clientX: number, clientY: number): { wall: string; point: Vec3 } | null {
     if (!this.shell) return null;
     this.aim(clientX, clientY);
-    const hit = this.ray.intersectObjects(this.shell.walls, false)[0];
+    const hit = this.ray.intersectObjects(this.shell.faces, false)[0];
     return hit ? { wall: (hit.object.userData as SurfaceMeta).id, point: hit.point.toArray() } : null;
   }
 
   /** Where a point of the home is in the picture, in pixels from the upper left corner. null = behind the camera. */
   toScreen(x: number, y: number, height = 0): Vec2 | null {
     const p = new THREE.Vector3(x, height, y).project(this.lens);
-    return p.z < -1 || p.z > 1 ? null : [((p.x + 1) / 2) * this.size.width, ((1 - p.y) / 2) * this.size.height];
+    return p.z < -1 || p.z > 1 ? null : [((p.x + 1) / 2) * this.view.size.width, ((1 - p.y) / 2) * this.view.size.height];
   }
 
   /** Pixels per metre in the view from above. */
-  get planScale(): number { return PLAN_UNIT * this.top.zoom; }
+  get planScale(): number { return this.view.planScale; }
 
   /** While something is dragged the camera has to stand still. */
   holdCamera(hold: boolean): void {
     this.held = hold;
-    this.orbit.enabled = this.mode === 'orbit' && !hold;
-    this.pan.enabled = this.mode === 'plan' && !hold;
+    this.view.use(hold ? null : this.mode);
+    this.follow();
   }
 
   // --- marks -----------------------------------------------------------------------------------------------------
@@ -376,18 +420,16 @@ export class Studio implements PageStudio, FilmStage {
 
   /** A piece that is about to be placed. Red when it would stand in something else. */
   setGhost(item: FurnitureItem | null, clash = false): void {
-    const old = this.ghost;
-    if (old && (!item || old.piece.item.catalogId !== item.catalogId || old.piece.item.size !== item.size)) { old.piece.dispose(); old.paint.dispose(); this.ghost = null; }
-    if (item) {
-      if (!this.ghost) {
-        const paint = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.45, depthWrite: false }), piece = buildFurniture(item, this.materials);
-        piece.meshes.forEach(m => { m.material = paint; m.castShadow = false; m.receiveShadow = false; m.userData = {}; });
-        this.scene.add(piece.group);
-        this.ghost = { piece, paint };
-      }
-      this.ghost.paint.color.set(clash ? CLASH : SELECTED);
-      place(this.ghost.piece.group, item);
+    const { ghost } = this;
+    if (ghost && (!item || ghost.piece.item.catalogId !== item.catalogId || ghost.piece.item.size !== item.size)) { ghost.solid(); ghost.piece.dispose(); this.ghost = null; }
+    if (item && !this.ghost) {
+      const piece = buildFurniture(item, this.materials);
+      piece.meshes.forEach(m => { m.userData = {}; });
+      this.ghost = { piece, solid: pale(piece.meshes, GHOST) };
+      this.scene.add(piece.group);
     }
+    if (item) place(this.ghost!.piece.group, item);
+    this.marks.lay('ghost', item ? aroundPiece(item, standOf(item), { wrong: clash }) : []);
     this.invalidate();
   }
 
@@ -397,15 +439,17 @@ export class Studio implements PageStudio, FilmStage {
   colliders(): Collider[] {
     if (!this.walls) {
       const doors = this.shell ? [...this.shell.doors.values()].flatMap(r => doorColliders(r.door, r.open)) : [];
-      const things = [...this.pieces.values()].filter(p => p.def.solid).map(p => furnitureCollider(p.item, p.def.stand === 'wall'));
-      this.walls = [...this.fixed, ...doors, ...things];
+      this.walls = [...this.fixed, ...doors, ...this.things()];
     }
     return this.walls;
   }
 
+  private things(): Collider[] { return [...this.pieces.values()].filter(p => p.def.solid).map(p => furnitureCollider(p.item, p.def.stand === 'wall')); }
+
   /** Stands at a point of the plan, or at the nearest free place. Without a point: at the start. */
   walkTo(at?: Vec2): void {
     if (!this.home) return;
+    this.player.stop(); this.bell.forget();
     if (at) this.player.standAt(at[0], at[1], this.home, this.colliders()); else this.player.toStart(this.home, this.colliders());
     this.invalidate();
   }
@@ -419,36 +463,44 @@ export class Studio implements PageStudio, FilmStage {
   // --- pictures --------------------------------------------------------------------------------------------------
 
   /** A picture of the present view without marks and labels, as a data URL. */
-  snapshot(width: number, height: number, type: 'image/png' | 'image/jpeg' | 'image/webp' = 'image/png'): string {
-    this.begin();
-    const { width: w, height: h } = this.size, ratio = this.renderer.getPixelRatio(), hidden = [this.marks.selected, this.marks.hovered, this.ghost?.piece.group].filter(g => !!g);
-    hidden.forEach(g => { g.visible = false; });
+  snapshot(width: number, height: number, type: 'image/png' | 'image/jpeg' | 'image/webp' = 'image/png', free?: Insets): string {
+    this.begin(); this.moveThings(Infinity);
+    const { width: w, height: h } = this.view.size, ratio = this.renderer.getPixelRatio();
+    this.helping = false;
     while (this.materials.work(1000));
-    const insets = this.insets, zoom = this.top.zoom;
-    this.insets = { top: 0, right: 0, bottom: 0, left: 0 };
-    this.size = { width, height };
-    this.top.zoom = zoom * Math.min(width / Math.max(1, w), height / Math.max(1, h));
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(width, height, false);
-    this.project();
-    this.renderer.render(this.scene, this.lens);
+    this.renderer.render(this.scene, this.view.lensFor(this.mode, { width, height }, free));
     const url = this.canvas.toDataURL(type, 0.92);
-    hidden.forEach(g => { g.visible = true; });
-    this.insets = insets;
-    this.size = { width: w, height: h };
-    this.top.zoom = zoom;
+    this.helping = true;
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h, false);
-    this.project();
     this.draw();
     return url;
   }
 
-  /** The home as a group of plain meshes, for a 3D file. Marks, ground and labels are left out. */
-  contents(): THREE.Object3D[] { return this.shell ? [this.shell.group, this.pieceGroup] : []; }
+  /** Lends the furnished home to whoever writes a 3D file: whole walls and every piece, however much of it the picture shows. Ceilings,
+   *  marks, ground and labels are left out. */
+  async contents<T>(write: (things: THREE.Object3D[]) => Promise<T>): Promise<T> {
+    if (!this.home || !this.shell) return write([]);
+    this.moveThings(Infinity);
+    const shell = new Shell(this.home), pieces = this.pieceGroup.clone();
+    shell.prepare(part => [part.height]); shell.stand(part => part.height);
+    for (const [id, { open }] of this.shell.doors) { const rig = shell.doors.get(id)!; rig.open = open; rig.show(); }
+    shell.ceilings.visible = shell.roof.visible = shell.steps.visible = false;
+    for (const m of shell.meshes) m.geometry.deleteAttribute('open');
+    for (const p of pieces.children) p.visible = true;
+    this.paintShell(shell);
+    try { return await write([shell.group, pieces]); } finally { shell.dispose(); this.sweep(); }
+  }
 
-  /** Resolves when nothing moves any more and all patterns are drawn. */
-  settled(): Promise<void> { return new Promise(done => { this.waiting.push(done); this.invalidate(); }); }
+  /** Resolves when nothing moves any more, all patterns are drawn and the light is soft. */
+  settled(): Promise<void> {
+    return new Promise(done => {
+      this.waiting.push(done);
+      if (this.stage === 'done' && !this.request) this.invalidate(); else this.again();
+    });
+  }
 
   /** Draws without a pause for some time and reports how fast that was. */
   async measure(milliseconds = 2000): Promise<{ fps: number; slowest: number; frames: number; calls: number; triangles: number }> {
@@ -475,105 +527,112 @@ export class Studio implements PageStudio, FilmStage {
     this.watch.disconnect();
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
-    this.orbit.dispose(); this.pan.dispose();
-    this.setGhost(null);
-    this.pieces.forEach(p => p.dispose());
-    this.clearMarks();
+    this.view.dispose(); this.soft.dispose(); this.second.free();
+    window.removeEventListener('pointerup', this.onRelease); window.removeEventListener('pointercancel', this.onRelease);
+    this.setGhost(null); this.motions.finish();
+    this.pieces.forEach(p => { this.solid(p); p.dispose(); }); this.lent.forEach(p => p.dispose());
+    this.marks.dispose();
     this.shell?.dispose();
     this.materials.dispose();
-    this.skies.forEach(t => t.dispose());
-    this.ground.geometry.dispose(); this.ground.material.alphaMap?.dispose(); this.ground.material.dispose();
-    this.shade.geometry.dispose(); this.shade.material.dispose();
+    this.mat.dispose(); this.sky.dispose(); this.tapes.dispose(); this.lights.dispose();
     this.scene.environment?.dispose();
-    this.sun.shadow.dispose();
-    cancelAnimationFrame(this.request);
     this.renderer.dispose();
     this.canvas.remove(); this.labels.element.remove();
   }
 
   // --- what the page and the film ask for, see page.ts ------------------------------------------------------------
-  // STEP 1 ONLY: simple bodies, so that the page and the film can be built at the same time. Package 1, part C builds the real ones.
 
-  private laid = { tapes: new THREE.Group(), outlines: new THREE.Group() };
+  private swings: readonly string[] = [];
   private steps = new Set<(seconds: number) => void>();
-  private filmDoors: readonly string[] | null = null;
-  private unseen = new Set<string>();
+  /** What the film changes for a while. */
+  private cuts = new Wishes<Cut>(() => { this.cutWalls(); this.dress(); this.invalidate('shadows'); });
+  private stands = new Wishes<{ open: readonly string[]; off: readonly string[] }>(() => { this.aimDoors(true); this.invalidate('home'); });
+  private unseen = new Wishes<readonly string[]>(() => { this.dress(); this.invalidate('home'); });
+  private thin = new Wishes<readonly string[]>(() => { this.dress(); this.invalidate('home'); });
+  /** The pieces that are pale now, and how each of them becomes solid again. */
+  private paled = new Map<BuiltFurniture, () => void>();
   private watchers = new Set<() => void>();
   /** Pieces of the film, until they are taken out of the picture. */
   private lent = new Map<THREE.Object3D, BuiltFurniture>();
 
-  get rest(): 'moving' | 'settling' | 'done' { return this.request ? 'moving' : 'done'; }
+  get rest(): PageStudio['rest'] { return this.stage; }
 
-  camera(): CameraState {
-    const { x, z } = (this.mode === 'plan' ? this.pan : this.orbit).target, at: [number, number] = [x * 100, z * 100], deg = THREE.MathUtils.radToDeg;
-    if (this.mode === 'plan') return { at, azimuth: 0, elevation: 90, distance: this.top.position.y * 100 };
-    const to = this.eye.position.clone().sub(this.orbit.target), distance = to.length();
-    return { at, azimuth: deg(Math.atan2(to.x, to.z)), elevation: deg(Math.asin(to.y / distance)), distance: distance * 100 };
+  camera(): CameraState { return this.view.camera(this.mode); }
+
+  moveCamera(to: Partial<CameraState>, seconds: number): Promise<boolean> {
+    const arrived = this.view.move(this.mode, to, this.lasting(seconds));
+    if (!(this.lasting(seconds) > 0)) this.cutWalls();
+    return arrived;
   }
 
-  async moveCamera(to: Partial<CameraState>, seconds: number): Promise<boolean> {
-    void seconds;
-    const { at, azimuth, elevation, distance } = { ...this.camera(), ...to };
-    this.framing = true;
-    this.orbit.target.set(at[0] / 100, 0, at[1] / 100);
-    this.eye.position.copy(this.orbit.target).addScaledVector(towards(azimuth, elevation), distance / 100);
-    this.orbit.update();
-    this.framing = false; this.framed = false;
+  cameraFor(points: readonly XY[], look: { azimuth: number; elevation: number; height?: number }, insets: Insets = this.view.insets): CameraState { return this.view.cameraFor(points, look, insets); }
+
+  setSecond(place: Place | null): void {
+    const { second } = this, before = second.place;
+    second.place = place;
+    if (!place) second.free(); else if (place.width !== before?.width || place.height !== before.height) second.state = 'old';
+    this.cutWalls();
     this.invalidate();
-    return true;
   }
 
-  cameraFor(points: readonly XY[], look: { azimuth: number; elevation: number }, insets: Insets = this.insets): CameraState {
-    const { width, height } = this.size, tan = Math.tan(THREE.MathUtils.degToRad(this.eye.fov / 2)) * 0.93;
-    const th = (tan * Math.max(80, width - insets.left - insets.right)) / height, tv = (tan * Math.max(80, height - insets.top - insets.bottom)) / height;
-    const to = towards(look.azimuth, look.elevation), right = new THREE.Vector3(0, 1, 0).cross(to).normalize(), up = to.clone().cross(right);
-    const all = points.map(([x, y]) => new THREE.Vector3(x / 100, 0, y / 100)), target = all[0]?.clone() ?? new THREE.Vector3();
-    let distance = 2.5;
-    for (let round = 0; round < 8 && all.length; round++) {
-      const seen = all.map(p => p.clone().sub(target)).map(p => ({ x: p.dot(right), y: p.dot(up), z: p.dot(to) }));
-      distance = Math.max(2.5, ...seen.map(p => p.z + Math.max(Math.abs(p.x) / th, Math.abs(p.y) / tv)));
-      const middle = (k: 'x' | 'y') => { const at = seen.map(p => p[k] / (distance - p.z)); return (Math.min(...at) + Math.max(...at)) / 2; };
-      target.addScaledVector(right, middle('x') * distance).addScaledVector(up, middle('y') * distance);
-    }
-    // the camera turns around a point of the floor
-    const above = target.y / to.y;
-    target.addScaledVector(to, -above);
-    return { at: [target.x * 100, target.z * 100], azimuth: look.azimuth, elevation: look.elevation, distance: (distance + above) * 100 };
+  setBigTape(on: boolean): void {
+    if (on === this.greeting) return;
+    this.greeting = on;
+    this.light(); this.greet();
+    if (this.view.framed) this.frame(on ? 0 : this.lasting(ASIDE));
+    this.invalidate('shadows');
   }
-
-  setSecond(place: { left: number; top: number; width: number; height: number } | null): void { void place; } // STEP 1 ONLY: nothing is drawn there
-  setBigTape(on: boolean): void { void on; } // STEP 1 ONLY
 
   onDrawn(listener: () => void): () => void {
     this.watchers.add(listener);
     return () => { this.watchers.delete(listener); };
   }
 
-  async still(width: number, height: number, type: 'image/png' | 'image/webp', quality?: number): Promise<string> { void quality; return this.snapshot(width, height, type); }
+  /** `free`: panels that will lie over the picture. The home stands in the part between them. Without it a little air is around the home. */
+  async still(width: number, height: number, type: 'image/png' | 'image/webp', quality = 0.92, free?: Insets): Promise<string> {
+    const { soft } = this;
+    if (!soft.possible) return this.snapshot(width, height, type, free);
+    // there is one sum only, so the picture on the screen and other wishes have to wait
+    while (this.making) await this.making;
+    let ready = (): void => {};
+    this.making = new Promise(done => { ready = done; });
+    try {
+      this.begin(); this.moveThings(Infinity); this.pose();
+      while (this.materials.work(1000));
+      this.helping = false;
+      return await soft.picture(this.view.lensFor(this.mode, { width, height }, free), width, height, type, quality);
+    } finally {
+      this.helping = true;
+      this.making = null; ready();
+      // a sum that was under way begins anew; a finished picture stays on the screen
+      if (this.stage === 'settling') this.invalidate(); else if (this.stage === 'moving') this.again();
+    }
+  }
 
   screenOf([x, y]: XY, height = 0): [number, number] | null { return this.toScreen(x / 100, y / 100, height / 100); }
 
-  setTapes(tapes: readonly Tape[]): void {
-    this.lay(this.laid.tapes, tapes.map(({ from: [a, b], to: [c, d], height = 1, tone }) => (
-      { at: [(a + c) / 2, (b + d) / 2], size: [Math.hypot(c - a, d - b), 20], angle: THREE.MathUtils.radToDeg(Math.atan2(b - d, c - a)), height, tone, filled: true })));
-  }
-  setOutlines(outlines: readonly Outline[]): void { this.lay(this.laid.outlines, outlines.map(o => ({ ...o, height: 1 }))); }
+  setTapes(tapes: readonly Tape[]): void { this.tapes.lay(tapes); this.invalidate('shadows'); }
+  setOutlines(outlines: readonly Outline[]): void { this.marks.lay('outlines', this.home ? outlines.flatMap(o => outlined(o, this.home!)) : []); this.invalidate(); }
 
-  private lay(group: THREE.Group, shapes: (Outline & { height: number })[]): void {
-    for (const old of [...group.children] as THREE.Mesh<THREE.BufferGeometry, THREE.Material>[]) { group.remove(old); old.geometry.dispose(); old.material.dispose(); }
-    for (const { at, size: [w, d], angle, height, tone, filled } of shapes) {
-      const box = (less: number) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new THREE.Vector2((x! * (w / 2 - less)) / 100, (y! * (d / 2 - less)) / 100)), shape = new THREE.Shape(box(0));
-      if (!filled) shape.holes.push(new THREE.Path(box(4.5)));
-      const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: tone === 'wrong' ? '#b23325' : '#ffc629' }));
-      mesh.position.set(at[0] / 100, height / 100, at[1] / 100);
-      mesh.rotation.y = THREE.MathUtils.degToRad(angle);
-      group.add(mesh);
-    }
-    this.scene.add(group);
+  /** Shows in red how much floor these doors need to open, by their ids. */
+  setSwings(doors: readonly string[]): void {
+    this.swings = doors;
+    this.marks.lay('swings', this.home?.doors.filter(d => doors.includes(d.id)).flatMap(swingOf) ?? []);
     this.invalidate();
   }
 
-  glideTo([x, y]: XY): boolean { this.walkTo([x / 100, y / 100]); return true; }
+  /** Walks to a point of the plan, or to the place beside it when something stands there. False: no way leads there. */
+  glideTo([x, y]: XY): boolean {
+    const { home, player } = this;
+    if (!home || this.mode !== 'walk') return false;
+    this.paths ??= new Ground(home, [...this.fixed, ...openDoors(home), ...this.things()], player.settings.radius);
+    const way = this.paths.lead([player.x, player.z], [x / 100, y / 100]);
+    if (!way) return false;
+    if (this.calm) this.walkTo(way[way.length - 1]); else player.follow(way, GLIDE * this.speed);
+    this.invalidate();
+    return true;
+  }
+
   hold(way: -1 | 0 | 1): void { this.player.key('KeyW', way === 1); this.player.key('KeyS', way === -1); this.invalidate(); }
 
   walker(): { at: [number, number]; look: number; room: string | null } | null {
@@ -582,6 +641,7 @@ export class Studio implements PageStudio, FilmStage {
   }
 
   setWalking({ eye, speed, look, steps, body }: WalkSettings): void {
+    this.speed = speed; this.paths = null;
     this.player.settings = { eyeHeight: eye / 100, radius: body / 100, walkSpeed: 1.6 * speed, runSpeed: 3.2 * speed, sensitivity: look, headBob: steps };
     this.invalidate();
   }
@@ -594,29 +654,14 @@ export class Studio implements PageStudio, FilmStage {
   }
 
   add(thing: THREE.Object3D): () => void {
-    this.scene.add(thing); this.invalidate(true);
-    return () => { this.scene.remove(thing); this.lent.get(thing)?.dispose(); this.lent.delete(thing); this.invalidate(true); };
+    this.scene.add(thing); this.invalidate('shadows');
+    return () => { this.scene.remove(thing); this.lent.get(thing)?.dispose(); this.lent.delete(thing); this.invalidate('shadows'); };
   }
 
-  hide(items: readonly string[]): () => void {
-    const show = (seen: boolean) => { for (const id of items) if (seen) this.unseen.delete(id); else this.unseen.add(id); this.dress(); this.invalidate(true); };
-    show(false);
-    return () => show(true);
-  }
-  pale(items: readonly string[]): () => void { return this.hide(items); }
-
-  open(doors: readonly string[], off: readonly string[] = []): () => void {
-    const set = (now: readonly string[] | null) => { this.filmDoors = now; this.aimDoors(true); this.invalidate(true); };
-    set([...doors, ...off]);
-    return () => set(null);
-  }
-
-  cut(height: number): () => void {
-    void height;
-    const { walls } = this.settings;
-    this.setSettings({ walls: 'low' });
-    return () => this.setSettings({ walls });
-  }
+  hide(items: readonly string[]): () => void { return this.unseen.add(items); }
+  pale(items: readonly string[]): () => void { return this.thin.add(items); }
+  open(doors: readonly string[], off: readonly string[] = []): () => void { return this.stands.add({ open: doors, off }); }
+  cut(height: number): () => void { return this.cuts.add({ near: height / 100, inner: height / 100, hiding: height / 100 }); }
 
   each(step: (seconds: number) => void): () => void {
     this.steps.add(step); this.invalidate();
@@ -625,13 +670,30 @@ export class Studio implements PageStudio, FilmStage {
 
   // --- inside ----------------------------------------------------------------------------------------------------
 
-  private get lens(): THREE.PerspectiveCamera | THREE.OrthographicCamera { return this.mode === 'plan' ? this.top : this.mode === 'walk' ? this.eyes : this.eye; }
+  /** The checks in tests/browser look for the light and the cameras under these names. */
+  private get sun(): THREE.DirectionalLight { return this.lights.sun; }
+  private get eye(): THREE.PerspectiveCamera { return this.view.eye; }
+  private get eyes(): THREE.PerspectiveCamera { return this.view.eyes; }
+  private get top(): THREE.OrthographicCamera { return this.view.top; }
+  private get orbit(): View['orbit'] { return this.view.orbit; }
+  private get pan(): View['pan'] { return this.view.pan; }
+  /** The person has asked the system for less movement. */
+  private get calm(): boolean { return this.stillness.matches; }
+  /** Seconds of a motion. Whoever asked for less motion sees none of it. */
+  private lasting(seconds: number): number { return this.calm ? 0 : seconds; }
+  private get lens(): THREE.PerspectiveCamera | THREE.OrthographicCamera { return this.view.lensOf(this.mode); }
 
-  /** Asks for a new picture. `shadows`: something that throws a shadow has changed. */
-  private invalidate(shadows = false): void {
-    if (shadows) this.renderer.shadowMap.needsUpdate = true;
-    if (!this.request && !this.gone) this.request = requestAnimationFrame(this.tick);
+  /** Asks for a new picture, because something has changed: only where things are seen from, something that throws a shadow, or the
+   *  home itself. */
+  private invalidate(what: 'view' | 'shadows' | 'home' = 'view'): void {
+    if (what !== 'view') this.lights.stale();
+    if (what === 'home') this.second.state = 'old';
+    this.stage = 'moving';
+    this.again();
   }
+
+  /** Asks for one more turn. */
+  private again(): void { if (!this.request && !this.gone) this.request = requestAnimationFrame(this.tick); }
 
   /** Gives the graphics card all programs for the next picture together and leaves the page awake until they are translated.
    *  Without this each one is translated when it is first needed, and on a new device the page stands still for seconds. */
@@ -642,7 +704,7 @@ export class Studio implements PageStudio, FilmStage {
     renderer.compile(this.scene, this.lens);
     // what the reflections are made from; a program that does not draw on the screen is a different one
     const room = new RoomEnvironment(), elsewhere = new THREE.WebGLRenderTarget(1, 1);
-    if (this.scene.environment === this.standIn.texture) { renderer.setRenderTarget(elsewhere); renderer.compile(room, this.eye); renderer.setRenderTarget(null); }
+    if (this.scene.environment === this.standIn.texture) { renderer.setRenderTarget(elsewhere); renderer.compile(room, this.view.eye); renderer.setRenderTarget(null); }
     const translated = (): boolean => ((renderer.info.programs ?? []) as unknown as { isReady(): boolean }[]).every(p => p.isReady());
     for (const end = performance.now() + PATIENCE; !this.gone && !this.ready && !lost() && !translated() && performance.now() < end;) await new Promise(next => setTimeout(next, 15));
     this.preparing = false;
@@ -656,26 +718,76 @@ export class Studio implements PageStudio, FilmStage {
     if (this.ready || this.gone) return;
     if (this.scene.environment === this.standIn.texture) this.reflections();
     this.ready = true;
-    this.invalidate(true);
+    this.invalidate('home');
   }
 
   private tick = (now: number): void => {
     this.request = 0;
     if (!this.ready) { void this.prepare(); return; }
+    if (this.making) return;
+    if (this.stage === 'moving') this.move(now); else if (this.stage === 'settling') this.settle(now);
+    if (this.stage !== 'done') { this.again(); return; }
+    const list = this.waiting; this.waiting = []; list.forEach(done => done());
+  };
+
+  /** One picture of something that moves or has changed. */
+  private move(now: number): void {
     const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 1 / 60;
     let more = now < this.busyUntil || this.steps.size > 0;
     for (const step of [...this.steps]) step(dt);
-    if (this.shell && moveDoors(this.shell, dt)) { more = true; this.walls = null; this.renderer.shadowMap.needsUpdate = true; }
-    if (this.mode === 'walk') {
-      if (this.player.wantsToMove) { this.player.update(dt, this.colliders()); more = true; }
-    } else if ((this.mode === 'orbit' ? this.orbit : this.pan).update()) more = true;
+    if (this.mode === 'walk' && this.player.wantsToMove) { this.player.update(dt, this.colliders()); this.meetDoors(); more = true; }
+    if (this.view.update(this.mode, dt)) more = true;
+    if (this.shown === 'walk' && this.adapt(dt)) { this.shine(); more = true; }
+    if (this.crossing) { more = true; if (this.view.crossing) this.shine(); else this.arrive(); }
+    if (this.mode === 'orbit') this.cutWalls(WALL_TIME);
+    if (this.moveHome(dt)) more = true;
+    if (this.moveThings(dt)) more = true;
     if (this.materials.work()) more = true;
+    if (this.hasSecond && this.second.state === 'old') more = true;
     this.keepUp(this.last ? now - this.last : 0, more);
     this.draw();
     this.last = more ? now : 0;
-    if (more) this.invalidate();
-    else { const list = this.waiting; this.waiting = []; list.forEach(done => done()); }
-  };
+    if (!more) { this.stage = 'settling'; this.quiet = now; this.adding = null; }
+  }
+
+  /** Tells the page about closed doors that the walker comes near to. A door on the way he goes by himself has to be open in time. */
+  private meetDoors(): void {
+    const { player: { x, z, ahead } } = this;
+    const doors = [...this.shell!.doors.values()].map(({ door, target }) => ({ id: door.id, closed: target < 0.5, far: door.id === ahead ? 0 : Math.min(...doorColliders(door, 0).map(c => distanceTo(x, z, c))) }));
+    for (const id of this.bell.near(doors)) this.events.near?.(id);
+  }
+
+  /** Lets the camera go from another way of looking, or from what it saw, to where it belongs now. The light changes on the way. */
+  private travel(from: ViewMode | Sight, seconds: number): void {
+    this.view.cross(from, this.mode, seconds);
+    this.crossing = this.view.crossing ? { ...this.lit, from: typeof from === 'string' ? from : this.mode } : null;
+  }
+
+  /** The camera is where it was going to. Only now a walker sees the ceilings. */
+  private arrive(): void {
+    this.crossing = null;
+    this.dress();
+    this.light();
+  }
+
+  /** Nothing moves: the soft light is added up, unless somebody has a finger on the picture and will go on in a moment. */
+  private settle(now: number): void {
+    if (this.touched || !this.soft.able || !this.view.size.width) { this.stage = 'done'; return; }
+    if (!this.adding) {
+      // who waits for the finished picture does not have to wait for the pause as well
+      if (!this.waiting.length && now - this.quiet < PAUSE) return;
+      this.adding = 'large';
+      if (this.oldReaches) { this.oldReaches = false; this.reaches.clear(); if (this.mode === 'walk') this.adapt(Infinity); this.shine(); }
+      this.soft.start(this.lens, this.canvas.width, this.canvas.height);
+    }
+    const large = this.adding === 'large', { drawn, done } = large ? this.soft.step() : this.second.step();
+    if (drawn) { if (!large) this.soft.show(); this.laySecond(); this.told(); }
+    if (!done) return;
+    if (large && drawn && this.hasSecond && this.second.state === 'quick') { this.adding = 'small'; this.second.start(); } else this.stage = 'done';
+  }
+
+  private onTouch = (): void => { this.touched = true; this.invalidate(); };
+  private onRelease = (): void => { if (this.touched) { this.touched = false; this.invalidate(); } };
 
   /** A slow device gets a coarser picture while something moves. As soon as everything stands still the picture is sharp. */
   private keepUp(took: number, moving: boolean): void {
@@ -698,61 +810,61 @@ export class Studio implements PageStudio, FilmStage {
   private pixels(): number { return Math.min(window.devicePixelRatio || 1, QUALITY[this.settings.quality].pixels); }
 
   private draw(): void {
-    if (!this.ready || !this.size.width || !this.size.height) return;
-    if (this.mode === 'walk') this.player.applyTo(this.eyes, (this.home && roomAt(this.home, this.player.x, this.player.z)?.floorLevel) || 0);
-    this.lens.updateMatrixWorld();
-    this.assignLamps();
+    const { size } = this.view;
+    if (!this.ready || !size.width || !size.height) return;
+    this.pose();
+    this.soft.drop(); this.lights.settle();
+    if (this.hasSecond && !this.wallsMove && !this.crossing && this.second.isDue(performance.now(), this.motions.has('rooms'))) this.second.quick(this.secondEye(), size);
     this.renderer.render(this.scene, this.lens);
+    this.laySecond();
+    this.labels.update(this.lens, size.width, size.height, at => this.isBehindWalls(at), at => this.view.scaleAt(this.mode, at));
+    this.told();
+  }
+
+  /** Everything that depends on where the camera is. */
+  private pose(): void {
+    if (this.mode === 'walk') this.lookOut();
+    this.lens.updateMatrixWorld();
+    this.sky.mesh.position.copy(this.lens.position);
+    this.assignLamps();
+  }
+
+  /** Puts the camera to the eyes of the walker. */
+  private lookOut(): void { this.player.applyTo(this.view.eyes, (this.home && roomAt(this.home, this.player.x, this.player.z)?.floorLevel) || 0); }
+
+  /** The screen shows a new picture. */
+  private told(): void {
     this.frames++;
-    this.labels.update(this.lens, this.size.width, this.size.height, at => this.isBehindWalls(at), at => (this.mode === 'plan' ? this.planScale : this.size.height / (2 * Math.tan(THREE.MathUtils.degToRad(this.eye.fov / 2)) * Math.max(0.1, at.distanceTo(this.eye.position)))));
     this.events.drawn?.();
     this.watchers.forEach(tell => tell());
   }
 
-  private resize(force = false): void {
-    const width = this.holder.clientWidth, height = this.holder.clientHeight;
-    if (!width || !height || (!force && width === this.size.width && height === this.size.height)) return;
-    this.size = { width, height };
-    this.renderer.setSize(width, height, false);
-    this.project();
-    if (this.framed) this.frame();
+  private resize(): void {
+    const size: Size = { width: this.holder.clientWidth, height: this.holder.clientHeight }, before = this.view.size;
+    if (!size.width || !size.height || (size.width === before.width && size.height === before.height)) return;
+    this.renderer.setSize(size.width, size.height, false);
+    this.cover(size, this.view.insets, 0);
     // drawn at once: a canvas is empty right after it got a new size
     this.draw();
   }
 
-  private free(): { width: number; height: number } {
-    const i = this.insets;
-    return { width: Math.max(80, this.size.width - i.left - i.right), height: Math.max(80, this.size.height - i.top - i.bottom) };
-  }
-
-  /** Fits the cameras to the size of the picture and to the part of it that is free. */
-  private project(): void {
-    const { width: w, height: h } = this.size, i = this.insets;
-    if (!w || !h) return;
-    this.eye.aspect = this.eyes.aspect = w / h;
-    // a narrow phone gets a higher view than a wide screen
-    this.eyes.fov = w >= h ? 62 : 78;
-    this.eyes.updateProjectionMatrix();
-    Object.assign(this.top, { left: -w / 2 / PLAN_UNIT, right: w / 2 / PLAN_UNIT, top: h / 2 / PLAN_UNIT, bottom: -h / 2 / PLAN_UNIT });
-    for (const c of [this.eye, this.top]) {
-      if (!i.left && !i.right && !i.top && !i.bottom) c.clearViewOffset();
-      else c.setViewOffset(w, h, (i.right - i.left) / 2, (i.bottom - i.top) / 2, w, h);
-      c.updateProjectionMatrix();
-    }
-  }
-
+  /** The canvas gets its new size with the next picture (keepUp): before that it would be empty. */
   private applyQuality(): void {
-    const q = QUALITY[this.settings.quality];
+    const { shadow, lamps } = QUALITY[this.settings.quality];
     this.ease = 1; this.pace = [];
-    this.renderer.setPixelRatio(this.pixels());
-    if (this.size.width) this.renderer.setSize(this.size.width, this.size.height, false);
-    this.sun.shadow.mapSize.setScalar(q.shadow);
-    this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;
-    this.lamps.forEach(l => { l.removeFromParent(); l.dispose(); });
-    this.lamps = Array.from({ length: q.lamps }, () => new THREE.PointLight('#ffffff', 0, LAMP_REACH, 1.7));
-    this.scene.add(...this.lamps);
+    this.soft.tryAgain();
+    this.lights.shadows(shadow);
+    if (lamps !== this.lights.lamps.length) { this.lights.setLamps(lamps); this.freePrograms(); }
     this.light();
-    this.invalidate(true);
+  }
+
+  /** Every program is made for a certain number of lamps. The old ones go, and `prepare` asks for the new ones. */
+  private freePrograms(): void {
+    // some materials wait for their next use outside the scene
+    const known = [...this.materials.all, ...this.marks.materials, ...this.tapes.materials];
+    this.scene.traverse(thing => known.push(...materialsOf(thing)));
+    known.forEach(material => material.dispose());
+    this.ready = false;
   }
 
   private reflections(): void {
@@ -762,61 +874,171 @@ export class Studio implements PageStudio, FilmStage {
   }
 
   private onLost = (e: Event): void => { e.preventDefault(); this.events.lost?.(true); };
-  private onRestored = (): void => { this.scene.environment = this.standIn.texture; this.ready = false; this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; this.events.lost?.(false); this.invalidate(true); };
+  private onRestored = (): void => { this.scene.environment = this.standIn.texture; this.ready = false; this.lights.dispose(); this.soft.free(); this.second.free(); this.events.lost?.(false); this.invalidate('home'); };
 
   private buildHome(before: Shell | null): void {
     if (!this.home) return;
-    const shell = buildShell(this.home, this.mode === 'orbit' && this.settings.walls === 'low' ? CUT : undefined);
-    for (const rig of shell.doors.values()) {
-      const old = before?.doors.get(rig.door.id);
-      if (old) { rig.open = old.open; rig.show(rig.open); }
-    }
-    this.clearMarks();
+    const shell = new Shell(this.home, this.added);
+    for (const rig of shell.doors.values()) rig.open = before?.doors.get(rig.door.id)?.open ?? 0;
     before?.dispose();
-    this.shell = shell;
-    this.scene.add(shell.group, shell.hull.group);
-    this.walls = null;
-    this.paint();
+    this.shell = shell; this.cutsNow = '';
+    this.scene.add(shell.group);
+    for (const slab of shell.slabs) this.lights.spare(slab, 'slabs');
+    this.walls = this.paths = null;
+    this.cutWalls();
     this.aimDoors(!before);
     this.dress();
     this.light();
     this.name();
     this.mark();
+    this.setSwings(this.swings);
+    this.greet();
     this.sweep();
-    this.invalidate(true);
+    this.invalidate('home');
+  }
+
+  /** How the walls are cut in the model, in a way of looking, and in the present picture. */
+  private get modelCut(): Cut { return this.settings.walls === 'full' ? 'whole' : SIDES; }
+  private cutFor(mode: ViewMode): Cut { return mode === 'plan' ? INNER : mode === 'walk' ? 'whole' : this.modelCut; }
+  private get cutWanted(): Cut { return this.cuts.last ?? this.cutFor(this.mode); }
+
+  /** Puts every wall to its height for the present camera, in `seconds` or at once. */
+  private cutWalls(seconds = 0): void {
+    const { shell, cutWanted: cut } = this;
+    if (!shell) return;
+    const cuts = [cut, ...(this.hasSecond ? [this.cutFor(this.otherMode)] : [])], names = JSON.stringify(cuts);
+    if (names !== this.cutsNow) {
+      for (const body of shell.prepare(part => cuts.flatMap(c => heightsOf(part, c)))) this.lights.spare(body, 'walls');
+      this.cutsNow = names; this.oldReaches = true;
+      this.paint();
+    }
+    const azimuth = this.view.orbit.getAzimuthalAngle(), heights = this.heights, wanted = (part: WallPart): number => {
+      const now = heights.get(part.id) ?? part.height, height = heightFrom(part, cut, [Math.sin(azimuth), Math.cos(azimuth)], now, cut === SIDES && !part.out && this.isHiding(part, now));
+      heights.set(part.id, height);
+      return height;
+    };
+    if (!shell.stand(wanted, this.lasting(seconds))) return;
+    this.dress(); this.mark();
+    this.invalidate('shadows');
+  }
+
+  /** What the picture shows. Whoever comes down to walk sees the home from outside until he is there. */
+  private get shown(): ViewMode { return this.mode === 'walk' && this.view.crossing ? 'orbit' : this.mode; }
+
+  /** Moves what grows, turns or sinks. False when there is nothing of that kind. */
+  private moveThings(dt: number): boolean {
+    if (!this.motions.step(dt)) return false;
+    this.lights.stale(); this.second.state = 'old';
+    return true;
+  }
+
+  /** A home that makes room for an empty plan sinks into the mat with everything in it. */
+  private putAway(shell: Shell): void {
+    const away = new THREE.Group(), pieces = [...this.pieces.values()], depth = shell.home.structure.height - GROUND;
+    this.motions.finish();
+    this.sinking = this.worn;
+    pieces.forEach(p => this.solid(p)); this.pieces.clear();
+    this.scene.add(away.add(shell.group, ...pieces.map(p => p.group)));
+    this.motions.run('home', this.ready ? this.lasting(SINK) : 0, share => { away.position.y = -depth * share * share; }, () => {
+      away.removeFromParent(); shell.dispose(); pieces.forEach(p => p.dispose());
+      this.sinking = []; this.sweep();
+    });
+  }
+
+  /** Is there a small picture of the other way of looking? A walker has none. */
+  private get hasSecond(): boolean { return !!this.second.place && this.mode !== 'walk' && !!this.shell; }
+  private get otherMode(): 'orbit' | 'plan' { return this.mode === 'plan' ? 'orbit' : 'plan'; }
+
+  private laySecond(): void { if (this.hasSecond) this.second.lay(this.view.size); }
+
+  private secondEye(): Eye {
+    const { width, height } = this.second.place!, air = width * 0.03, size = { width, height }, insets = { left: air, top: air, right: air, bottom: air };
+    return this.otherMode === 'plan' ? drawingEye(this.ground, size, insets) : modelEye(this.corners(BESIDE.azimuth), BESIDE, size, insets);
+  }
+
+  /** Sets the home up for the small picture, lets it be drawn and puts everything back. Marks and tapes belong to the large one. */
+  private inSecond(draw: () => void): void {
+    const { shell, heights, otherMode: mode } = this, cut = this.cutFor(mode), { x, z } = towards(BESIDE.azimuth, 0);
+    if (!shell) return;
+    const large = [this.marks.group, this.tapes.group, ...(this.ghost ? [this.ghost.piece.group] : [])];
+    large.forEach(g => { g.visible = false; });
+    shell.stand(part => heightFrom(part, cut, [x, z], 0, false));
+    this.dress(mode); this.shine(mode); this.assignLamps(mode);
+    draw();
+    large.forEach(g => { g.visible = true; });
+    shell.stand(part => heights.get(part.id) ?? part.height);
+    this.dress(); this.shine(); this.assignLamps();
+  }
+
+  /** Does a wall between rooms hide the piece that is selected? It has to be well out of the way before the wall comes back. */
+  private isHiding(part: WallPart, now: number): boolean {
+    const piece = this.marked.selected?.kind === 'furniture' ? this.pieces.get(this.marked.selected.id) : null;
+    if (!piece) return false;
+    const { min, max } = this.motions.ended(() => new THREE.Box3().setFromObject(piece.group)).expandByScalar(now === HIDING ? 0.2 : 0);
+    return isBetween(part, INNER, this.view.eye.position.toArray(), [min.x, max.x].flatMap(x => [min.z, max.z].flatMap(z => [0.05, max.y].map((y): Vec3 => [x, y, z]))));
+  }
+
+  /** Moves doors and walls. True while there is more to move. */
+  private moveHome(dt: number): boolean {
+    if (!this.shell) return false;
+    const { doors, walls } = this.shell.move(dt);
+    if (doors) { this.walls = null; this.oldReaches = true; this.second.state = 'old'; }
+    // the shadows of a wall follow when it has arrived
+    if (doors || (this.wallsMove && !walls)) this.lights.stale();
+    const more = doors || walls || this.wallsMove;
+    this.wallsMove = walls;
+    return more;
   }
 
   /** Shows and hides what belongs to a way of looking at the home. */
-  private dress(): void {
-    const plan = this.mode === 'plan', walk = this.mode === 'walk', low = this.mode === 'orbit' && this.settings.walls === 'low';
+  private dress(mode = this.shown): void {
+    const walk = mode === 'walk';
     if (this.shell) {
-      this.shell.ceilings.visible = this.shell.hull.roof.visible = walk;
-      this.shell.lintels.visible = this.shell.hull.lintels.visible = !plan;
-      this.shell.marks.visible = plan;
-      const paint = this.materials.get(this.design?.surfaces['building.top'], PLAN_WALL).material;
-      this.shell.surfaces.get('building.top')?.forEach(m => { m.material = plan ? this.materials.get(undefined, PLAN_WALL).material : paint; });
+      this.shell.ceilings.visible = this.shell.roof.visible = this.shell.steps.visible = walk;
+      if (this.shell.surfaces.has('building.top')) this.edgeKey = this.paintOne(this.shell, 'building.top', mode);
     }
-    for (const p of this.pieces.values()) p.group.visible = !this.unseen.has(p.item.id) && !(low && ((p.def.stand === 'wall' && p.item.position[1] > CUT - 0.2) || p.def.stand === 'ceiling'));
+    for (const p of this.pieces.values()) {
+      p.group.visible = !this.unseen.some(ids => ids.includes(p.item.id)) && (walk || this.hangsWell(p, mode));
+      if (!this.thin.some(ids => ids.includes(p.item.id))) this.solid(p); else if (!this.paled.has(p)) this.paled.set(p, pale(meshesIn(p.group), PALE));
+    }
   }
 
-  private paint(): void {
-    if (!this.shell || !this.home) return;
-    const known = surfacesOf(this.home), paint = this.design?.surfaces ?? {}, keys: string[] = [];
-    for (const [id, meshes] of this.shell.surfaces) {
-      const { key, material } = this.materials.get(paint[id], usualMaterial(this.home, known.get(id)!));
-      keys.push(key);
-      for (const m of meshes) m.material = material;
-    }
-    for (const m of this.shell.meshes) {
-      const own = (m.userData as SurfaceMeta).fixed;
-      if (!own) continue;
-      const { key, material } = this.materials.get(undefined, own);
+  private solid(piece: BuiltFurniture): void { this.paled.get(piece)?.(); this.paled.delete(piece); }
+
+  /** Lamps on the ceiling are not in the picture from outside. What hangs on a wall goes when the wall is cut below its upper edge; in the
+   *  drawing one sees all that begins below the cut. A selected piece can always be seen. */
+  private hangsWell({ item, def }: BuiltFurniture, mode: ViewMode): boolean {
+    if (def.stand === 'floor' || this.marked.selected?.id === item.id) return true;
+    if (def.stand === 'ceiling') return this.settings.walls === 'full' && mode === 'orbit';
+    const angle = THREE.MathUtils.degToRad(item.rotationY), [x, low, z] = item.position;
+    const cut = this.shell?.cutAt(x - Math.sin(angle) * 0.05, z - Math.cos(angle) * 0.05) ?? Infinity;
+    return cut > (mode === 'plan' ? low : low + item.size[1]);
+  }
+
+  private paint(): void { if (this.shell) this.paintKeys = this.paintShell(this.shell); }
+
+  /** Gives one surface its material, and back the key of it. The cut edges of the walls keep their colour in the drawing. */
+  private paintOne(shell: Shell, id: string, mode = this.shown): string {
+    const surface = surfacesOf(shell.home).get(id)!, own = this.design?.surfaces[id], paint = surface.type === 'top' ? (mode !== 'plan' && own) || CUT_EDGE : own;
+    const { key, material } = this.materials.get(paint, usualMaterial(shell.home, surface), { slab: SLABS.has(surface.type) });
+    for (const m of shell.surfaces.get(id)!) m.material = material;
+    return key;
+  }
+
+  /** Gives every surface its material, and back the keys of all that are used. */
+  private paintShell(shell: Shell): string[] {
+    const keys = [...shell.surfaces.keys()].map(id => this.paintOne(shell, id));
+    for (const m of shell.meshes) {
+      const { fixed, color } = m.userData as SurfaceMeta;
+      if (!fixed) continue;
+      const { key, material } = this.materials.get(color ? { materialId: fixed, color } : undefined, fixed);
       keys.push(key); m.material = material;
     }
-    this.paintKeys = keys;
+    return keys;
   }
 
-  private furnish(relight: boolean): void {
+  /** `shows`: what is new or turned is seen to grow or to turn. */
+  private furnish(relight: boolean, shows: boolean): void {
     if (!this.design) return;
     const lampsOn = this.design.lighting.lamps, wanted = new Set<string>();
     for (const item of this.design.furniture) {
@@ -824,18 +1046,28 @@ export class Studio implements PageStudio, FilmStage {
       const old = this.pieces.get(item.id), lit = lampsOn && catalogById.get(item.catalogId)?.light !== undefined && (item.light?.on ?? true);
       if (old && old.item === item && !(relight && old.lit !== lit)) continue;
       if (old && old.lit === lit && old.item.size === item.size && old.item.materials === item.materials && old.item.catalogId === item.catalogId && old.item.modelId === item.modelId) {
-        old.item = item; place(old.group, item); continue;
+        this.put(old, item, shows); continue;
       }
-      old?.dispose();
+      if (old) { this.solid(old); old.dispose(); }
       const piece = buildFurniture(item, this.materials, lit);
-      if (lit) for (const m of piece.meshes) { const mat = m.material as THREE.MeshStandardMaterial; if (mat.emissive.getHex()) mat.emissiveIntensity = 1.1; }
       this.pieces.set(item.id, piece);
       this.pieceGroup.add(piece.group);
       if (item.modelId) this.ownModel(piece, item);
+      if (!old) this.motions.run(item.id, shows ? this.lasting(GROW) : 0, share => { piece.group.scale.y = risen(share); });
     }
-    for (const [id, piece] of this.pieces) if (!wanted.has(id)) { piece.dispose(); this.pieces.delete(id); }
-    this.walls = null;
+    for (const [id, piece] of this.pieces) if (!wanted.has(id)) { this.solid(piece); piece.dispose(); this.pieces.delete(id); this.motions.drop(id); this.motions.drop(`${id} turns`); }
+    this.walls = this.paths = null;
     this.dress();
+  }
+
+  /** Brings a piece to its new place. When it has been turned it is seen to turn, the short way around. */
+  private put(piece: BuiltFurniture, item: FurnitureItem, shows: boolean): void {
+    const { group } = piece, from = group.position.clone(), to = new THREE.Vector3(...item.position), angle = group.rotation.y, turns = `${item.id} turns`;
+    const by = THREE.MathUtils.euclideanModulo(THREE.MathUtils.degToRad(item.rotationY) - angle + Math.PI, 2 * Math.PI) - Math.PI;
+    piece.item = item;
+    this.motions.run(turns, shows ? this.lasting((Math.abs(by) / (Math.PI / 2)) * QUARTER) : 0, share => {
+      if (share === 1) place(group, item); else { group.position.lerpVectors(from, to, soft(share)); group.rotation.y = angle + by * soft(share); }
+    });
   }
 
   /** A person's own model takes the place of the grey box as soon as it is read. */
@@ -844,77 +1076,108 @@ export class Studio implements PageStudio, FilmStage {
     if (!url) return;
     loadModel(item.modelId!, url).then(model => {
       if (this.gone || (this.pieces.get(item.id) !== piece && !this.lent.has(piece.group))) return;
+      this.solid(piece);
       piece.meshes.forEach(m => { m.visible = false; });
       piece.group.add(placeModel(model, item.size, { kind: 'furniture', id: item.id, part: 'body' } satisfies FurnitureMeta));
-      this.invalidate(true);
+      this.dress();
+      this.invalidate('home');
     }).catch(() => { /* the grey box stays */ });
   }
 
+  /** On a drawing all doors on hinges stand open, so that everybody sees how much room they need. */
   private aimDoors(atOnce: boolean): void {
     if (!this.shell) return;
-    const open = new Set(this.filmDoors ?? this.design?.openDoors ?? []);
+    const film = this.stands.last, open = new Set(film?.open ?? this.design?.openDoors ?? []);
     for (const rig of this.shell.doors.values()) {
-      rig.target = open.has(rig.door.id) ? 1 : 0;
-      if (atOnce) { rig.open = rig.target; rig.show(rig.open); this.walls = null; }
+      const { id, kind } = rig.door, off = film?.off.includes(id) ?? false, before = rig.off;
+      // the film opens a door to a right angle, as the way was calculated
+      rig.target = open.has(id) ? (film && kind === 'swing' ? RIGHT_ANGLE : 1) : !film && this.mode === 'plan' && kind === 'swing' ? 1 : 0;
+      rig.off = off;
+      if (off !== before || ((atOnce || this.calm) && rig.open !== rig.target)) { if (atOnce || this.calm) rig.open = rig.target; rig.show(); this.walls = null; }
     }
   }
 
   private light(): void {
-    const plan = this.mode === 'plan', l = plan ? PLAN_LIGHT : this.design?.lighting ?? PLAN_LIGHT, look = LOOK[l.time];
-    const radius = Math.max(4, (this.home?.radius ?? 6) + 1), [cx, cz] = this.home?.center ?? [0, 0];
-    const az = THREE.MathUtils.degToRad(l.sunFrom), el = THREE.MathUtils.degToRad(Math.max(2, l.sunElevation));
-    this.sun.color.set(look.sun); this.sun.intensity = l.sunIntensity;
-    this.sun.target.position.set(cx, 0, cz);
-    this.sun.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(radius + 12).add(this.sun.target.position);
-    const box = this.sun.shadow.camera;
-    box.left = box.bottom = -radius; box.right = box.top = radius; box.near = 0.5; box.far = radius * 3 + 45;
-    box.updateProjectionMatrix();
-    const { soft, shine } = this.mode === 'walk' ? look.inside : look.outside;
-    this.soft.color.set(look.above); this.soft.groundColor.set(look.below); this.soft.intensity = soft * l.skyIntensity;
-    this.scene.environmentIntensity = shine * l.skyIntensity;
-    this.renderer.toneMappingExposure = l.exposure;
+    const walk = this.shown === 'walk', l = this.design?.lighting ?? LIGHTING.day;
+    const radius = Math.max(4, (this.home?.radius ?? 6) + (this.greeting ? 3 : 1)), [cx, cz] = this.home?.center ?? [0, 0];
+    this.lights.aim(cx, cz, radius);
+    if (this.mode === 'walk') this.adapt(Infinity);
+    this.shine();
     // the number of lamps in the picture only changes between "all" and "none": every other number needs new programs
-    this.lamps.forEach(p => { p.visible = l.lamps; });
-    const count = l.lamps ? this.lamps.length : 0;
+    this.lights.lamps.forEach(p => { p.visible = l.lamps; });
+    const count = l.lamps ? this.lights.lamps.length : 0;
     if (count !== this.lampCount) { this.lampCount = count; this.ready = false; }
 
-    const walk = this.mode === 'walk';
-    this.scene.background = plan ? new THREE.Color(PLAN_BACKDROP) : walk ? this.sky(l.time) : new THREE.Color(look.backdrop);
-    this.ground.visible = walk; this.shade.visible = !plan;
-    this.ground.scale.setScalar(70); this.shade.scale.setScalar(radius * 6);
-    for (const g of [this.ground, this.shade]) { g.position.x = cx; g.position.z = cz; }
-    this.ground.material.color.set(look.ground);
-    this.invalidate(true);
+    // on the way down to a walker the horizon comes into the picture
+    this.mat.mesh.visible = !walk; this.sky.mesh.visible = this.mode === 'walk' || this.crossing?.from === 'walk';
+    this.mat.paint(l.time); this.sky.paint(l.time);
+    this.mat.lay(cx, cz, radius);
+    this.invalidate('home');
   }
 
-  private sky(time: Design['lighting']['time']): THREE.Texture {
-    let texture = this.skies.get(time);
-    if (!texture) {
-      const canvas = document.createElement('canvas'), look = LOOK[time];
-      canvas.width = 4; canvas.height = 256;
-      const g = canvas.getContext('2d')!, fill = g.createLinearGradient(0, 0, 0, 256);
-      fill.addColorStop(0, look.sky); fill.addColorStop(0.47, look.horizon); fill.addColorStop(0.505, look.horizon); fill.addColorStop(0.53, look.ground); fill.addColorStop(1, look.ground);
-      g.fillStyle = fill; g.fillRect(0, 0, 4, 256);
-      texture = new THREE.CanvasTexture(canvas);
-      texture.mapping = THREE.EquirectangularReflectionMapping; texture.colorSpace = THREE.SRGBColorSpace;
-      this.skies.set(time, texture);
+  /** Lights the home for a way of looking. While the camera is on its way the light changes with it. */
+  private shine(mode = this.mode): void {
+    const set = this.design?.lighting ?? LIGHTING.day, { yard, reach } = this.used;
+    let lit: Lit = mode === 'walk' ? { light: between(lightAt(set, 'room'), lightAt(set, 'yard'), yard), reach } : { light: lightAt(set, mode === 'plan' ? 'drawing' : 'model'), reach: meanOf((this.design ? this.home?.rooms ?? [] : []).map(room => ({ area: room.area, reach: this.reachIn(room) }))) };
+    if (this.crossing && mode === this.mode) {
+      const { crossing: from, view: { crossed } } = this, mix = (part: keyof Reach): number => THREE.MathUtils.lerp(from.reach[part], lit.reach[part], crossed);
+      lit = { light: between(from.light, lit.light, crossed), reach: { floor: mix('floor'), wall: mix('wall'), ceiling: mix('ceiling') } };
     }
-    return texture;
+    this.lit = lit;
+    this.lights.set(lit.light, mode === 'walk' && this.shown === 'walk', lit.reach);
+    if (this.design && mode !== 'walk') this.shell?.openFloors(id => this.lights.compare((this.reaches.get(id) ?? lit.reach).floor) - 1);
   }
 
-  /** Gives the lights there are to the lamps nearest to the viewer. */
-  private assignLamps(): void {
-    if (!this.lamps[0]?.visible || !this.design) return;
-    const [cx, , cz] = this.mode === 'walk' ? this.eyes.position.toArray() : this.orbit.target.toArray();
-    const lit = [...this.pieces.values()].filter(p => p.lit && p.def.light).sort((a, b) => far(a) - far(b));
-    function far(p: BuiltFurniture): number { return Math.hypot(p.item.position[0] - cx, p.item.position[2] - cz); }
-    this.lamps.forEach((lamp, i) => {
-      const p = lit[i];
-      if (!p) { lamp.intensity = 0; return; }
-      const usual = p.def.light!, angle = THREE.MathUtils.degToRad(p.item.rotationY), z = usual.z ?? 0;
-      lamp.position.set(p.item.position[0] + Math.sin(angle) * z, p.item.position[1] + usual.y, p.item.position[2] + Math.cos(angle) * z);
-      lamp.color.copy(lampColor(p.item.light?.kelvin ?? usual.kelvin));
-      lamp.intensity = (p.item.light?.intensity ?? usual.intensity) * 5 * this.design!.lighting.lampLevel;
+  private reachIn(room: Room): Reach {
+    if (!this.reaches.size) {
+      const walls = this.wallPieces(), rooms = this.home?.rooms ?? [], floor = rooms.reduce((sum, r) => sum + r.area, 0);
+      const full = [...this.pieces.values()].filter(p => p.def.solid && p.def.stand === 'floor').reduce((sum, { item: { size } }) => sum + size[0] * size[2], 0);
+      for (const r of rooms) this.reaches.set(r.id, reachOf(r, walls, full / floor, this.mode === 'walk'));
+    }
+    // a room that somebody has just drawn waits for the next rest
+    return this.reaches.get(room.id) ?? this.reaches.values().next().value!;
+  }
+
+  /** Everything that can stop light on its way into the rooms: the walls as high as they stand now, and the doors that are shut. */
+  private wallPieces(): Piece[] {
+    const { shell } = this;
+    if (!shell) return [];
+    const walls = shell.parts.flatMap(part => part.blocks.flatMap(b => b.solid.map(([from, to]): Piece => ({ rect: b.rect, from, to: Math.min(to, shell.heightOf(part)) })).filter(p => p.to > p.from)));
+    const leaves = [...shell.doors.values()].filter(({ door, open }) => door.kind === 'swing' && open < 0.5).map(({ door: { axis, s0, s1, faceA, faceB, height } }): Piece => {
+      const rect: Rect = axis === 'x' ? [s0, faceA, s1, faceB] : [faceA, s0, faceB, s1];
+      return { rect, from: 0, to: Math.min(height, shell.heightAt((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2)) };
+    });
+    return [...walls, ...leaves];
+  }
+
+  /** The eyes of the walker get used to the light of the next room in half a second. True while that takes place. */
+  private adapt(dt: number): boolean {
+    const room = this.home && roomAt(this.home, this.player.x, this.player.z);
+    const { yard, reach } = this.used, goal = { yard: room?.outdoor ? 1 : 0, reach: room ? this.reachIn(room) : reach }, step = dt / ADAPT;
+    const parts = ['floor', 'wall', 'ceiling'] as const;
+    if (dt < Infinity && yard === goal.yard && parts.every(k => reach[k] === goal.reach[k])) return false;
+    const towards = (from: number, to: number, most: number): number => from + THREE.MathUtils.clamp(to - from, -most, most);
+    this.used = { yard: towards(yard, goal.yard, step), reach: { ...reach } };
+    for (const k of parts) this.used.reach[k] = towards(reach[k], goal.reach[k], step * 0.1);
+    return true;
+  }
+
+  /** The long tape lies in front of the home while a first visitor looks at it, never on the drawing or on the way of a walker. */
+  private greet(): void {
+    const [x0, , x1, z] = this.home?.bounds ?? [0, 0, 0, 0];
+    this.tapes.greet(this.greeting && this.home && this.mode === 'orbit' ? { x0, x1, z } : null);
+  }
+
+  /** Gives the lights there are to the lamps that matter most for this picture. */
+  private assignLamps(mode = this.shown): void {
+    if (!this.lampCount || !this.design || !this.home) return;
+    const { home, lights, shell } = this, { x, z } = this.view.eyes.position, walk = mode === 'walk', all = lampsOf(home, this.pieces.values(), walk);
+    const isClosed = ({ id, kind }: Door): boolean => { const rig = shell?.doors.get(id); return kind === 'swing' && !!rig && !rig.open && !rig.off; };
+    const lamps = all.length <= lights.lamps.length ? all : walk ? nearby(all, home, [x, z], isClosed) : roomByRoom(all);
+    lights.lamps.forEach((light, i) => {
+      const lamp = lamps[i];
+      light.intensity = lamp ? lamp.power * this.design!.lighting.lampLevel : 0;
+      if (lamp) { light.position.set(...lamp.at); light.color.copy(lamp.color); light.distance = lamp.reach; }
     });
   }
 
@@ -922,7 +1185,7 @@ export class Studio implements PageStudio, FilmStage {
     const { labels, lang } = this.settings;
     if (!this.home || !labels || this.mode === 'walk') { this.labels.set([]); return; }
     // from outside a name lies on top of its room, where the walls end: names at floor level would show up in the room in front
-    const top = this.settings.walls === 'low' ? CUT : this.home.structure.height;
+    const top = this.settings.walls === 'low' ? INNER : this.home.structure.height;
     this.labels.set(this.home.rooms.map(r => ({
       id: r.id, at: [r.labelPos[0], this.mode === 'orbit' ? top : r.floorLevel, r.labelPos[1]], low: this.mode === 'orbit' && r.outdoor ? 0.6 : undefined, title: r.names[lang],
       detail: this.mode === 'plan' ? roomSize(r, lang) : squareMetres(r.area, lang), room: Math.min(r.bounds[2] - r.bounds[0], r.bounds[3] - r.bounds[1]),
@@ -931,7 +1194,7 @@ export class Studio implements PageStudio, FilmStage {
 
   /** Is there a wall between the camera and a point outside of the walls? */
   private isBehindWalls(at: THREE.Vector3): boolean {
-    const eye = this.eye.position, top = this.settings.walls === 'low' ? CUT : this.home!.structure.height;
+    const eye = this.view.eye.position, top = this.settings.walls === 'low' ? INNER : this.home!.structure.height;
     const far = eye.y > top ? (top - at.y) / (eye.y - at.y) : 1, dx = (eye.x - at.x) * far, dz = (eye.z - at.z) * far;
     return this.home!.structure.solids.some(([x0, y0, x1, y1]) => {
       const [a, b] = dx ? [(x0 - at.x) / dx, (x1 - at.x) / dx].sort((m, n) => m - n) : at.x > x0 && at.x < x1 ? [0, 1] : [2, 2];
@@ -940,44 +1203,32 @@ export class Studio implements PageStudio, FilmStage {
     });
   }
 
-  private clearMarks(): void {
-    for (const g of Object.values(this.marks)) {
-      for (const o of [...g.children] as (THREE.Mesh | THREE.LineSegments)[]) { o.removeFromParent(); if (o.userData.own) o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
-    }
-  }
-
-  /** Colours over what is selected and what the pointer is on. The materials below stay as they are. */
+  /** Lines around what is selected and, half as wide, around what the pointer is on. */
   private mark(): void {
-    this.clearMarks();
     const { selected, hovered } = this.marked;
-    if (selected) this.outline(selected, this.marks.selected, SELECTED, 0.3);
-    if (hovered && !same(hovered, selected)) this.outline(hovered, this.marks.hovered, HOVERED, 0.2);
+    this.marks.lay('selected', selected ? this.markOf(selected, false) : []);
+    this.marks.lay('hovered', hovered && !same(hovered, selected) ? this.markOf(hovered, true) : []);
   }
 
-  private outline(target: Target, into: THREE.Group, color: string, opacity: number): void {
-    if (target.kind === 'surface') {
-      for (const mesh of this.shell?.surfaces.get(target.id) ?? []) {
-        if (!isShown(mesh)) continue;
-        mesh.updateWorldMatrix(true, false);
-        const over = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-        over.matrixAutoUpdate = false; over.matrix.copy(mesh.matrixWorld);
-        into.add(over);
-      }
-      return;
-    }
-    const piece = this.pieces.get(target.id);
-    if (!piece) return;
-    const [w, h, d] = piece.item.size, m = 0.015, box = new THREE.BoxGeometry(w + 2 * m, h + 2 * m, d + 2 * m);
-    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(box), new THREE.LineBasicMaterial({ color, transparent: true, opacity: Math.min(1, opacity * 3), depthTest: false }));
-    box.dispose();
-    lines.userData.own = true; lines.renderOrder = 5;
-    const stand = piece.def.stand;
-    lines.geometry.translate(0, stand === 'ceiling' ? -h / 2 : h / 2, stand === 'wall' ? d / 2 : 0);
-    place(lines, piece.item);
-    into.add(lines);
+  private markOf({ kind, id }: Target, thin: boolean): Mark[] {
+    if (kind === 'furniture') { const piece = this.pieces.get(id); return piece ? aroundPiece(piece.item, piece.def.stand, { thin }) : []; }
+    const { shell, home } = this, surface = home && surfacesOf(home).get(id), room = surface?.room ? home!.roomsById.get(surface.room) : null, wall = room?.walls.find(w => w.id === id);
+    if (!shell || !surface) return [];
+    if (wall) return onWall(wall, (x, z) => shell.heightAt(x, z), thin);
+    return room && surface.type === 'floor' ? aroundRoom(room, thin) : over((shell.surfaces.get(id) ?? []).filter(isShown));
   }
 
-  private sweep(): void { this.materials.sweep(new Set([...this.paintKeys, ...[...this.pieces.values(), ...this.lent.values()].flatMap(p => p.materials)])); }
+  /** Marks and the piece under the pointer help to work; they are left out of a picture that is kept. */
+  private set helping(shown: boolean) { this.marks.helping = shown; if (this.ghost) this.ghost.piece.group.visible = shown; }
+
+  /** The keys of all materials that the present home and its furniture have. */
+  private get worn(): string[] { return [...this.paintKeys, this.edgeKey, ...[...this.pieces.values()].flatMap(p => p.materials)]; }
+
+  /** Frees what nothing in the picture uses. A material that is missing here would be freed while it is still seen. */
+  private sweep(): void {
+    const others = [...this.lent.values(), ...(this.ghost ? [this.ghost.piece] : [])];
+    this.materials.sweep(new Set([...this.worn, ...this.sinking, ...others.flatMap(p => p.materials)]));
+  }
 
   private aim(clientX: number, clientY: number): void {
     const box = this.canvas.getBoundingClientRect();
@@ -988,6 +1239,7 @@ export class Studio implements PageStudio, FilmStage {
   /** After a change of the plan the walker may stand in a wall or in no room at all. */
   private freeWalker(fresh: boolean): void {
     if (!this.home) return;
+    this.player.stop(); this.bell.forget();
     if (fresh || !roomAt(this.home, this.player.x, this.player.z)) this.player.toStart(this.home, this.colliders());
     else this.player.standAt(this.player.x, this.player.z, this.home, this.colliders());
   }
@@ -997,25 +1249,14 @@ export class Studio implements PageStudio, FilmStage {
 export const isLamp = (item: Pick<FurnitureItem, 'catalogId'>): boolean => catalogById.get(item.catalogId)?.light !== undefined;
 export { standOf };
 
-/** The way from the middle of the picture to the camera. */
-const towards = (azimuth: number, elevation: number): THREE.Vector3 => {
-  const a = THREE.MathUtils.degToRad(azimuth), e = THREE.MathUtils.degToRad(Math.max(1, Math.min(89.9, elevation)));
-  return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
-};
+/** The share of its height that a growing thing has: quick at first, slow at the end. Without any height its light could not be worked out. */
+const risen = (share: number): number => Math.max(0.02, 1 - (1 - share) ** 3);
 
 const same = (a: Target | null, b: Target | null): boolean => a === b || (!!a && !!b && a.kind === b.kind && a.id === b.id);
+
+const meshesIn = (group: THREE.Object3D): THREE.Mesh[] => { const list: THREE.Mesh[] = []; group.traverse(o => { if (o instanceof THREE.Mesh && o.visible) list.push(o); }); return list; };
 
 function isShown(object: THREE.Object3D): boolean {
   for (let o: THREE.Object3D | null = object; o; o = o.parent) if (!o.visible) return false;
   return true;
-}
-
-/** White in the middle, black at the edge: the ground has no visible end. */
-function fade(): THREE.Texture {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
-  const g = canvas.getContext('2d')!, fill = g.createRadialGradient(128, 128, 40, 128, 128, 127);
-  fill.addColorStop(0, '#fff'); fill.addColorStop(0.55, '#ccc'); fill.addColorStop(1, '#000');
-  g.fillStyle = fill; g.fillRect(0, 0, 256, 256);
-  return new THREE.CanvasTexture(canvas);
 }

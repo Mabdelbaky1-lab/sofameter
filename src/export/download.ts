@@ -24,6 +24,6 @@ export async function toPng(svg: string, longer = 2400): Promise<Blob> {
 /** The furnished home as a 3D model (GLB) for other programs. The exporter is fetched when it is needed. */
 export async function toModel(studio: Studio): Promise<Blob> {
   const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js');
-  const data = await new GLTFExporter().parseAsync(studio.contents(), { binary: true, onlyVisible: true });
+  const data = await studio.contents(things => new GLTFExporter().parseAsync(things, { binary: true, onlyVisible: true }));
   return new Blob([data as ArrayBuffer], { type: 'model/gltf-binary' });
 }

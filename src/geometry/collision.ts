@@ -49,9 +49,9 @@ export function doorColliders(door: Door, open: number): Collider[] {
   const base = { id: door.id, kind: 'door' as const, y0: 0, y1: door.height, loose: door.kind === 'swing' && open > 0 };
   if (door.kind === 'open') return [];
   if (door.kind === 'slide') {
-    // one panel stays, the other slides in front of it
+    // the panel on the side of the hinge stays, the other slides in front of it
     const middle = (door.faceA + door.faceB) / 2, half = door.width / 4;
-    const s = open < 0.5 ? (door.s0 + door.s1) / 2 : door.s1 - half, reach = open < 0.5 ? door.width / 2 : half + 0.03;
+    const s = open < 0.5 ? (door.s0 + door.s1) / 2 : door.hinge === 's0' ? door.s0 + half : door.s1 - half, reach = open < 0.5 ? door.width / 2 : half + 0.03;
     return [door.axis === 'x' ? { ...base, cx: s, cz: middle, hx: reach, hz: 0.04, angle: 0 } : { ...base, cx: middle, cz: s, hx: 0.04, hz: reach, angle: 0 }];
   }
   return doorLeaves(door).map(leaf => {
@@ -69,10 +69,11 @@ export function furnitureCollider(item: { id: string; position: [number, number,
   };
 }
 
-const stops = (c: Collider): boolean => c.y1 >= STEP_HEIGHT && c.y0 < HEAD_HEIGHT;
+/** Rugs, thresholds and lamps on the ceiling stop nobody. */
+export const stops = (c: Collider): boolean => c.y1 >= STEP_HEIGHT && c.y0 < HEAD_HEIGHT;
 
 /** The distance from a point to a rectangle; 0 inside of it. */
-function distanceTo(x: number, z: number, c: Collider): number {
+export function distanceTo(x: number, z: number, c: Collider): number {
   const dx = x - c.cx, dz = z - c.cz, cs = Math.cos(c.angle), sn = Math.sin(c.angle);
   return Math.hypot(Math.max(0, Math.abs(dx * cs - dz * sn) - c.hx), Math.max(0, Math.abs(dx * sn + dz * cs) - c.hz));
 }
@@ -122,6 +123,23 @@ export function resolveCircle(pos: { x: number; z: number }, r: number, collider
 
 /** Does a circle here touch anything? */
 export const blocked = (x: number, z: number, r: number, colliders: readonly Collider[]): boolean => colliders.some(c => stops(c) && push(x, z, r, c) !== null);
+
+/** Does a circle touch a rectangle while it goes straight from one point to another? */
+export function touches([ax, az]: readonly [number, number], [bx, bz]: readonly [number, number], r: number, c: Collider): boolean {
+  // most things are far away: a circle around the rectangle is enough to know that
+  const wide = bx - ax, deep = bz - az, along = Math.max(0, Math.min(1, ((c.cx - ax) * wide + (c.cz - az) * deep) / (wide * wide + deep * deep || 1)));
+  if (Math.hypot(ax + wide * along - c.cx, az + deep * along - c.cz) > Math.hypot(c.hx, c.hz) + r) return false;
+  if (distanceTo(ax, az, c) < r || distanceTo(bx, bz, c) < r) return true;
+  const cs = Math.cos(c.angle), sn = Math.sin(c.angle), own = (x: number, z: number): [number, number] => [(x - c.cx) * cs - (z - c.cz) * sn, (x - c.cx) * sn + (z - c.cz) * cs];
+  const [px, pz] = own(ax, az), [qx, qz] = own(bx, bz), dx = qx - px, dz = qz - pz;
+  // through the rectangle: between the two sides across x and the two across z at the same time
+  const across = (p: number, d: number, half: number): [number, number] => (Math.abs(d) < 1e-12 ? (Math.abs(p) < half ? [0, 1] : [2, 2]) : [(-half - p) / d, (half - p) / d].sort((m, n) => m - n) as [number, number]);
+  const [x0, x1] = across(px, dx, c.hx), [z0, z1] = across(pz, dz, c.hz);
+  if (Math.max(x0, z0, 0) < Math.min(x1, z1, 1)) return true;
+  // past one of its corners
+  const length = dx * dx + dz * dz || 1;
+  return [[c.hx, c.hz], [c.hx, -c.hz], [-c.hx, c.hz], [-c.hx, -c.hz]].some(([x, z]) => { const t = Math.max(0, Math.min(1, ((x - px) * dx + (z - pz) * dz) / length)); return Math.hypot(px + dx * t - x, pz + dz * t - z) < r; });
+}
 
 /** Do two rectangles overlap on the plan? A negative margin makes the first one smaller. */
 export function rectsOverlap(a: Collider, b: Collider, margin = 0): boolean {

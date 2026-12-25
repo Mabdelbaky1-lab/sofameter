@@ -46,12 +46,18 @@ export async function shootAtWalls() {
   for (const open of [false, true]) {
     s.setDoors(open);
     await studio.settled();
-    for (const o of plan.doors) for (const side of sides(o)) for (const t of o.kind === 'slide' ? [0.2, 0.3] : [0.4, 0.5, 0.6]) {
-      const p = spot(o, t), from = [p[0] + side[0] * 0.5, p[1] + side[1] * 0.5], free = open || o.kind === 'open', got = first(from, [-side[0], -side[1]], 1, 1);
-      count[free ? 'open door' : 'closed door']++;
-      if (free ? got : !got || got.id.split('.')[0] !== o.id) say(`${free ? 'open' : 'closed'} door ${o.id}`, from, got);
-      const above = first(from, [-side[0], -side[1]], o.height / 100 + 0.1, 1);
-      if (o.height / 100 + 0.2 < h.structure.height && !(above && /\.wall\.|^building\.outside/.test(above.id))) say(`wall above door ${o.id}`, from, above);
+    for (const o of plan.doors) for (const side of sides(o)) {
+      const passable = open || o.kind === 'open', name = `${passable ? 'open' : 'closed'} door`, free = [];
+      // one half of a sliding door stays shut, also when the door is open
+      for (const half of o.kind === 'slide' ? [[0.2, 0.3], [0.7, 0.8]] : [[0.4, 0.5, 0.6]]) for (const [i, t] of half.entries()) {
+        const p = spot(o, t), from = [p[0] + side[0] * 0.5, p[1] + side[1] * 0.5], got = first(from, [-side[0], -side[1]], 1, 1);
+        count[name]++;
+        if (!i && !got) free.push(half);
+        if (free.includes(half) ? got || !passable : got?.id.split('.')[0] !== o.id) say(`${name} ${o.id}`, from, got);
+        const above = first(from, [-side[0], -side[1]], o.height / 100 + 0.1, 1);
+        if (o.height / 100 + 0.2 < h.structure.height && !(above && /\.wall\.|^building\.outside/.test(above.id))) say(`wall above door ${o.id}`, from, above);
+      }
+      if (passable && free.length !== 1) say(`${name} ${o.id}, free halves: ${free.length}`, spot(o, 0.5), null);
     }
   }
   return { count, wrong };
@@ -98,7 +104,7 @@ export async function pushWalker(tries, seed) {
   return { count: { steps, metres: Math.round(metres), rooms: rooms.size, closest: Math.round(closest * 1000) / 10 }, wrong };
 }
 
-/** Walks through every open door, there and back, between the furniture. */
+/** Walks through every open door, there and back, between the furniture. A sliding door lets nobody through the half that stays shut. */
 export async function useDoors() {
   const { home, view } = window.planner, s = home.getState(), h = s.home, studio = view.studio, p = studio.player, wrong = [];
   let count = 0;
@@ -106,16 +112,18 @@ export async function useDoors() {
   await studio.settled();
   const colliders = studio.colliders();
   for (const o of h.doors) for (const way of [1, -1]) {
-    const free = o.kind === 'slide' ? o.s0 + (o.s1 - o.s0) / 4 : (o.s0 + o.s1) / 2, low = Math.min(o.faceA, o.faceB), high = Math.max(o.faceA, o.faceB);
-    const [from, to] = way > 0 ? [low - 0.35, high + 0.3] : [high + 0.35, low - 0.3];
-    [p.x, p.z] = o.axis === 'x' ? [free, from] : [from, free];
-    p.yaw = o.axis === 'x' ? (way > 0 ? Math.PI : 0) : way > 0 ? -Math.PI / 2 : Math.PI / 2;
-    p.key('KeyW', true);
-    for (let t = 0; t < 1.5; t += 1 / 60) p.update(1 / 60, colliders);
-    p.stop();
-    const at = o.axis === 'x' ? p.z : p.x;
+    const low = Math.min(o.faceA, o.faceB), high = Math.max(o.faceA, o.faceB), [from, to] = way > 0 ? [low - 0.35, high + 0.3] : [high + 0.35, low - 0.3], quarter = (o.s1 - o.s0) / 4;
+    const passed = (o.kind === 'slide' ? [o.s0 + quarter, o.s1 - quarter] : [(o.s0 + o.s1) / 2]).filter(along => {
+      [p.x, p.z] = o.axis === 'x' ? [along, from] : [from, along];
+      p.yaw = o.axis === 'x' ? (way > 0 ? Math.PI : 0) : way > 0 ? -Math.PI / 2 : Math.PI / 2;
+      p.key('KeyW', true);
+      for (let t = 0; t < 1.5; t += 1 / 60) p.update(1 / 60, colliders);
+      p.stop();
+      const at = o.axis === 'x' ? p.z : p.x;
+      return way > 0 ? at >= to : at <= to;
+    });
     count++;
-    if (way > 0 ? at < to : at > to) wrong.push(`stopped in door ${o.id} at ${p.x.toFixed(2)}, ${p.z.toFixed(2)} by ${p.touched.join(', ')}`);
+    if (passed.length !== 1) wrong.push(`${passed.length ? 'walked through the shut half of' : 'stopped in'} door ${o.id} at ${p.x.toFixed(2)}, ${p.z.toFixed(2)} by ${p.touched.join(', ')}`);
   }
   return { count, wrong };
 }
