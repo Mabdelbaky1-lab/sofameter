@@ -1,0 +1,109 @@
+/* What only the menus and sheets need. Everything that they share with the places stands in page.css. */
+
+.menu ul { margin: 0; padding: 0; list-style: none; }
+.menu li { display: flex; align-items: center; }
+.menu li .row-b { flex: 1; min-width: 0; }
+.menu li .ib { color: var(--ink-soft); }
+/* two notes stand under each other */
+.menu .row-b small { white-space: pre-line; text-align: end; line-height: 1.35; }
+
+.name {
+  flex: 1; width: 100%; min-width: 0; height: 40px; padding-inline: 10px; border: 1.5px solid var(--field); border-radius: 4px; background: var(--paper-low);
+  color: inherit; font: 400 16px/1 var(--text); text-overflow: ellipsis;
+}
+
+/* A design or a room can have a long name, and then it is the title of its page */
+:is(.menu, .about) .head .tb { min-width: 0; height: auto; min-height: 40px; padding-block: 4px; white-space: normal; word-spacing: var(--space); text-align: start; overflow-wrap: anywhere; }
+/* "More" is nearly as high as the list of furniture behind it, of which only a strip would be left */
+.moring .list { visibility: hidden; }
+/* Arabic lines are higher, and "More" is long enough in both languages */
+.moring .row-b > span:nth-child(2) { padding-block: 4px; }
+
+@media (pointer: coarse) {
+  .name { height: 44px; }
+  :is(.menu, .about) .head .tb { min-height: 44px; }
+}
+
+/* A value with a slider under it */
+.level p { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 16px; line-height: 1.35; }
+.menu .tick small { color: var(--ink-soft); font-size: 14px; }
+.moring .menu > .tb { margin-top: 8px; margin-inline-start: -12px; }
+
+/* How to walk: whole sentences, one under the other */
+.walkset .kinds { grid-template-columns: 1fr; }
+.walkset .kinds button { padding: 8px 12px; line-height: 1.35; text-align: start; }
+
+/* Rooms: rows of which none has an icon begin at the edge */
+.bare .row-b > .i:first-child { display: none; }
+.menu .leg { min-height: 40px; border: 0; border-top: 1px solid var(--rule); }
+.menu .leg .num, .menu .what .num { font-size: 16px; }
+
+/* Keys */
+.menu .tight li { padding-block: 6px; line-height: 1.35; }
+.menu .tight li:last-child { border: 0; }
+.keys { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 50%; }
+.keys kbd { padding: 3px 8px; border: 1.5px solid var(--field); border-radius: 4px; font: 600 14.5px/1.3 var(--label); word-spacing: var(--space); white-space: nowrap; }
+
+/* A sample home: its drawing and what it is */
+.thumb { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 6px 8px; border-radius: 4px; text-align: start; }
+.thumb:hover { background: var(--press); }
+.thumb img { flex: none; width: 84px; height: 72px; object-fit: contain; border-radius: 3px; background: #FBFCFA; }
+.thumb b { display: block; font-weight: 600; }
+.thumb small { display: block; color: var(--ink-soft); font-size: 14px; line-height: 1.35; }
+.thumb[aria-current] { box-shadow: inset 0 0 0 2px var(--ink); }
+
+/* What the page says must never lie over a menu, because its buttons are needed right then */
+@media (min-width: 860px), (min-width: 560px) and (orientation: landscape) {
+  html:is(.menuing, .moring) .message { left: auto; inset-inline: calc(var(--edge) + 324px) var(--edge); transform: none; width: fit-content; max-width: 620px; margin-inline: auto; }
+}
+@media (max-width: 559px), (max-width: 859px) and (orientation: portrait) {
+  body:has(.message) .sheet.menu { max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+}
+
+/* A photo that waits for its wall */
+.hang .what { flex-wrap: nowrap; }
+.hang .what img { flex: none; width: 88px; height: 88px; object-fit: contain; }
+.hang .size { flex: 1; grid-template-columns: 1fr; row-gap: 6px; justify-items: start; min-width: 0; }
+.hang .btn { width: 100%; margin-block: 12px 4px; }
+
+/* Sharing: without the code beside it, the window needs no more room than the one for saving. A code with many squares makes it wider */
+@media (min-width: 860px), (min-width: 560px) and (orientation: landscape) {
+  /* page.css puts the middle of a window into the middle of the page with a transform. That can end at half a pixel, and then the code is blurred */
+  .share2 { inset: 0; width: max-content; height: fit-content; margin: auto; transform: none; }
+  .share2.slim { width: 520px; }
+  .share2:not(.slim) .cols > div { flex: 0 1 auto; width: 460px; }
+}
+.share2 .tip + .tip { margin-top: 0; }
+.cols figure { width: auto; }
+.cols figure img { margin-inline: auto; padding: 0; }
+.cols figcaption { max-width: 212px; margin-inline: auto; }
+
+/* A home from a link: the note about it, and in its place the card for what somebody has tapped */
+.note.away { visibility: hidden; }
+.note .head h2 { min-width: 0; overflow-wrap: anywhere; }
+.sizes { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; }
+.sizes dt { color: var(--ink-soft); font-size: 15px; }
+.sizes dd { margin: 0; font-size: 17px; font-weight: 600; }
+@media (max-width: 559px), (max-width: 859px) and (orientation: portrait) {
+  /* above the places, at the side of the thumb */
+  .btn.alone { position: fixed; inset-inline-end: 10px; bottom: calc(71px + env(safe-area-inset-bottom)); min-height: 48px; }
+}
+@media (min-width: 560px) and (max-height: 480px) {
+  /* page.css puts these words in the middle of the window, where they lie over the corner of the drawing */
+  .viewing .loading { left: auto; inset-inline: var(--edge) auto; bottom: 18px; transform: none; }
+}
+
+/* About. Its rows reach a little beyond the words, so that their icons stand under the edge of the title */
+.about .head .tb { margin-inline-start: -12px; font: 600 22px/1.3 var(--label); }
+.about .row-b { margin-inline: -10px; width: calc(100% + 20px); }
+.about .row-b:has(> .i:last-child) > .i:first-child { display: none; }
+.about .cut { margin-block: 8px; }
+.about > p + p { margin-top: -10px; }
+.about ul { margin: 10px 0 0; padding: 0; padding-inline-start: 20px; }
+.about li { margin-bottom: 10px; font-size: 16.5px; }
+.about h3 { margin: 10px 0 0; font: 600 18px/1.35 var(--text); }
+.about h3 + p { margin: 2px 0 14px; font-size: 16px; }
+.about p a { text-decoration: underline; text-underline-offset: 3px; }
+.about pre { margin: 10px 0 0; font: 400 14px/1.5 var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The lines of a licence have their own ends, and there they should break */
+@media (min-width: 860px), (min-width: 560px) and (orientation: landscape) { .about:has(pre) { width: 650px; } }
