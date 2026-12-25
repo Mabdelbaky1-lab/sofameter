@@ -85,8 +85,8 @@ g.pale { opacity: .6; }
 .checking .sign { margin: 10px 0; font-size: 16px; }
 .parts [role="group"] { flex: 1; padding-block: 4px; }
 .parts .size { min-height: 0; }
-.drawing .row-b { margin-inline: -8px; width: calc(100% + 16px); }
-.drawing .row-b small { display: block; color: var(--stop); }
+.drawing .sheet:not(.menu) .row-b { margin-inline: -8px; width: calc(100% + 16px); }
+.drawing .sheet:not(.menu) .row-b small { display: block; color: var(--stop); }
 
 /* The clear width: its note stands under its name, and the field beside both */
 .doorcard .clear { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding-block: 6px; }

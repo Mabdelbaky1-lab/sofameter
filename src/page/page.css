@@ -512,6 +512,8 @@ html.adding .add { display: none !important; }
 .paint .three3 button { font-size: 15px; }
 .paint .row-b { margin: 0 -8px -6px; width: calc(100% + 16px); }
 .floors.mats { grid-template-columns: repeat(4, 1fr); margin: 0; }
+/* otherwise "herringbone" loses its last letter to the next line */
+.floors.mats button { hyphens: auto; }
 .colours .own { background: none; border: 1.5px dashed var(--field); display: grid; place-items: center; }
 
 /* Will it get in: the parts that its card uses */
@@ -628,9 +630,9 @@ html.adding .add { display: none !important; }
   body:has(.live, .mini) .told { inset-inline-end: 142px; }
   .all, .loading { top: 66px; bottom: auto; left: auto; inset-inline: 10px auto; transform: none; }
   body:has(.told) .all { top: 126px; bottom: auto; }
-  /* a few words stand beside "Add furniture", where they do not lie over the piece that has just come */
-  .furnishing .told:not(:has(button)) { top: auto; bottom: calc(var(--below, 63px) + 8px); inset-inline: 10px auto; max-width: calc(100% - 200px); min-height: 48px; }
-  .furnishing:has(.told:not(:has(button))) .all { top: 66px; }
+  /* a few words stand beside "Add furniture", where they do not lie over the piece that has just come, and not over a list or a window that is open */
+  .furnishing:has(.add):not(:has(.picker, [role="dialog"])) .told:not(:has(button)) { top: auto; bottom: calc(var(--below, 63px) + 8px); inset-inline: 10px auto; max-width: calc(100% - 200px); min-height: 48px; }
+  .furnishing:has(.add):not(:has(.picker, [role="dialog"])):has(.told:not(:has(button))) .all { top: 66px; }
 
   .sheet, .sheet.end {
     --side: 14px;

@@ -40,14 +40,17 @@ export function useSteadyTaps(): void {
 /**
  * On a low phone the tape under a field takes a place that the home needs more, so it is only there while a size is in use. It comes and
  * goes after the click: if it went by the focus, a sheet would grow or shrink between the finger and the click. It stays after "Done" on
- * the keyboard, because now it can be pulled.
+ * the keyboard, because now it can be pulled, and goes at once when somebody goes on in the picture, from which no click comes.
  */
 export function useSizeInUse(): boolean {
   const [inUse, setInUse] = useState(false);
   useEffect(() => {
     let isPressed = false, wait = 0;
     const look = (at: Element): void => { if (!at.matches('h2')) setInUse(!!at.closest('.size, .pull')); };
-    const press = ({ type }: Event): void => { isPressed = type === 'pointerdown'; };
+    const press = ({ type, target }: Event): void => {
+      isPressed = type === 'pointerdown';
+      if (isPressed && !(target as Element).closest(PANEL)) setInUse(false);
+    };
     const stop = hear({
       pointerdown: press, pointerup: press, pointercancel: press,
       click: ({ target }) => { look(target as Element); },
