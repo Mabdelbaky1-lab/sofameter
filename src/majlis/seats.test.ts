@@ -140,7 +140,8 @@ test('the card begins with the walls on which the most people can sit', () => {
 
 test('a wall at which the kitchen or a bed stands is only suggested when there is no other one', () => {
   const { plan: made, designs: [{ furniture }] } = openSample('courtyard'), home = homeOf(made);
-  assert.deepEqual(usualWalls(home, 'living', usual), ['north', 'east', 'west', 'south']);
+  // the half of the sliding door that opens takes a place from the east wall
+  assert.deepEqual(usualWalls(home, 'living', usual), ['north', 'west', 'east', 'south']);
   assert.deepEqual(usualWalls(home, 'living', usual, furniture), ['east', 'south']);
   // a sofa can be given away, a kitchen cannot
   assert.deepEqual(usualWalls(homeOf(visitor), 'living', usual, readHome(JSON.stringify(visitorsHome)).file!.designs[0].furniture), ['north', 'south', 'west']);

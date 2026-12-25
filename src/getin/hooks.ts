@@ -11,7 +11,7 @@ import { signAt } from './way.ts';
 
 /** Milliseconds without a word: most answers are there before that. */
 const QUIET = 300;
-/** The answer and the button for the film may take this share of the card. */
+/** The answer, with or without the button for the film, may take this share of the card. */
 const HELD = 0.62;
 
 /** The last value that was there. */
@@ -46,18 +46,19 @@ export function useWhenLeft<T>(box: RefObject<HTMLElement>, value: T): T {
 }
 
 /**
- * May the answer and the button for the film stay in sight while the card is scrolled? Only as long as they leave room for the rest: with very large
- * letters, or in a very low window, they would lie over the fields for good. `--said` tells the styles how high the answer is, so that it never
- * covers what has the focus. `there`: is the card in the page right now?
+ * What may stay in sight while the card is scrolled: the answer and the button for the film, or on a phone held sideways only the answer. With
+ * very large letters neither may, because they would lie over the fields for good. `--said` tells the styles how high the answer is, so that it
+ * never covers what has the focus. `there`: is the card in the page right now?
  */
-export function useSticky(card: RefObject<HTMLElement>, there: boolean): boolean {
-  const [sticky, setSticky] = useState(false);
+export function useSticky(card: RefObject<HTMLElement>, there: boolean): '' | 'sticky' | 'sticky alone' {
+  const [sticky, setSticky] = useState<'' | 'sticky' | 'sticky alone'>('');
   const measure = useCallback((): void => {
     const el = card.current;
     if (!el) return;
     const [said, play] = ['.said', '.stays'].map(part => el.querySelector<HTMLElement>(part)?.offsetHeight ?? 0);
     el.style.setProperty('--said', `${said}px`);
-    setSticky(said + play < el.clientHeight * HELD);
+    const most = el.clientHeight * HELD;
+    setSticky(said + play < most ? 'sticky' : said < most ? 'sticky alone' : '');
   }, [card]);
   useLayoutEffect(measure);
   useEffect(() => {

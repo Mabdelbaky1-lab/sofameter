@@ -79,15 +79,15 @@ test('every room and every door that an answer can speak of has the name that th
   assert.ok(count > 1000, `${count} parts of a floor`);
 });
 
-test('two doors with the same name also say where they lead', () => {
+test('no two doors have the same name, because people have to know which one to measure', () => {
   const between = plan({
     walls: { outer: 15, inner: 15 },
     rooms: [room('hall', box(0, 0, 200, 300), { use: 'hall' }), room('kitchen', box(215, 0, 515, 300), { use: 'kitchen' }), room('own', box(530, 0, 930, 300), { use: 'living', name: 'Salon' })],
     doors: [door('front', [50, 300], [140, 300]), door('one', [200, 100], [200, 190], { opens: 'east' }), door('two', [515, 100], [515, 190], { opens: 'east' })],
   });
   const names = (home: Plan, lang: 'en' | 'ar') => ['one', 'two'].map(id => namesOf(home, homeOf(home), lang)[`door:${id}`]);
-  assert.deepEqual(names(between, 'en'), [`Kitchen door (${roomName(between, 'hall', 'en')})`, 'Kitchen door (Salon)']);
-  assert.deepEqual(names(between, 'ar'), [`باب المطبخ (${roomName(between, 'hall', 'ar')})`, 'باب المطبخ (Salon)']);
+  assert.deepEqual(names(between, 'en'), ['Corridor to kitchen', 'Salon to kitchen']);
+  assert.deepEqual(names(between, 'ar'), ['بين الممر والمطبخ', 'بين \u2068Salon\u2069 والمطبخ']);
   const alone = { ...between, doors: between.doors.filter(({ id }) => id !== 'two') };
   assert.equal(names(alone, 'en')[0], 'Kitchen door');
 });

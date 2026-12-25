@@ -110,7 +110,7 @@ function Asked({ question, plan, home, design, lang, stage, calm, onEdit, onSize
       {!stage && shown && <FlatWay home={home} design={design} made={shown} item={item} paper={paper.set} />}
       {answer && paper.ground && <div className="flags" aria-hidden="true"><Signs ground={paper.ground} signs={signsOf(answer, home)} /></div>}
       <Sheet title={say(question.name ? 'way.ask' : 'way.shop')} at="end" onClose={onClose}>
-        <div ref={card} className={`card-body way${sticky ? ' sticky' : ''}`} {...focus} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+        <div ref={card} className={`card-body way ${sticky}`} {...focus} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
           <div className="what">
             {question.name && <b>{question.name}</b>}
             <WayLine doors={doors} rooms={plan.rooms.map(({ id }) => id)} door={door} room={room} names={names} button={wayButton}

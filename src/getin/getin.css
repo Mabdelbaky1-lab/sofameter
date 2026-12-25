@@ -12,7 +12,7 @@
   position: relative; display: flex; align-items: center; gap: 4px; min-height: 44px; margin-inline-end: -4px; border-radius: 4px;
   color: var(--ink-soft); font-size: 15px; line-height: 1.35; text-align: start;
 }
-.which > button:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) { .which > button:hover { text-decoration: underline; text-underline-offset: 4px; } }
 .which > button .i { width: 18px; height: 18px; }
 .which > button[aria-expanded="true"] .i { transform: scaleY(-1); }
 .which > div { width: 100%; }
@@ -54,33 +54,33 @@
   display: flex; align-items: center; gap: 4px; width: 100%; min-height: 44px; margin-top: -10px; padding: 0 12px 4px; padding-inline-start: 46px;
   border-radius: 0 0 4px 4px; background: var(--stop-low); color: var(--ink); font-weight: 600; font-size: 15.5px; text-align: start;
 }
-.to-help:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) { .to-help:hover { text-decoration: underline; text-underline-offset: 4px; } }
 .to-help .i { width: 18px; height: 18px; }
 
 /* the answer stays in sight, however far the card is scrolled, and so does the button for the film when the piece gets in. What gets the focus is
    not under them: for everything above the answer they stand at the lower edge of the card, for everything below it the answer stands at the upper one */
 .sticky { --play: 0px; }
-.sticky:has(> .stays) { --play: 66px; }
+.sticky:not(.alone):has(> .stays) { --play: 66px; }
 .sticky > :has(~ .stays) :is(button, input) { scroll-margin-bottom: calc(var(--play) + 16px); }
 .sticky > :has(~ .said) :is(button, input) { scroll-margin-bottom: calc(var(--said) + var(--play) + 16px); }
 .sticky > .said ~ button, .sticky > .said ~ * :is(button, input, summary) { scroll-margin-top: calc(var(--said) + 16px); }
 .sticky > .said:has(.answer, .wrong, .wait) { position: sticky; z-index: 2; top: 0; bottom: var(--play); background: var(--paper); box-shadow: 0 0 0 8px var(--paper); }
-.sticky > .stays { position: sticky; z-index: 1; bottom: 0; }
+.sticky:not(.alone) > .stays { position: sticky; z-index: 1; bottom: 0; }
 /* above the button the text fades out, and below it there is nothing to read */
-.sticky > .stays::before, .sticky > .stays::after { content: ""; position: absolute; inset: -28px -4px 100%; background: linear-gradient(transparent, var(--paper) 18px); pointer-events: none; }
-.sticky > .stays::after { inset: 100% -4px -16px; background: var(--paper); }
+.sticky:not(.alone) > .stays::before, .sticky:not(.alone) > .stays::after { content: ""; position: absolute; inset: -28px -4px 100%; background: linear-gradient(transparent, var(--paper) 18px); pointer-events: none; }
+.sticky:not(.alone) > .stays::after { inset: 100% -4px -16px; background: var(--paper); }
 
 .tight, .helps, .counted { margin: 0; padding: 0; list-style: none; }
 .tight li { border-bottom: 1px solid var(--rule); font-size: 15.5px; line-height: 1.35; }
 .tight button { width: 100%; min-height: 44px; }
-.tight button:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) { .tight button:hover { text-decoration: underline; text-underline-offset: 4px; } }
 
 .helps li { border-top: 1px solid var(--rule); }
 .helps button {
   display: flex; align-items: center; gap: 10px; width: calc(100% + 16px); min-height: 58px; margin-inline: -8px; padding: 6px 8px;
   border-radius: 4px; font-size: 15.5px; line-height: 1.35;
 }
-.helps button:hover { background: var(--press); }
+@media (hover: hover) { .helps button:hover { background: var(--press); } }
 .helps button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
 .helps button span { flex: 1; }
 .helps small { display: block; font-weight: 600; font-size: 14px; }

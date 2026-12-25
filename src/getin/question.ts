@@ -62,18 +62,10 @@ export function carryOf(plan: Plan, { size, room }: GetInQuestion, { door, uprig
   };
 }
 
-/**
- * The names of all rooms and doors, as the page gives them, under the names that the calculation uses.
- * Two doors with the same name also say where they lead, because people have to know which one to measure.
- */
+/** The names of all rooms and doors, as the page gives them, under the names that the calculation uses. */
 export function namesOf(plan: Plan, home: Home, lang: Lang): Names {
-  const rooms = new Map(plan.rooms.map(({ id }) => [id, roomName(plan, id, lang)]));
-  const doors = home.doors.map(({ id, names, rooms: joined }) => {
-    const name = names[lang], alike = home.doors.filter(other => other.names[lang] === name).length > 1;
-    const other = alike && joined.map(room => room && rooms.get(room)).find(room => room && !name.includes(room));
-    return [`door:${id}`, other ? `${name} (${other})` : name];
-  });
-  return Object.fromEntries([...Array.from(rooms, ([id, name]) => [`room:${id}`, name]), ...doors]);
+  const rooms = plan.rooms.map(({ id }) => [`room:${id}`, roomName(plan, id, lang)]), doors = home.doors.map(({ id, names }) => [`door:${id}`, names[lang]]);
+  return Object.fromEntries([...rooms, ...doors]);
 }
 
 /** What is counted on at the doors with a leaf that can lie on the way, the front door first. A width is only there when nobody measured it. */
