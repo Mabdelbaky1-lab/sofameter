@@ -1,6 +1,10 @@
 // Small helpers for the unit tests. Not part of the app.
+import { readdirSync, readFileSync } from 'node:fs';
 import type { Plan, PlanDoor, PlanFixture, PlanRoom, PlanWindow, Point, Rect } from './types.ts';
 import { emptyPlan } from './types.ts';
+import { NOTHING, layoutOf, seatOpening } from './layout.ts';
+import { cleanOutline, edgesOf, outlineBounds, runsAlongX } from './outline.ts';
+import { readPlan } from './read.ts';
 
 export const box = (x0: number, y0: number, x1: number, y1: number): Point[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 export const room = (id: string, corners: Point[], more: Partial<PlanRoom> = {}): PlanRoom => ({ id, use: 'other', corners, ...more });
@@ -52,4 +56,74 @@ export function randomHome(seed: number): Plan {
     else if (by0 - ay1 === inner && x1 - x0 >= 100) doors.push(door(`d${doors.length + 1}`, [x0 + 5, by0], [x0 + 90, by0], { opens: 'south' }));
   }));
   return plan({ walls: { outer, inner }, rooms, doors, windows });
+}
+
+/**
+ * The same, and closer to what people draw: a corner of a room belongs to a small room or to nobody, some rooms have no wall between
+ * them, there may be a walled yard or a balcony, and somebody has typed some of the sizes.
+ */
+export function drawnHome(seed: number): Plan {
+  const roll = dice(seed + 100_000), some = (percent: number): boolean => roll(1, 100) <= percent;
+  const base = randomHome(seed), { outer, inner } = base.walls;
+  const rooms: PlanRoom[] = base.rooms.flatMap(r => {
+    const [x0, y0, x1, y1] = outlineBounds(r.corners), w = x1 - x0, h = y1 - y0;
+    if (w < 300 || h < 300 || !some(50)) return [r];
+    const cutX = x1 - roll(90, w - 150), cutY = y1 - roll(90, h - 150), left = some(50), top = some(50);
+    const turned = (corners: Point[]): Point[] => cleanOutline(corners.map(([x, y]) => [left ? x0 + x1 - x : x, top ? y0 + y1 - y : y]));
+    const big = { ...r, corners: turned([[x0, y0], [x1, y0], [x1, cutY], [cutX, cutY], [cutX, y1], [x0, y1]]) };
+    const space = x1 - cutX - inner >= 60 && y1 - cutY - inner >= 60 && some(75);
+    return space ? [big, room(`${r.id}b`, turned(box(cutX + inner, cutY + inner, x1, y1)), { use: 'bathroom' })] : [big];
+  });
+  // a side that goes over the wall to the next room: the two are open to each other
+  for (const r of rooms) if (r.corners.length === 4 && some(25)) {
+    const [x0, y0, x1, y1] = outlineBounds(r.corners), east = some(50);
+    const meets = rooms.some(o => edgesOf(o.corners).some(e => (east ? e.side === 'west' && e.line === x1 + inner && e.lo < y1 && e.hi > y0 : e.side === 'north' && e.line === y1 + inner && e.lo < x1 && e.hi > x0)));
+    if (meets) r.corners = east ? box(x0, y0, x1 + inner, y1) : box(x0, y0, x1, y1 + inner);
+  }
+  const [, , right, bottom] = outlineBounds(rooms.flatMap(r => r.corners));
+  if (some(25)) rooms.push(room('yard', box(roll(0, 100), bottom + inner, right - roll(0, 100), bottom + inner + roll(200, 400)), { use: 'courtyard' }));
+  if (some(15)) rooms.push(room('balcony', box(right + outer, roll(0, 100), right + outer + roll(100, 200), 100 + roll(150, 300)), { use: 'balcony' }));
+  for (const r of rooms) {
+    const typed = edgesOf(r.corners).slice(0, r.corners.length === 4 ? 2 : undefined).filter(() => some(40)).map(e => e.index);
+    if (typed.length) r.typed = typed;
+  }
+  return withOpenings({ ...base, rooms, doors: [], windows: [] });
+}
+
+/** A door in every wall between two rooms, and in the outer walls a front door and windows, wherever there is enough wall. */
+function withOpenings(home: Plan): Plan {
+  const layout = layoutOf(home), doors: PlanDoor[] = [], windows: PlanWindow[] = [];
+  for (const r of home.rooms) for (const e of edgesOf(r.corners)) {
+    const alongX = runsAlongX(e.side), at = (s: number): Point => (alongX ? [s, e.line] : [e.line, s]), from = at(e.lo + 20), to = at(e.lo + 110);
+    const seat = e.length < 130 ? 'too short' : seatOpening(layout, from, to);
+    if (typeof seat === 'string' || seat.halfOutside) continue;
+    if (seat.sideA !== NOTHING && seat.sideB !== NOTHING) { if (e.side === 'east' || e.side === 'south') doors.push(door(`d${doors.length + 1}`, from, to, { opens: alongX ? 'north' : 'west' })); }
+    else if (doors.some(d => d.id === 'front') || r.use === 'courtyard' || r.use === 'balcony') { if (r.use !== 'balcony') windows.push(window(`w${windows.length + 1}`, from, to)); }
+    else doors.push(door('front', from, to, { opens: alongX ? 'north' : 'west' }));
+  }
+  return { ...home, doors, windows };
+}
+
+const HOMES = new URL('../../tests/homes/', import.meta.url), ENDING = '.home.json';
+/** The file of a home in tests/homes. */
+export const homeText = (name: string): string => readFileSync(new URL(name + ENDING, HOMES), 'utf8');
+
+/** All homes in tests/homes: ten as people in Riyadh have them, a new one, and one with every field of the file. All sizes are invented. */
+export const realHomes = (): [name: string, home: Plan][] =>
+  readdirSync(HOMES).filter(file => file.endsWith(ENDING)).sort().map(file => file.slice(0, -ENDING.length)).map(name => [name, readPlan(homeText(name)).plan!]);
+
+/** Homes to try something on, each with its own dice: ten times the real ones, then as many random ones as asked for. Print `where` when a test fails. */
+export function* someHomes(count: number): Generator<[where: string, home: Plan, roll: ReturnType<typeof dice>]> {
+  for (const [name, home] of realHomes()) for (let round = 1; round <= 10; round++) yield [`${name}, round ${round}`, home, dice(round)];
+  for (let seed = 1; seed <= count; seed++) yield [`seed ${seed}`, drawnHome(seed), dice(seed)];
+}
+
+/** The smallest distance between two rooms that face each other across a wall; null when they do not. */
+export function gapBetween(a: PlanRoom, b: PlanRoom): number | null {
+  let least: number | null = null;
+  for (const [p, q] of [[a, b], [b, a]]) for (const e of edgesOf(p.corners)) for (const f of edgesOf(q.corners)) {
+    const faces = (e.side === 'east' && f.side === 'west') || (e.side === 'south' && f.side === 'north');
+    if (faces && e.lo < f.hi && f.lo < e.hi && f.line >= e.line) least = Math.min(least ?? Infinity, f.line - e.line);
+  }
+  return least;
 }

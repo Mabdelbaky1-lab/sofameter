@@ -12,7 +12,7 @@ export interface Sample { id: string; names: Names; hint: Names; data: unknown }
 export const SAMPLES: Sample[] = [
   { id: 'courtyard', names: { en: 'Small courtyard home', ar: 'بيت صغير بحوش' }, hint: { en: 'One bedroom and a courtyard with a gate', ar: 'غرفة نوم واحدة وحوش له باب' }, data: courtyard },
   { id: 'studio', names: { en: 'Studio flat', ar: 'شقة استوديو' }, hint: { en: 'One room with a balcony', ar: 'غرفة واحدة مع شرفة' }, data: studio },
-  { id: 'family', names: { en: 'Family flat', ar: 'شقة عائلية' }, hint: { en: 'Three bedrooms and a guest lounge', ar: 'ثلاث غرف نوم ومجلس' }, data: family },
+  { id: 'family', names: { en: 'Family flat', ar: 'شقة عائلية' }, hint: { en: 'Three bedrooms and a majlis', ar: 'ثلاث غرف نوم ومجلس' }, data: family },
   { id: 'house', names: { en: 'Small house', ar: 'بيت صغير' }, hint: { en: 'Open kitchen and a terrace', ar: 'مطبخ مفتوح وتراس' }, data: house },
 ];
 

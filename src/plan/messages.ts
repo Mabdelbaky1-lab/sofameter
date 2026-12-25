@@ -54,6 +54,7 @@ function english({ code: kind, ids, path = '', data = {} }: Issue, plan: Plan | 
     case 'opening-width': return `${thing(0)} is ${cm('size')} wide. It must be between ${cm('min')} and ${cm('max')}.`;
     case 'openings-overlap': return `${thing(0)} and ${thing(1)} are in the same place. Move one of them.`;
     case 'opening-high': return `${thing(0)} reaches ${cm('size')} high, but the ceiling is at ${cm('ceiling')}.`;
+    case 'opening-over-yard': return `${thing(0)} reaches ${cm('size')} high, but the wall around the courtyard is only ${cm('wall')} high. Make it ${cm('max')} or lower, so that some wall stays above it.`;
     case 'window-flat': return `${thing(0)} has no height: its top must be at least ${cm('min')} above its lower edge.`;
     case 'window-inside': return `There is a window between ${plan ? `${describe(plan, ids[1], 'en')} and ${describe(plan, ids[2], 'en')}` : 'two rooms'}. Was a door meant, or a window in an outer wall?`;
     case 'door-direction': return `${thing(0)} is set to open along its own wall. It now opens into the room.`;
@@ -84,7 +85,7 @@ function arabic({ code: kind, ids, path = '', data = {} }: Issue, plan: Plan | n
   switch (kind) {
     case 'not-json': return 'الملف تالف أو ليس ملف مخطط. لم يتغيّر أي شيء.';
     case 'too-big': return `حجم الملف كبير جدًا (${data.size} م.ب)، والحد الأقصى ${data.max} م.ب.`;
-    case 'not-a-plan': return 'هذا ليس ملف مخطط منزل. اختر ملفًا سبق حفظه من هذا التطبيق.';
+    case 'not-a-plan': return 'هذا ليس ملف مخطط بيت. اختر ملفًا سبق حفظه من هذا التطبيق.';
     case 'no-version': return 'لا يذكر الملف رقم إصدار الصيغة، لذلك لا يمكن قراءته بأمان.';
     case 'newer-version': return `حُفظ هذا الملف بإصدار أحدث من التطبيق (الصيغة ${data.found}، وهذا الإصدار يقرأ حتى ${data.known}). حدّث الصفحة ثم افتح الملف مرة أخرى.`;
     case 'missing': return `الحقل ${at} غير موجود في الملف.`;
@@ -103,12 +104,12 @@ function arabic({ code: kind, ids, path = '', data = {} }: Issue, plan: Plan | n
     case 'outline-slanted': return `${thing(0)}: يوجد جدار مائل من ${code(`${data.x0}, ${data.y0}`)} إلى ${code(`${data.x1}, ${data.y1}`)}. الجدران هنا أفقية أو رأسية فقط.`;
     case 'outline-crosses': return `${thing(0)}: حدود الغرفة تتقاطع أو تتلامس مع نفسها. حرّك إحدى الزوايا.`;
     case 'room-small': return `${thing(0)}: العرض ${cm('size')} فقط، والحد الأدنى للغرفة ${cm('min')}.`;
-    case 'rooms-overlap': return `${thing(0)} و${thing(1)} متداخلتان بمقدار ${cm('size')}. حرّك إحداهما أو صغّرها.`;
+    case 'rooms-overlap': return `يوجد تداخل بمقدار ${cm('size')} بين ${thing(0)} و${thing(1)}. حرّك أحد المكانين أو صغّره.`;
     case 'wall-thin': return ids.length > 1
       ? `سماكة الجدار بين ${thing(0)} و${thing(1)} هي ${cm('size')} فقط. اترك ${cm('min')} على الأقل، أو اجعل الغرفتين متلاصقتين لتصبحا مساحة مفتوحة واحدة.`
       : `${thing(0)}: يوجد جدار داخلي سماكته ${cm('size')} فقط. اترك ${cm('min')} على الأقل.`;
-    case 'home-large': return `طول المنزل ${cm('size')}، والحد الأقصى ${cm('max')}. هل أُدخل أحد المقاسات بالمليمتر؟`;
-    case 'room-closed': return `لا يمكن الدخول إلى ${thing(0)}: لا يوجد باب يصل إليها من بقية المنزل.`;
+    case 'home-large': return `طول البيت ${cm('size')}، والحد الأقصى ${cm('max')}. هل أُدخل أحد المقاسات بالمليمتر؟`;
+    case 'room-closed': return `لا يمكن الدخول إلى ${thing(0)}: لا يوجد باب يربط هذا المكان ببقية البيت.`;
     case 'outdoor-open': return `لا يوجد جدار بين ${pairs(plan, ids, 'ar')}. اترك مسافة ${cm('size')}، وهي سماكة الجدار الخارجي.`;
 
     case 'opening-slanted': return `${thing(0)}: الوضع مائل. يجب أن يكون على امتداد الجدار.`;
@@ -117,6 +118,7 @@ function arabic({ code: kind, ids, path = '', data = {} }: Issue, plan: Plan | n
     case 'opening-width': return `${thing(0)}: العرض ${cm('size')}، ويجب أن يكون بين ${cm('min')} و${cm('max')}.`;
     case 'openings-overlap': return `${thing(0)} و${thing(1)} في المكان نفسه. حرّك ${she('أحدهما', 'إحداهما', 0, 1)}.`;
     case 'opening-high': return `${thing(0)}: الارتفاع يصل إلى ${cm('size')} بينما السقف على ارتفاع ${cm('ceiling')}.`;
+    case 'opening-over-yard': return `${thing(0)}: الارتفاع يصل إلى ${cm('size')}، بينما ارتفاع سور الحوش ${cm('wall')} فقط. اجعل الارتفاع ${cm('max')} أو أقل، ليبقى جزء من السور في الأعلى.`;
     case 'window-flat': return `${thing(0)}: لا يوجد ارتفاع كافٍ. يجب أن تعلو الحافة العليا عن السفلى بمقدار ${cm('min')} على الأقل.`;
     case 'window-inside': return `توجد نافذة بين ${plan ? `${describe(plan, ids[1], 'ar')} و${describe(plan, ids[2], 'ar')}` : 'غرفتين'}. هل المقصود باب، أم نافذة في جدار خارجي؟`;
     case 'door-direction': return `${thing(0)}: اتجاه الفتح على امتداد الجدار نفسه، لذلك يُفتح الآن نحو داخل الغرفة.`;
@@ -133,7 +135,7 @@ function arabic({ code: kind, ids, path = '', data = {} }: Issue, plan: Plan | n
     case 'left-out': return `تعذّر استخدام ${at} بقيمته الحالية، لذلك تم تجاهله.`;
     case 'unknown-item': return `قطعة الأثاث ${quoted(String(data.value), 'ar')} غير معروفة في هذا الإصدار، لذلك لم تُعرض.`;
     case 'unknown-material': return `الخامة ${quoted(String(data.value), 'ar')} غير معروفة في هذا الإصدار، لذلك تظهر الخامة المعتادة بدلًا منها.`;
-    case 'unknown-surface': return `يحتوي الملف على لون لسطح ${code(String(data.value))} غير موجود في هذا المنزل، لذلك تم تجاهله.`;
+    case 'unknown-surface': return `يحتوي الملف على لون لسطح ${code(String(data.value))} غير موجود في هذا البيت، لذلك تم تجاهله.`;
     case 'bad-picture': return `لم تُستخدم الصورة أو المجسّم ${code(String(data.value))}. الملفات المقبولة: ${code('PNG، JPEG، WebP، GLB')} حتى ${data.max} م.ب.`;
   }
 }

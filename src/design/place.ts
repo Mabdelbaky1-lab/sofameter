@@ -1,10 +1,10 @@
 // Where a piece of furniture goes when a person points at a place, and what it gets in the way of. Pure functions.
 import type { Rect } from '../plan/types.ts';
-import type { Door, Home, Room, WallFace } from '../plan/home.ts';
+import type { Door, Fixture, Home, Room, WallFace } from '../plan/home.ts';
 import { roomAt } from '../plan/derive.ts';
 import { shiftInside } from '../plan/follow.ts';
 import { footprint, roomOf, spaceOf, wallOf } from '../plan/settle.ts';
-import { catalogById, standOf, type CatalogItem } from '../furniture/catalog.ts';
+import { catalogById, standOf } from '../furniture/catalog.ts';
 import { doorColliders, furnitureCollider, rectsOverlap, type Collider } from '../geometry/collision.ts';
 import { levels } from './file.ts';
 import { tidyItem, type FurnitureItem } from './types.ts';
@@ -22,7 +22,8 @@ export interface PlaceOptions {
 
 /** Metres from which a piece jumps to a wall or to the side of its neighbour. */
 const PULL = { wall: 0.14, neighbour: 0.07 };
-const TOUCH = 0.03;
+/** Metres by which two things may reach into each other without being in each other's way. */
+export const TOUCH = 0.03;
 
 /** Moves a piece to the point (x, y) of the plan, as near as the walls allow. The result is tidy: whole centimetres. */
 export function placeItem(item: FurnitureItem, x: number, y: number, home: Home, options: PlaceOptions = {}): FurnitureItem {
@@ -55,7 +56,7 @@ export function placeItem(item: FurnitureItem, x: number, y: number, home: Home,
 
 /** Hangs a piece on the wall nearest to a point, at the height it has now. */
 function placeOnWall(item: FurnitureItem, x: number, y: number, home: Home): FurnitureItem {
-  const room = roomAt(home, x, y), near = nearestFace(room ? [room] : home.rooms, x, y);
+  const near = nearestFace(home.rooms, x, y);
   if (!near) return tidyItem({ ...item, position: [x, item.position[1], y] });
   const { face, s } = near, half = item.size[0] / 2, floor = home.roomsById.get(face.room)!.floorLevel;
   const span = face.spans.reduce((best, [a, b]) => (Math.abs(s - Math.max(a, Math.min(b, s))) < Math.abs(s - Math.max(best[0], Math.min(best[1], s))) ? [a, b] : best), face.spans[0]);
@@ -65,11 +66,79 @@ function placeOnWall(item: FurnitureItem, x: number, y: number, home: Home): Fur
   return tidyItem({ ...item, rotationY: degreesTo(face), position: [face.a[0] + ux * along, floor + height, face.a[1] + uy * along] }, floor);
 }
 
-/** A new piece at a free place in a room: with its back to a wall if it can, otherwise free on the floor. When nothing is free, it
- *  comes to the middle of the room, and clashes() says what is in the way. */
+/** Metres between two places that a new piece tries: along the walls, on the floor, and on the floor of a room that is nearly full. */
+const TRY = { wall: 0.1, floor: 0.25, full: 0.05 };
+/** What has no back stands in the middle of a room, as long as the middle is free. */
+const NO_BACK = ['rug', 'coffee-table', 'coffee-table-round', 'dining-table', 'dining-table-round', 'island', 'outdoor-table'];
+
+/** A new piece at a free place in a room: with its back in the middle of the longest free stretch of wall, otherwise free on the floor, as
+ *  near to the middle of the room as it can. Small things come to a table, curtains to a window. When nothing is free, the piece comes to
+ *  the middle of the room, and clashes() says what is in the way. */
 export function placeNew(item: FurnitureItem, room: string, home: Home, others: readonly FurnitureItem[]): FurnitureItem {
-  const at = home.roomsById.get(room)?.labelPos ?? home.center;
-  return placeItem(item, at[0], at[1], home, { others, autoTurn: true }); // STEP 1 ONLY: always the middle
+  const chosen = home.roomsById.get(room), stand = standOf(item), [x, y] = chosen?.labelPos ?? home.center;
+  // a balcony has a railing and no wall: what hangs on a wall goes to the nearest one of the home
+  const place = chosen && stand === 'wall' && !nearestFace([chosen], x, y) ? home.roomsById.get(nearestFace(home.rooms, x, y)?.face.room ?? '') : chosen;
+  const possible = (f: FurnitureItem) => !!inTheWay(f, others, home).next().done, good = (f: FurnitureItem) => possible(f) && !others.some(o => sameSpace(f, o));
+  function* tries(r: Room): Generator<FurnitureItem | null | undefined> {
+    if (catalogById.get(item.catalogId)?.onTop) yield others.filter(o => catalogById.get(o.catalogId)?.tableTop && roomOf(o, 'floor', home) === r).map(o => placeItem(item, o.position[0], o.position[2], home, { others, snap: false })).find(good);
+    if (item.catalogId === 'curtain') yield r.walls.flatMap(w => w.openings.filter(o => o.type === 'window').map(o => backTo(item, w, (o.s0 + o.s1) / 2, home))).find(good);
+    if (stand === 'ceiling' || NO_BACK.includes(item.catalogId)) yield onFloor(item, r, home, TRY.floor, good);
+    if (stand !== 'ceiling') { yield atWall(item, r, home, (f, w, s) => good(f) && !covers(f, w, s)); yield atWall(item, r, home, possible); }
+    if (stand !== 'wall') { yield onFloor(item, r, home, TRY.floor, good); yield onFloor(item, r, home, TRY.full, possible); }
+  }
+  if (place) for (const found of tries(place)) if (found) return found;
+  return placeItem(item, x, y, home, { others, autoTurn: true });
+}
+
+/** Do two pieces need the same space? Rugs are as good as flat, so they lie under everything, but not on each other. */
+function sameSpace(a: FurnitureItem, b: FurnitureItem): boolean {
+  const p = boxOf(a), q = boxOf(b), rugs = a.catalogId === 'rug' && b.catalogId === 'rug';
+  return (rugs || (p.y0 < q.y1 - TOUCH && q.y0 < p.y1 - TOUCH)) && rectsOverlap(p, q);
+}
+
+/** Does a piece at a wall, its middle at s, stand or hang before a door or a window? */
+const covers = (f: FurnitureItem, wall: WallFace, s: number): boolean =>
+  wall.openings.some(o => s - f.size[0] / 2 < o.s1 && s + f.size[0] / 2 > o.s0 && f.position[1] < o.z1 - TOUCH && f.position[1] + f.size[1] > o.z0 + TOUCH);
+
+/** A piece with its back to a wall, its middle at s. */
+function backTo(item: FurnitureItem, wall: WallFace, s: number, home: Home): FurnitureItem {
+  const from = standOf(item) === 'wall' ? 0.01 : item.size[2] / 2, at = [0, 1].map(k => wall.a[k] + ((wall.b[k] - wall.a[k]) / wall.length) * s + wall.inward[k] * from);
+  return placeItem({ ...item, rotationY: degreesTo(wall) }, at[0], at[1], home, { snap: false });
+}
+
+/** The middle of the longest stretch of wall where a piece fits everywhere. */
+function atWall(item: FurnitureItem, room: Room, home: Home, fits: (f: FurnitureItem, wall: WallFace, s: number) => boolean): FurnitureItem | null {
+  let best: FurnitureItem[] = [];
+  for (const wall of room.walls) for (const [a, b] of wall.spans) {
+    const steps = Math.floor((b - a - item.size[0]) / 2 / TRY.wall + 1e-6);
+    let free: FurnitureItem[] = [];
+    for (let k = -steps; k <= steps; k++) {
+      const s = (a + b) / 2 + k * TRY.wall, there = backTo(item, wall, s, home);
+      if (fits(there, wall, s)) free.push(there); else free = [];
+      if (free.length > best.length) best = free;
+    }
+  }
+  return best[best.length >> 1] ?? null;
+}
+
+/** The free place that is nearest to the middle of a room, lengthways or across. */
+function onFloor(item: FurnitureItem, room: Room, home: Home, step: number, fits: (f: FurnitureItem) => boolean): FurnitureItem | null {
+  const [mx, my] = room.labelPos;
+  /** The two ends of a line, and between them every place that is a number of steps away from the middle. */
+  const line = (from: number, to: number, middle: number): number[] => {
+    const places = to < from ? [] : [from, to];
+    for (let v = middle - Math.floor((middle - from) / step) * step; v < to; v += step) places.push(v);
+    return places;
+  };
+  for (const turn of [0, 90]) {
+    const turned = { ...item, rotationY: item.rotationY + turn }, [x0, y0, x1, y1] = footprint({ ...turned, position: [0, 0, 0] }, 'floor');
+    const places = spaceOf(home, room).flatMap(s => line(s[0] - x0, s[2] - x1, mx).flatMap(x => line(s[1] - y0, s[3] - y1, my).map(y => ({ x, y, far: Math.hypot(x - mx, y - my) })))).filter(p => roomAt(home, p.x, p.y) === room);
+    for (const { x, y } of places.sort((p, q) => p.far - q.far)) {
+      const there = placeItem(turned, x, y, home, { snap: false });
+      if (fits(there)) return there;
+    }
+  }
+  return null;
 }
 
 /** The rotation that turns the back to a wall. */
@@ -108,16 +177,26 @@ function pull(box: Rect, walls: readonly Rect[], mates: readonly Rect[]): [numbe
 
 export interface Clash { kind: 'wall' | 'fixture' | 'furniture' | 'door' | 'outside'; id: string }
 
-const wallColliders = new WeakMap<Home, Collider[]>();
-function wallsOf(home: Home): Collider[] {
-  let list = wallColliders.get(home);
-  if (!list) {
-    const upright = (id: string, r: Rect, top: number): Collider => ({ id, kind: 'wall', cx: (r[0] + r[2]) / 2, cz: (r[1] + r[3]) / 2, hx: (r[2] - r[0]) / 2, hz: (r[3] - r[1]) / 2, angle: 0, y0: 0, y1: top });
-    list = [...home.structure.solids.map((r, i) => upright(`wall-${i + 1}`, r, home.structure.height)), ...home.rooms.flatMap(r => r.rails.map(l => upright(l.id, l.rect, l.height)))];
-    wallColliders.set(home, list);
-  }
-  return list;
+/** A box that stands on the floor. */
+export const upright = (id: string, kind: Collider['kind'], r: Rect, top: number): Collider =>
+  ({ id, kind, cx: (r[0] + r[2]) / 2, cz: (r[1] + r[3]) / 2, hx: (r[2] - r[0]) / 2, hz: (r[3] - r[1]) / 2, angle: 0, y0: 0, y1: top });
+export const fixtureBox = (f: Fixture): Collider => upright(f.id, 'fixture', f.rect, f.height);
+
+/** The box of a piece where it stands, hangs on a wall or hangs from the ceiling. */
+export function boxOf(item: FurnitureItem): Collider {
+  const stand = standOf(item), box = furnitureCollider(item, stand === 'wall');
+  return stand === 'ceiling' ? { ...box, y0: box.y0 - item.size[1], y1: box.y0 } : box;
 }
+
+/** Works something out once for every home. */
+function oncePerHome<T>(make: (home: Home) => T): (home: Home) => T {
+  const known = new WeakMap<Home, T>();
+  return home => { let found = known.get(home); if (found === undefined) known.set(home, found = make(home)); return found; };
+}
+/** The walls with their windows, and the railings. The openings of doors are free. */
+export const wallsOf = oncePerHome((home): Collider[] =>
+  [...home.structure.solids.map((r, i) => upright(`wall-${i + 1}`, 'wall', r, home.structure.height)), ...home.rooms.flatMap(r => r.rails.map(l => upright(l.id, 'rail', l.rect, l.height)))]);
+const doorsOf = oncePerHome((home): Collider[][] => home.doors.map(doorNeeds));
 
 /** The places that have to stay free around a door: the way of the leaf, the opening itself with a hand's breadth on both
  *  sides, and in the middle of the part that opens as much floor as a person needs to go through. */
@@ -133,27 +212,34 @@ export function doorNeeds(d: Door): Collider[] {
 const PERSON = 0.5;
 
 /** Everything a piece gets in the way of. An empty list means that it can stand there. */
-export function clashes(item: FurnitureItem, items: readonly FurnitureItem[], home: Home): Clash[] {
-  const stand = standOf(item), def = catalogById.get(item.catalogId), out: Clash[] = [];
-  const room = roomOf(item, stand, home);
-  if (!room || (stand === 'wall' && !wallOf(item, room))) return [{ kind: 'outside', id: '' }];
-  if (stand === 'ceiling') return out;
-  const me = furnitureCollider(item, stand === 'wall'), overlaps = (c: Collider) => me.y0 < c.y1 - TOUCH && me.y1 > c.y0 + TOUCH && rectsOverlap(me, c, -TOUCH);
+export const clashes = (item: FurnitureItem, items: readonly FurnitureItem[], home: Home): Clash[] => [...inTheWay(item, items, home)];
+
+/** One after the other, so that a search for a free place can stop at the first one. */
+function* inTheWay(item: FurnitureItem, items: readonly FurnitureItem[], home: Home): Generator<Clash, void> {
+  const stand = standOf(item), room = roomOf(item, stand, home);
+  if (!room || (stand === 'wall' && !wallOf(item, room))) { yield { kind: 'outside', id: '' }; return; }
+  if (stand === 'ceiling') return;
+  const me = boxOf(item), overlaps = (c: Collider) => me.y0 < c.y1 - TOUCH && me.y1 > c.y0 + TOUCH && meet(me, c);
   // rugs and lamps on a table may lie anywhere inside a room
-  const wall = wallsOf(home).find(c => rectsOverlap(me, c, -TOUCH));
-  if (wall) out.push({ kind: 'wall', id: wall.id });
-  if (!def?.solid) return out;
-  for (const f of home.fixtures) { const [x0, y0, x1, y1] = f.rect; if (overlaps({ id: f.id, kind: 'fixture', cx: (x0 + x1) / 2, cz: (y0 + y1) / 2, hx: (x1 - x0) / 2, hz: (y1 - y0) / 2, angle: 0, y0: 0, y1: f.height })) out.push({ kind: 'fixture', id: f.id }); }
-  for (const o of items) {
-    const other = catalogById.get(o.catalogId);
-    if (o.id === item.id || !other?.solid || tucked(def, other) || tucked(other, def)) continue;
-    if (overlaps(furnitureCollider(o, standOf(o) === 'wall'))) out.push({ kind: 'furniture', id: o.id });
-  }
-  for (const d of home.doors) if (me.y0 < d.height && doorNeeds(d).some(c => rectsOverlap(me, c, -TOUCH))) out.push({ kind: 'door', id: d.id });
-  return out;
+  const wall = wallsOf(home).find(c => meet(me, c));
+  if (wall) yield { kind: 'wall', id: wall.id };
+  if (!catalogById.get(item.catalogId)?.solid) return;
+  for (const f of home.fixtures) if (overlaps(fixtureBox(f))) yield { kind: 'fixture', id: f.id };
+  for (const o of items) if (o.id !== item.id && catalogById.get(o.catalogId)?.solid && !tucks(item, o) && overlaps(boxOf(o))) yield { kind: 'furniture', id: o.id };
+  for (const needs of doorsOf(home)) if (me.y0 < needs[0].y1 && needs.some(c => meet(me, c))) yield { kind: 'door', id: needs[0].id };
 }
 
-const tucked = (chair: CatalogItem, table: CatalogItem): boolean => chair.tucks === true && table.tableTop === true;
+/** Do two boxes overlap on the plan by more than a touch? Most of them are far apart, which is quick to see. */
+function meet(a: Collider, b: Collider): boolean {
+  const reach = a.hx + a.hz + b.hx + b.hz;
+  return Math.abs(a.cx - b.cx) < reach && Math.abs(a.cz - b.cz) < reach && rectsOverlap(a, b, -TOUCH);
+}
+
+/** Are these two a chair and a table? Then one may stand under the other. */
+export function tucks(a: FurnitureItem, b: FurnitureItem): boolean {
+  const [p, q] = [a, b].map(i => catalogById.get(i.catalogId));
+  return !!(p?.tucks && q?.tableTop) || !!(q?.tucks && p?.tableTop);
+}
 
 /** The pieces that stand in no room or stick into a wall, for example after a room was made smaller. */
 export const strays = (items: readonly FurnitureItem[], home: Home): string[] =>

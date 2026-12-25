@@ -1,8 +1,10 @@
 // Checks a plan that was read or edited, and lists what is wrong with it. The words are in messages.ts.
 import type { Issue, IssueCode, Plan, PlanFixture, Rect } from './types.ts';
 import { LIMITS, isOutdoor } from './types.ts';
-import { NOTHING, WALL, layoutOf, seatOpening, type Layout, type Seat } from './layout.ts';
+import { BUILD, wallHeights } from './derive.ts';
+import { NOTHING, WALL, inYardWall, layoutOf, seatOpening, type Layout, type Seat } from './layout.ts';
 import { crossesItself, insideOutline, outlineBounds, runsAlongX, slantedEdge, tileOutline } from './outline.ts';
+import { wayOf } from './way.ts';
 
 const cache = new WeakMap<Plan, Issue[]>();
 
@@ -30,6 +32,7 @@ function findProblems(plan: Plan): Issue[] {
     ['doors', plan.doors.length, LIMITS.openings],
     ['windows', plan.windows.length, LIMITS.openings],
     ['fixtures', plan.fixtures.length, LIMITS.fixtures],
+    ['checks', plan.checks?.length ?? 0, LIMITS.checks],
   ];
   for (const [path, count, max] of counts) if (count > max) issues.push({ code: 'too-many', level: 'error', ids: [], path, data: { count, max } });
   if (issues.some(i => i.level === 'error')) return issues;
@@ -52,6 +55,11 @@ function findProblems(plan: Plan): Issue[] {
   const seats = checkOpenings(plan, layout, add);
   checkFixtures(plan, add);
   checkWays(plan, layout, seats, add);
+  const [min, max] = LIMITS.checkLength;
+  for (const { id, from, to, cm } of plan.checks ?? []) {
+    if (cm < min || cm > max) issues.push({ code: 'out-of-range', level: 'error', ids: [id], path: `${id}.cm`, data: { value: cm, min, max } });
+    if (!wayOf(plan, { from, to })) add('warning', 'check-off', [id]);
+  }
   return issues;
 }
 
@@ -121,17 +129,21 @@ function checkOpenings(plan: Plan, layout: Layout, add: Add): Seated[] {
     const rooms = [seat.sideA, seat.sideB].filter(r => r >= 0).map(r => plan.rooms[r]).filter(r => !isOutdoor(r.use));
     return Math.min(...rooms.map(r => r.ceiling ?? plan.ceiling), Infinity);
   };
+  const wall = wallHeights(plan).yard, max = wall - BUILD.aboveGate;
+  const checkTop = (id: string, seat: Seat, size: number): void => {
+    const ceiling = ceilingOver(seat);
+    if (size > ceiling) add('error', 'opening-high', [id], { size, ceiling });
+    if (size > max && inYardWall(layout, seat)) add('warning', 'opening-over-yard', [id], { size, wall, max });
+  };
   for (const d of plan.doors) {
     const seat = byId.get(d.id); if (!seat) continue;
-    const ceiling = ceilingOver(seat);
-    if (d.height > ceiling) add('error', 'opening-high', [d.id], { size: d.height, ceiling });
+    checkTop(d.id, seat, d.height);
     if (d.kind === 'swing' && runsAlongX(d.opens) !== (seat.axis === 'x')) add('warning', 'door-direction', [d.id]);
   }
   for (const w of plan.windows) {
     if (w.top - w.sill < LIMITS.windowHeight[0]) add('error', 'window-flat', [w.id], { size: w.top - w.sill, min: LIMITS.windowHeight[0] });
     const seat = byId.get(w.id); if (!seat) continue;
-    const ceiling = ceilingOver(seat);
-    if (w.top > ceiling) add('error', 'opening-high', [w.id], { size: w.top, ceiling });
+    checkTop(w.id, seat, w.top);
     const inside = [seat.sideA, seat.sideB].filter(r => r >= 0 && !isOutdoor(plan.rooms[r].use));
     if (inside.length === 2 && inside[0] !== inside[1]) add('warning', 'window-inside', [w.id, plan.rooms[inside[0]].id, plan.rooms[inside[1]].id]);
   }

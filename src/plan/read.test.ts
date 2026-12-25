@@ -23,6 +23,8 @@ test('reads a short file written by hand and fills in the rest', () => {
   assert.deepEqual(plan!.windows[0], { id: 'window-1', from: [50, 0], to: [150, 0], sill: 90, top: 210 });
   assert.equal(plan!.fixtures[0].back, 'north');
   assert.equal(plan!.start, undefined);
+  // the walk looks to the north, if nothing else is said
+  assert.deepEqual([{}, { look: 0 }, { look: 359 }].map(look => readPlan(file({ start: { at: [100, 200], ...look } })).plan!.start), [0, 0, 359].map(look => ({ at: [100, 200], look })));
 });
 
 test('what was written can be read again, without any change', () => {
@@ -79,6 +81,22 @@ test('names the place of every mistake', () => {
   }
 });
 
+test('every number in a file may go to its limit, and not one further', () => {
+  const room = { corners: box(0, 0, 400, 300) }, ends = { from: [100, 300], to: [190, 300] }, heights = [0, LIMITS.ceiling[1]] as const;
+  const numbers: [path: string, put: (value: number) => Record<string, unknown>, range: readonly [min: number, max: number]][] = [
+    ['ceiling', ceiling => ({ ceiling }), LIMITS.ceiling], ['rooms[0].ceiling', ceiling => ({ rooms: [{ ...room, ceiling }] }), LIMITS.ceiling],
+    ['walls.outer', outer => ({ walls: { outer } }), LIMITS.wall], ['walls.inner', inner => ({ walls: { inner } }), LIMITS.wall],
+    ['doors[0].height', height => ({ doors: [{ ...ends, height }] }), LIMITS.doorHeight],
+    ['windows[0].sill', sill => ({ windows: [{ ...ends, sill }] }), heights], ['windows[0].top', top => ({ windows: [{ ...ends, top }] }), heights],
+    ['fixtures[0].size[1]', depth => ({ fixtures: [{ kind: 'basin', corner: [0, 0], size: [60, depth] }] }), LIMITS.fixtureSide],
+    ['start.at[0]', x => ({ start: { at: [x, 200] } }), [-LIMITS.coordinate, LIMITS.coordinate]], ['start.look', look => ({ start: { at: [100, 200], look } }), [0, 359]],
+  ];
+  for (const [path, put, [min, max]] of numbers) {
+    const said = (value: number) => readPlan(file(put(value))).issues.map(i => `${i.code} ${i.path}`);
+    assert.deepEqual([min - 1, min, max, max + 1].map(said), [[`out-of-range ${path}`], [], [], [`out-of-range ${path}`]]);
+  }
+});
+
 test('an id that is used twice is an error, a field that is unknown is only a warning', () => {
   const twice = only(file({ rooms: [{ id: 'a', corners: box(0, 0, 300, 300) }], doors: [{ id: 'a', from: [300, 50], to: [300, 140] }] }));
   assert.equal(twice.code, 'duplicate-id');
@@ -108,6 +126,10 @@ test('a hostile file does no harm', () => {
   const lots = Array.from({ length: 5000 }, () => ({ corners: box(0, 0, 100, 100) }));
   assert.equal(only(file({ rooms: lots })).code, 'too-many');
   assert.equal(only(file({ rooms: [{ corners: Array.from({ length: 500 }, (_, i) => [i, i]) }] })).code, 'too-many');
+  // no room has too many corners, but all of them together do
+  const stairs = { corners: Array.from({ length: 20 }, (_, i) => [[i * 10, i * 10], [i * 10 + 10, i * 10]]).flat() };
+  const tooMany = (rooms: number) => readPlan(file({ rooms: Array(rooms).fill(stairs) })).issues.filter(i => i.code === 'too-many').map(i => [i.path, i.data?.count]);
+  assert.deepEqual([tooMany(10), tooMany(11)], [[], [['rooms[].corners', 440]]]);
   assert.equal(only('x'.repeat(LIMITS.fileChars + 1)).code, 'too-big');
   assert.equal(only('['.repeat(200_000)).code, 'not-json');
 

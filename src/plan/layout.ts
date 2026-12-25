@@ -3,9 +3,10 @@
 // All walls run along x or y and all coordinates are whole numbers, so the plan can be cut along every
 // coordinate that occurs in it. Inside one cell of that grid nothing changes: it is a room, a wall or nothing.
 // Everything else (wall bodies, neighbours, overlaps, gaps) is read from this grid without any rounding.
-import type { Plan, Point, Rect } from './types.ts';
+import type { Plan, Point, Rect, RoomUse } from './types.ts';
 import { LIMITS, hasWalls, isOutdoor } from './types.ts';
-import { cleanOutline, insideOutline, isClockwise, outlineBounds, tileOutline } from './outline.ts';
+import { cleanOutline, edgesOf, insideOutline, isClockwise, outlineBounds, runsAlongX, tileOutline, type Edge } from './outline.ts';
+import { facing } from './sides.ts';
 
 /** Cell values. 0, 1, 2 … are positions in plan.rooms. */
 export const NOTHING = -1;
@@ -71,12 +72,17 @@ function buildLayout(plan: Plan): Layout {
     for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) set(j * nx + i, i, j);
   };
 
-  // walls first: every indoor room, grown by the thickness of the outer wall …
+  // Walls first: every room that has them, grown by the thickness of the outer wall, and whatever lies between two rooms that face each other.
+  // The house comes after its yards, because its walls are the higher ones …
   const tiles = outlines.map(tileOutline);
-  for (const yard of [true, false]) plan.rooms.forEach((room, r) => {
-    if (!hasWalls(room.use) || isOutdoor(room.use) !== yard) return;
-    for (const [x0, y0, x1, y1] of tiles[r]) paint([x0 - outer, y0 - outer, x1 + outer, y1 + outer], k => { cells[k] = WALL; low[k] = yard ? 1 : 0; });
-  });
+  const sides = plan.rooms.flatMap(({ use }, r) => edgesOf(outlines[r]).map(edge => ({ edge, use })));
+  const pairs = sides.filter(p => p.edge.side === 'south' || p.edge.side === 'east').flatMap(p => sides.filter(q => facing(p.edge, q.edge)).map(q => [p, q]));
+  for (const yard of [true, false]) {
+    const mine = ({ use }: { use: RoomUse }) => hasWalls(use) && isOutdoor(use) === yard;
+    const wall = (area: Rect) => paint(area, k => { cells[k] = WALL; low[k] = yard ? 1 : 0; });
+    plan.rooms.forEach((room, r) => { if (mine(room)) for (const [x0, y0, x1, y1] of tiles[r]) wall([x0 - outer, y0 - outer, x1 + outer, y1 + outer]); });
+    for (const pair of pairs) if (pair.some(mine)) wall(wallBetween(pair[0].edge, pair[1].edge, pair.filter(mine).map(s => s.edge), outer));
+  }
   // … then the rooms are cut out of them. What is left between and around the rooms is wall.
   const found = new Map<string, Overlap>();
   plan.rooms.forEach((_, r) => {
@@ -91,38 +97,38 @@ function buildLayout(plan: Plan): Layout {
     });
   });
   const layout: Layout = { xs, ys, nx, ny, cells, low, overlaps: Array.from(found.values()), outlines };
-  fillGaps(plan, layout);
+  closeCrossings(layout);
   return layout;
 }
 
-/** A gap between two rooms is one wall, however thin the outer walls are, up to the thickest wall there is. */
-function fillGaps(plan: Plan, { xs, ys, nx, ny, cells, low }: Layout): void {
-  const widest = LIMITS.wall[1];
-  const fill = (lines: number[], count: number, index: (k: number) => number, isEnd: (cell: number) => boolean, pair: (a: number, b: number) => boolean): number[] => {
-    const out: number[] = [];
-    let last = -1;
-    for (let k = 0; k < count; k++) {
-      const c = cells[index(k)];
-      if (!isEnd(c)) continue;
-      if (last >= 0 && k > last + 1 && lines[k] - lines[last + 1] <= widest && pair(cells[index(last)], c)) {
-        for (let g = last + 1; g < k; g++) if (cells[index(g)] === NOTHING) out.push(index(g));
+/**
+ * A gap between two rooms is one wall, however thin the outer walls are, up to the thickest wall there is. Where one of its owners ends, or a
+ * little further on, the wall goes around the corner: as far as the outer wall of that room.
+ */
+function wallBetween(p: Edge, q: Edge, owners: Edge[], outer: number): Rect {
+  const lo = Math.max(p.lo, q.lo), hi = Math.min(p.hi, q.hi);
+  const from = Math.min(lo, ...owners.filter(e => e.lo > lo - outer).map(e => e.lo - outer)), to = Math.max(hi, ...owners.filter(e => e.hi < hi + outer).map(e => e.hi + outer));
+  return runsAlongX(p.side) ? [from, p.line, to, q.line] : [p.line, from, q.line, to];
+}
+
+/** Where thick walls meet, a hole is left between their corners: a place with wall close by on all four sides. The walls of the house close it up to their own height. */
+function closeCrossings({ xs, ys, nx, ny, cells, low }: Layout): void {
+  // first between the walls of the house only, then between all walls
+  for (const isLow of [0, 1]) {
+    /** The places between two walls along one line of the grid. */
+    const between = (lines: number[], count: number, index: (k: number) => number): number[] => {
+      const out: number[] = [];
+      let last = -1;
+      for (let k = 0; k < count; k++) {
+        if (cells[index(k)] !== WALL || low[index(k)] > isLow) continue;
+        if (last >= 0 && lines[k] - lines[last + 1] <= LIMITS.wall[1]) for (let g = last + 1; g < k; g++) if (cells[index(g)] < 0) out.push(index(g));
+        last = k;
       }
-      last = k;
-    }
-    return out;
-  };
-  const both = (isEnd: (cell: number) => boolean, pair: (a: number, b: number) => boolean): [Set<number>, Set<number>] => {
-    const rows = new Set<number>(), columns = new Set<number>();
-    for (let j = 0; j < ny; j++) for (const k of fill(xs, nx, i => j * nx + i, isEnd, pair)) rows.add(k);
-    for (let i = 0; i < nx; i++) for (const k of fill(ys, ny, j => j * nx + i, isEnd, pair)) columns.add(k);
-    return [rows, columns];
-  };
-  const indoor = plan.rooms.map(r => !isOutdoor(r.use));
-  const [rows, columns] = both(c => c >= 0, (a, b) => indoor[a] || indoor[b]);
-  for (const k of [...rows, ...columns]) { cells[k] = WALL; low[k] = 0; }
-  // the crossing where four such walls meet
-  const [left, up] = both(c => c === WALL, () => true);
-  for (const k of left) if (up.has(k)) cells[k] = WALL;
+      return out;
+    };
+    const across = new Set(ys.slice(1).flatMap((_, j) => between(xs, nx, i => j * nx + i)));
+    for (const k of xs.slice(1).flatMap((_, i) => between(ys, ny, j => j * nx + i))) if (across.has(k)) { cells[k] = WALL; low[k] = isLow; }
+  }
 }
 
 /** The empty grid that a few rectangles make, for combining shapes. */
@@ -188,6 +194,12 @@ export function seatOpening(layout: Layout, from: Point, to: Point): Seat | Seat
     axis, faceA: across[run[0]], faceB: across[run[1] + 1], s0, s1,
     sideA: widest(sidesA), sideB: widest(sidesB), halfOutside: mixed(sidesA) || mixed(sidesB),
   };
+}
+
+/** Does an opening sit in a wall that only a yard makes? */
+export function inYardWall({ xs, ys, nx, low }: Layout, { axis, faceA, s0 }: Seat): boolean {
+  const [x, y] = axis === 'x' ? [s0, faceA] : [faceA, s0];
+  return low[stepAt(ys, y) * nx + stepAt(xs, x)] === 1;
 }
 
 /** Cells merged into rectangles: runs along x first, then equal runs below each other. */

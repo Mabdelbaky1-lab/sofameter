@@ -2,11 +2,12 @@
 //
 // It never throws. A door that does not sit on a wall is left out, so a drawing with problems can still be shown;
 // checkPlan() is what tells people about them.
-import type { Plan, PlanDoor, Point, Rect, Side } from './types.ts';
+import type { Plan, PlanDoor, Point, Rect, RoomUse, Side } from './types.ts';
 import { hasWalls, isOutdoor } from './types.ts';
-import { NOTHING, WALL, layoutOf, mergeCells, seatOpening, stepAt, traceCells, type Layout, type Seat } from './layout.ts';
+import { NOTHING, WALL, inYardWall, layoutOf, mergeCells, seatOpening, stepAt, traceCells, type Layout, type Seat } from './layout.ts';
 import { edgesOf, insideOutline, inwardOf, largestRects, outlineArea, outlineBounds, runsAlongX, type Edge } from './outline.ts';
-import { fixtureNames, roomName, type Lang } from './words.ts';
+import { entryDoors } from './entry.ts';
+import { fixtureNames, openingNames, roomName, type Lang } from './words.ts';
 import type { Block, Door, Fixture, Home, Landing, Names, Rail, Room, Vec2, WallFace, WallOpening, Window } from './home.ts';
 
 /** Heights and sizes that are the same in every home, in centimetres. They are not part of the plan. */
@@ -18,6 +19,7 @@ export const BUILD = {
   wideDoor: 120,                // a door on hinges from this width on gets two leaves
   landing: 130,                 // depth of the floor in front of an outside door
   yardWall: 240,                // height of the wall around a courtyard, if the plan gives none
+  aboveGate: 10,                // how much of that wall stays above a gate
   landingMargin: 35,            // how much wider than the door it is, on each side
   fixtureHeights: { toilet: 42, basin: 85, 'kitchen-sink': 90, shower: 6, bathtub: 56 },
 } as const;
@@ -36,6 +38,13 @@ const point = ([x, y]: Point): Vec2 => [m(x), m(y)];
 const rect = ([x0, y0, x1, y1]: Rect): Rect => [m(x0), m(y0), m(x1), m(y1)];
 const both = (make: (lang: Lang) => string): Names => ({ en: make('en'), ar: make('ar') });
 
+/** How high the walls are in the whole home, in centimetres: those of the house as high as its highest room, those around a yard no higher than that. */
+export function wallHeights(plan: Plan): { house: number; yard: number } {
+  const indoors = plan.rooms.filter(r => !isOutdoor(r.use)), yards = plan.rooms.filter(r => r.use === 'courtyard');
+  const house = indoors.length ? Math.max(...indoors.map(r => r.ceiling ?? plan.ceiling)) : plan.ceiling;
+  return { house, yard: Math.min(house, Math.max(0, ...yards.map(r => r.ceiling ?? BUILD.yardWall))) };
+}
+
 interface Opening { id: string; type: 'door' | 'window'; seat: Seat; z0: number; z1: number }
 
 function derive(plan: Plan): Home {
@@ -50,14 +59,13 @@ function derive(plan: Plan): Home {
   for (const d of plan.doors) take(d.id, 'door', d.from, d.to, 0, d.height);
   for (const w of plan.windows) take(w.id, 'window', w.from, w.to, w.sill, w.top);
 
-  const indoorCeilings = plan.rooms.filter(r => !isOutdoor(r.use)).map(r => r.ceiling ?? plan.ceiling);
-  const height = indoorCeilings.length ? Math.max(...indoorCeilings) : plan.ceiling;
-
-  const rooms = plan.rooms.map((_, i) => deriveRoom(plan, layout, i, openings));
-  const doors = plan.doors.flatMap(d => { const seat = seats.get(d.id); return seat ? [deriveDoor(plan, d, seat)] : []; });
+  const heights = wallHeights(plan);
+  const rooms = plan.rooms.map((_, i) => deriveRoom(plan, layout, i, openings, heights));
+  const names = { en: openingNames(plan, 'en'), ar: openingNames(plan, 'ar') };
+  const doors = plan.doors.flatMap(d => { const seat = seats.get(d.id); return seat ? [deriveDoor(plan, d, seat, names)] : []; });
   const windows = plan.windows.flatMap(w => {
     const seat = seats.get(w.id);
-    return seat ? [{ ...opened(plan, w.id, seat, 'window'), sill: m(w.sill), head: m(w.top) } satisfies Window] : [];
+    return seat ? [{ ...opened(plan, w.id, seat, names), sill: m(w.sill), head: m(w.top) } satisfies Window] : [];
   });
   const fixtures = plan.fixtures.map((f): Fixture => {
     const r: Rect = [f.corner[0], f.corner[1], f.corner[0] + f.size[0], f.corner[1] + f.size[1]];
@@ -68,16 +76,14 @@ function derive(plan: Plan): Home {
   // wall bodies: full-height walls without the openings, plus the pieces above and below the openings
   const inOpening = markOpenings(layout, openings);
   const doorCells = markOpenings(layout, openings.filter(o => o.type === 'door'));
-  const yardHeight = Math.min(height, Math.max(0, ...plan.rooms.filter(r => r.use === 'courtyard').map(r => r.ceiling ?? BUILD.yardWall)));
   const yard = mergeCells(layout, k => layout.cells[k] === WALL && layout.low[k] === 1 && !inOpening[k]).map(rect);
-  const isLow = (seat: Seat) => layout.low[stepAt(layout.ys, seat.axis === 'x' ? seat.faceA : seat.s0) * layout.nx + stepAt(layout.xs, seat.axis === 'x' ? seat.s0 : seat.faceA)] === 1;
   const rings = traceCells(layout, k => layout.cells[k] === WALL && layout.low[k] === 0 && !inOpening[k])
     .map(r => ({ exterior: r.exterior.map(point), holes: r.holes.map(h => h.map(point)) }));
   const solids = mergeCells(layout, k => layout.cells[k] === WALL && !doorCells[k]).map(rect);
   const blocks: Block[] = [];
   for (const o of openings) {
     const body = rect(seatRect(o.seat));
-    const top = isLow(o.seat) ? yardHeight : height;
+    const top = inYardWall(layout, o.seat) ? heights.yard : heights.house;
     if (o.z1 < top) blocks.push({ id: `${o.id}.lintel`, kind: 'lintel', rect: body, z0: m(o.z1), z1: m(top) });
     if (o.type === 'window' && o.z0 > 0) blocks.push({ id: `${o.id}.sill`, kind: 'sill', rect: body, z0: 0, z1: m(o.z0) });
     if (o.type === 'door') blocks.push({ id: `${o.id}.threshold`, kind: 'threshold', rect: body, z0: -m(BUILD.threshold), z1: 0 });
@@ -99,7 +105,7 @@ function derive(plan: Plan): Home {
 
   return {
     name: plan.name, ceiling: m(plan.ceiling), rooms, doors, windows, fixtures,
-    structure: { height: m(height), rings, blocks, solids, yard, yardHeight: m(yardHeight) },
+    structure: { height: m(heights.house), rings, blocks, solids, yard, yardHeight: m(heights.yard) },
     landings,
     start: deriveStart(plan, layout, seats),
     bounds,
@@ -125,31 +131,46 @@ function markOpenings(layout: Layout, openings: Opening[]): Uint8Array {
   return marks;
 }
 
-/** What lies just outside a side of a room, piece by piece, measured from the start of the side. */
-function beyond(layout: Layout, edge: Edge): { t0: number; t1: number; cell: number }[] {
-  const { xs, ys, nx, ny, cells } = layout;
+/** What lies just outside a side of a room, measured from the start of the side. `low`: a wall that only a yard makes. */
+interface Beyond { t0: number; t1: number; cell: number; low: boolean }
+
+function beyond(layout: Layout, edge: Edge): Beyond[] {
+  const { xs, ys, nx, ny, cells, low } = layout;
   const alongX = edge.dx !== 0;
   const lines = alongX ? xs : ys;
   // the wall is north of a room at smaller y, south of it at larger y, and so on
   const out = edge.side === 'north' || edge.side === 'west' ? edge.line - 1 : edge.line;
   const across = stepAt(alongX ? ys : xs, out);
-  const pieces: { t0: number; t1: number; cell: number }[] = [];
+  const pieces: Beyond[] = [];
   for (let k = stepAt(lines, edge.lo); k >= 0 && k + 1 < lines.length && lines[k] < edge.hi; k++) {
-    const cell = across < 0 || (alongX ? across >= ny : across >= nx) ? NOTHING : alongX ? cells[across * nx + k] : cells[k * nx + across];
+    const at = alongX ? across * nx + k : k * nx + across, outside = across < 0 || (alongX ? across >= ny : across >= nx);
     const forward = edge.dx + edge.dy > 0;
     const t0 = forward ? lines[k] - edge.lo : edge.hi - lines[k + 1], t1 = forward ? lines[k + 1] - edge.lo : edge.hi - lines[k];
-    pieces.push({ t0, t1, cell });
+    pieces.push({ t0, t1, cell: outside ? NOTHING : cells[at], low: !outside && cells[at] === WALL && low[at] === 1 });
   }
   pieces.sort((p, q) => p.t0 - q.t0);
   // merge neighbours that show the same thing
-  return pieces.reduce<typeof pieces>((list, p) => {
+  return pieces.reduce<Beyond[]>((list, p) => {
     const last = list[list.length - 1];
-    if (last && last.cell === p.cell && last.t1 === p.t0) last.t1 = p.t1; else list.push({ ...p });
+    if (last && last.cell === p.cell && last.low === p.low && last.t1 === p.t0) last.t1 = p.t1; else list.push({ ...p });
     return list;
   }, []);
 }
 
-function deriveRoom(plan: Plan, layout: Layout, index: number, openings: Opening[]): Room {
+/** The walls along a side. A yard may stand partly beside the house and partly beside its own low wall: every height is a wall of its own. */
+function wallsAlong(around: Beyond[], length: number): { t0: number; t1: number; low: boolean; spans: [number, number][] }[] {
+  const walls: ReturnType<typeof wallsAlong> = [];
+  for (const { t0, t1, cell, low } of around) {
+    if (cell !== WALL) continue;
+    const last = walls[walls.length - 1];
+    if (last?.low === low) { last.spans.push([t0, t1]); continue; }
+    if (last) last.t1 = t0;
+    walls.push({ t0: last ? t0 : 0, t1: length, low, spans: [[t0, t1]] });
+  }
+  return walls;
+}
+
+function deriveRoom(plan: Plan, layout: Layout, index: number, openings: Opening[], heights: { house: number; yard: number }): Room {
   const source = plan.rooms[index], corners = layout.outlines[index];
   const outdoor = isOutdoor(source.use);
   const ceiling = outdoor ? null : source.ceiling ?? plan.ceiling;
@@ -158,22 +179,26 @@ function deriveRoom(plan: Plan, layout: Layout, index: number, openings: Opening
   const edges = edgesOf(corners);
   const count: Partial<Record<Side, number>> = {};
   const nameOf = (side: Side): string => { const n = (count[side] = (count[side] ?? 0) + 1); return n === 1 ? side : `${side}-${n}`; };
+  const names = edges.map(e => nameOf(e.side));
 
   const walls: WallFace[] = [], rails: Rail[] = [];
   for (const edge of edges) {
-    const name = nameOf(edge.side);
+    const name = names[edge.index];
     const around = beyond(layout, edge);
     if (!hasWalls(source.use)) {
       around.filter(p => p.cell === NOTHING).forEach((p, k) => rails.push(deriveRail(source.id, source.use === 'balcony', name, k, edge, p.t0, p.t1)));
       continue;
     }
-    const spans = around.filter(p => p.cell === WALL).map(p => [m(p.t0), m(p.t1)] as [number, number]);
-    if (!spans.length) continue;
-    walls.push({
-      id: `${source.id}.wall.${name}`, room: source.id, side: edge.side, edge: edge.index,
-      a: point(edge.a), b: point(edge.b), length: m(edge.length), height: m(ceiling ?? (around.some(p => p.cell === WALL && !lowBeside(layout, edge, p.t0)) ? plan.ceiling : source.ceiling ?? BUILD.yardWall)), inward: [...inwardOf[edge.side]] as Vec2,
-      spans, openings: openings.flatMap(o => onFace(o, edge)).sort((p, q) => p.s0 - q.s0),
-    });
+    const parts = wallsAlong(around, edge.length), longest = Math.max(...parts.map(p => p.t1 - p.t0));
+    // the longest part keeps the plain name; the others are counted after all sides, so that no other wall gets a new name because of them
+    const main = parts.find(p => p.t1 - p.t0 === longest), at = (t: number): Point => [edge.a[0] + edge.dx * t, edge.a[1] + edge.dy * t];
+    for (const part of parts) {
+      walls.push({
+        id: `${source.id}.wall.${part === main ? name : nameOf(edge.side)}`, room: source.id, side: edge.side, edge: edge.index,
+        a: point(at(part.t0)), b: point(at(part.t1)), length: m(part.t1 - part.t0), height: m(ceiling ?? (part.low ? heights.yard : heights.house)), inward: [...inwardOf[edge.side]] as Vec2,
+        spans: part.spans.map(([t0, t1]) => [m(t0 - part.t0), m(t1 - part.t0)]), openings: openings.flatMap(o => onFace(o, edge, part.t0, part.t1)).sort((p, q) => p.s0 - q.s0),
+      });
+    }
   }
   return {
     id: source.id, use: source.use, names: both(l => roomName(plan, source.id, l)), outdoor,
@@ -184,26 +209,19 @@ function deriveRoom(plan: Plan, layout: Layout, index: number, openings: Opening
   };
 }
 
-/** Is the wall beside this side of a room one of the low ones around a courtyard? */
-function lowBeside(layout: Layout, edge: Edge, t: number): boolean {
-  const alongX = edge.dx !== 0, forward = edge.dx + edge.dy > 0, out = edge.side === 'north' || edge.side === 'west' ? edge.line - 1 : edge.line;
-  const s = forward ? edge.lo + t : edge.hi - t - 1, i = stepAt(layout.xs, alongX ? s : out), j = stepAt(layout.ys, alongX ? out : s);
-  return i >= 0 && j >= 0 && layout.low[j * layout.nx + i] === 1;
-}
-
 const size = (r: Rect): number => (r[2] - r[0]) * (r[3] - r[1]);
 
-/** The part of an opening that shows on one side of a room, if any. */
-function onFace(o: Opening, edge: Edge): WallOpening[] {
+/** The part of an opening that shows between two places of a side of a room, if any. */
+function onFace(o: Opening, edge: Edge, t0: number, t1: number): WallOpening[] {
   const { seat } = o;
   const alongX = edge.dx !== 0;
   if ((seat.axis === 'x') !== alongX) return [];
   // the room lies beyond faceB when this is its north or west wall
   const face = edge.side === 'north' || edge.side === 'west' ? seat.faceB : seat.faceA;
-  if (face !== edge.line || seat.s1 <= edge.lo || seat.s0 >= edge.hi) return [];
+  if (face !== edge.line) return [];
   const forward = edge.dx + edge.dy > 0;
-  const lo = Math.max(seat.s0, edge.lo), hi = Math.min(seat.s1, edge.hi);
-  return [{ id: o.id, type: o.type, s0: m(forward ? lo - edge.lo : edge.hi - hi), s1: m(forward ? hi - edge.lo : edge.hi - lo), z0: m(o.z0), z1: m(o.z1) }];
+  const s0 = Math.max(forward ? seat.s0 - edge.lo : edge.hi - seat.s1, t0), s1 = Math.min(forward ? seat.s1 - edge.lo : edge.hi - seat.s0, t1);
+  return s0 < s1 ? [{ id: o.id, type: o.type, s0: m(s0 - t0), s1: m(s1 - t0), z0: m(o.z0), z1: m(o.z1) }] : [];
 }
 
 /** A strip just outside the edge of a balcony. It is a little longer than the edge, so that corners close. */
@@ -220,29 +238,18 @@ function deriveRail(room: string, visible: boolean, side: string, k: number, edg
   return { id: `${room}.rail.${side}${k ? `.${k + 1}` : ''}`, rect: rect(box), height: m(BUILD.railing), visible };
 }
 
-function opened(plan: Plan, id: string, seat: Seat, what: 'door' | 'window') {
+type OpeningNames = Record<Lang, Map<string, string>>;
+
+function opened(plan: Plan, id: string, seat: Seat, names: OpeningNames) {
   const rooms: [string | null, string | null] = [seat.sideA >= 0 ? plan.rooms[seat.sideA].id : null, seat.sideB >= 0 ? plan.rooms[seat.sideB].id : null];
   return {
     id, axis: seat.axis, faceA: m(seat.faceA), faceB: m(seat.faceB), s0: m(seat.s0), s1: m(seat.s1), width: m(seat.s1 - seat.s0), rooms,
-    names: both(l => openingName(plan, rooms, what, l)),
+    names: both(l => names[l].get(id)!),
   };
 }
 
-/** "Bedroom 1 door", "Front door", "Kitchen window": short names for buttons and prompts. */
-function openingName(plan: Plan, rooms: [string | null, string | null], what: 'door' | 'window', lang: Lang): string {
-  const known = rooms.filter((r): r is string => r !== null);
-  if (what === 'door' && known.length < 2) return known.some(id => plan.rooms.find(r => r.id === id)!.use === 'courtyard') ? (lang === 'ar' ? 'باب الحوش' : 'Courtyard gate') : lang === 'ar' ? 'الباب الخارجي' : 'Outside door';
-  // name the door after the more private room: nobody says "the hallway door"
-  const rank = (id: string) => { const use = plan.rooms.find(r => r.id === id)!.use; return use === 'hall' ? 0 : use === 'living' ? 1 : isOutdoor(use) ? (what === 'door' ? 3 : -1) : 2; };
-  const main = known.sort((a, b) => rank(b) - rank(a))[0];
-  if (!main) return lang === 'ar' ? 'نافذة' : 'Window';
-  const name = roomName(plan, main, lang);
-  if (lang === 'ar') return `${what === 'door' ? 'باب' : 'نافذة'} ${name}`;
-  return `${name} ${what}`;
-}
-
-function deriveDoor(plan: Plan, d: PlanDoor, seat: Seat): Door {
-  const base = opened(plan, d.id, seat, 'door');
+function deriveDoor(plan: Plan, d: PlanDoor, seat: Seat, names: OpeningNames): Door {
+  const base = opened(plan, d.id, seat, names);
   // A direction along the wall means nothing. Then the door opens into a room, away from the outside.
   const fits = runsAlongX(d.opens) === (seat.axis === 'x');
   const swingTo = fits ? (d.opens === 'south' || d.opens === 'east' ? 1 : -1) : seat.sideB >= 0 ? 1 : -1;
@@ -286,8 +293,9 @@ function deriveLanding(layout: Layout, id: string, seat: Seat): Landing {
 function deriveStart(plan: Plan, layout: Layout, seats: Map<string, Seat>): Home['start'] {
   const inRoom = (x: number, y: number) => plan.rooms.some((_, i) => insideOutline(x + 0.5, y + 0.5, layout.outlines[i]));
   if (plan.start && inRoom(plan.start.at[0], plan.start.at[1])) return { position: point(plan.start.at), yaw: -plan.start.look || 0 };
-  // just inside the first outside door, looking into the home
-  for (const d of plan.doors) {
+  // just inside the front door, otherwise inside the first door that leads outside, looking into the home
+  const front = entryDoors(plan).find(e => e.kind === 'front')?.id;
+  for (const d of [...plan.doors.filter(d => d.id === front), ...plan.doors]) {
     const seat = seats.get(d.id);
     if (!seat || (seat.sideA === NOTHING) === (seat.sideB === NOTHING)) continue;
     const intoB = seat.sideA === NOTHING, along = Math.round((seat.s0 + seat.s1) / 2), across = intoB ? seat.faceB + 60 : seat.faceA - 60;

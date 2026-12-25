@@ -17,7 +17,7 @@ export interface WallOpening {
   z1: number;
 }
 
-/** One side of a room, seen from inside the room. */
+/** One side of a room, seen from inside the room. Where a yard goes past the house, a side is several walls: each one has one height. */
 export interface WallFace {
   /** Stable name such as "living.wall.north" or "living.wall.north-2"; paint is stored under it. */
   id: string;

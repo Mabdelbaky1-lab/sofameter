@@ -3,6 +3,7 @@
 import type { Issue, IssueCode, Plan, PlanCheck, PlanDoor, PlanFixture, PlanRoom, PlanStart, PlanWindow, Point } from './types.ts';
 import { DOOR_KINDS, FIXTURE_KINDS, LIMITS, PLAN_FORMAT, PLAN_VERSION, ROOM_USES, SIDES } from './types.ts';
 import { cleanOutline, samePoint } from './outline.ts';
+import { withMarks } from './sides.ts';
 
 export interface ReadResult {
   /** The plan, or null when something in the file cannot be read. Check it with checkPlan() before using it. */
@@ -28,7 +29,6 @@ const shown = (v: unknown): string => {
 /** Plain, short, single-line text: no control characters and no characters that turn the writing direction around. */
 export function cleanText(text: string, max: number = LIMITS.nameLength): string {
   const plain = text.slice(0, 4000).normalize('NFC')
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
     .replace(/[\u202a-\u202e\u2066-\u2069\ufeff\ufff9-\ufffb]/g, '')
     .replace(/\s+/g, ' ')
@@ -167,8 +167,8 @@ function readRoom(r: Reader, o: Obj, path: string): PlanRoom {
     const drawn = corners.map((c, i) => r.point(c, `${path}.corners[${i}]`));
     room.corners = cleanOutline(drawn);
     const typed = readTyped(field(o, 'typed'), drawn, room.corners);
-    if (typed.sides.length) room.typed = typed.sides;
     if (typed.lost) r.add('typed-lost', `${path}.typed`, undefined, 'warning');
+    return withMarks(room, typed.sides);
   }
   return room;
 }
@@ -177,7 +177,7 @@ function readRoom(r: Reader, o: Obj, path: string): PlanRoom {
 function readTyped(v: unknown, drawn: Point[], clean: Point[]): { sides: number[]; lost: boolean } {
   if (v === undefined) return { sides: [], lost: false };
   if (!Array.isArray(v) || drawn.length !== clean.length || !drawn.every((c, i) => samePoint(c, clean[i]))) return { sides: [], lost: true };
-  const sides = [...new Set(v)].filter((i): i is number => Number.isInteger(i) && i >= 0 && i < clean.length).sort((a, b) => a - b);
+  const sides = [...new Set(v)].filter((i): i is number => Number.isInteger(i) && i >= 0 && i < clean.length);
   return { sides, lost: sides.length !== v.length };
 }
 

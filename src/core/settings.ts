@@ -28,7 +28,7 @@ function usual(): Settings {
   const phone = window.matchMedia('(pointer: coarse)').matches;
   const lang: Lang = (navigator.languages ?? [navigator.language]).find(l => /^(ar|en)\b/.test(l))?.startsWith('ar') ? 'ar' : 'en';
   return {
-    lang, quality: phone ? 'medium' : 'high', labels: true, walls: 'full', lastHome: null, units: 'm', step: 0, rate: false, map: true,
+    lang, quality: phone ? 'medium' : 'high', labels: true, walls: 'low', lastHome: null, units: 'm', step: 0, rate: false, map: true,
     walk: { way: 'click', eye: 160, speed: 1, look: 1, steps: false, body: 23 }, favourites: { items: [], materials: [] }, colours: [],
   };
 }

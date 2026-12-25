@@ -1,0 +1,48 @@
+{
+  "format": "home-plan",
+  "version": 1,
+  "unit": "cm",
+  "name": "شقة مدخلها بزاوية",
+  "ceiling": 300,
+  "walls": { "outer": 20, "inner": 15 },
+  "rooms": [
+    { "id": "majlis", "use": "guest", "corners": [[0, 0], [430, 0], [430, 480], [0, 480]], "typed": [0, 1] },
+    { "id": "living", "use": "living", "corners": [[445, 0], [840, 0], [840, 480], [445, 480]], "typed": [0] },
+    { "id": "kids", "use": "kids", "corners": [[855, 0], [1180, 0], [1180, 480], [855, 480]], "typed": [0, 1] },
+    { "id": "hall", "use": "entrance", "corners": [[300, 495], [1180, 495], [1180, 625], [430, 625], [430, 960], [300, 960]], "typed": [1, 3, 4] },
+    { "id": "kitchen", "use": "kitchen", "corners": [[0, 495], [285, 495], [285, 960], [0, 960]], "typed": [0, 1] },
+    { "id": "bathroom", "use": "bathroom", "corners": [[445, 640], [625, 640], [625, 960], [445, 960]], "ceiling": 260, "typed": [0] },
+    { "id": "bedroom", "use": "bedroom", "corners": [[640, 640], [1000, 640], [1000, 960], [640, 960]], "typed": [0, 1] },
+    { "id": "storage", "use": "storage", "corners": [[1015, 640], [1180, 640], [1180, 960], [1015, 960]] }
+  ],
+  "doors": [
+    { "id": "front", "kind": "swing", "from": [320, 960], "to": [415, 960], "height": 215, "hinge": "from", "opens": "north", "clearWidth": 88 },
+    { "id": "majlis-door", "kind": "swing", "from": [312, 480], "to": [422, 480], "height": 220, "hinge": "from", "opens": "north" },
+    { "id": "living-door", "kind": "open", "from": [560, 480], "to": [720, 480], "height": 240 },
+    { "id": "kids-door", "kind": "swing", "from": [900, 480], "to": [985, 480], "height": 210, "hinge": "from", "opens": "north" },
+    { "id": "kitchen-door", "kind": "swing", "from": [285, 560], "to": [285, 645], "height": 210, "hinge": "from", "opens": "west", "clearWidth": 78 },
+    { "id": "bathroom-door", "kind": "swing", "from": [540, 625], "to": [460, 625], "height": 200, "hinge": "from", "opens": "south" },
+    { "id": "bedroom-door", "kind": "swing", "from": [700, 625], "to": [790, 625], "height": 210, "hinge": "from", "opens": "south" },
+    { "id": "storage-door", "kind": "swing", "from": [1040, 625], "to": [1115, 625], "height": 200, "hinge": "from", "opens": "north" }
+  ],
+  "windows": [
+    { "id": "majlis-window", "from": [115, 0], "to": [315, 0], "sill": 90, "top": 220 },
+    { "id": "living-window", "from": [545, 0], "to": [745, 0], "sill": 90, "top": 220 },
+    { "id": "kids-window", "from": [940, 0], "to": [1090, 0], "sill": 90, "top": 220 },
+    { "id": "kitchen-window", "from": [0, 690], "to": [0, 810], "sill": 105, "top": 220 },
+    { "id": "bathroom-window", "from": [500, 960], "to": [560, 960], "sill": 170, "top": 230 },
+    { "id": "bedroom-window", "from": [740, 960], "to": [900, 960], "sill": 90, "top": 220 }
+  ],
+  "fixtures": [
+    { "id": "sink", "kind": "kitchen-sink", "corner": [0, 700], "size": [60, 100], "back": "west" },
+    { "id": "toilet", "kind": "toilet", "corner": [557, 740], "size": [68, 40], "back": "east" },
+    { "id": "basin", "kind": "basin", "corner": [445, 730], "size": [48, 60], "back": "west" },
+    { "id": "shower", "kind": "shower", "corner": [445, 870], "size": [90, 90], "back": "south" }
+  ],
+  "checks": [
+    { "id": "wall-to-wall", "from": [0, 240], "to": [1180, 240], "cm": 1183 }
+  ],
+  "designs": [
+    { "light": "day", "furniture": [] }
+  ]
+}

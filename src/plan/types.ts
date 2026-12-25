@@ -109,7 +109,7 @@ export interface Plan {
   windows: PlanWindow[];
   fixtures: PlanFixture[];
   checks?: PlanCheck[];
-  /** Where the walk starts. Without it, the walk starts just inside the first outside door. */
+  /** Where the walk starts. Without it, the walk starts just inside the front door. */
   start?: PlanStart;
 }
 
@@ -174,7 +174,7 @@ export type IssueCode =
   | 'wall-thin' | 'home-large' | 'room-closed' | 'outdoor-open'
   // doors and windows
   | 'opening-slanted' | 'opening-off-wall' | 'opening-past-end' | 'opening-width' | 'openings-overlap'
-  | 'opening-high' | 'window-flat' | 'window-inside' | 'door-direction' | 'clear-wide'
+  | 'opening-high' | 'opening-over-yard' | 'window-flat' | 'window-inside' | 'door-direction' | 'clear-wide'
   // typed sizes and long sizes
   | 'typed-lost' | 'clear-lost' | 'check-off'
   // fixtures and start

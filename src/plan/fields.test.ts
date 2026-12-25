@@ -5,9 +5,10 @@ import { checkPlan, hasErrors } from './check.ts';
 import { setDoor } from './edit.ts';
 import { explain } from './messages.ts';
 import { readPlan } from './read.ts';
-import { dice, randomHome } from './testing.ts';
+import { box, dice, door, plan as draw, randomHome, room } from './testing.ts';
 import { openingFor, typedSizes, widenDoor } from './typed.ts';
-import type { Plan } from './types.ts';
+import type { Plan, PlanDoor } from './types.ts';
+import { LIMITS } from './types.ts';
 
 const home = (more: Record<string, unknown> = {}, room: Record<string, unknown> = {}, door: Record<string, unknown> = {}) => ({
   format: 'home-plan', version: 1, name: '', ceiling: 270, walls: { outer: 20, inner: 10 },
@@ -39,6 +40,11 @@ test('marks that do not fit the outline are left out, and the file still opens',
   }
 });
 
+test('opposite sides of a rectangle are one size: in a file the mark may stand at either of them', () => {
+  const marks = (typed: number[]) => { const { plan, issues } = readPlan(home({}, { typed })); assert.deepEqual(issues, []); return plan!.rooms[0].typed; };
+  assert.deepEqual([marks([2]), marks([3, 0]), marks([0, 2]), marks([])], [[0], [0, 1], [0], undefined]);
+});
+
 test('a clear width cannot be wider than its door', () => {
   const good = read(home({}, {}, { clearWidth: 84 }));
   const plan = setDoor(good, 'd', { clearWidth: 84 }).plan, wide = { ...plan, doors: plan.doors.map(d => (d.id === 'd' ? { ...d, clearWidth: 120 } : d)) }, issues = checkPlan(wide);
@@ -53,9 +59,10 @@ test('a clear width cannot be wider than its door', () => {
 test('a saved plan always opens: a wrong clear width or long size is left out with a sentence', () => {
   const long = { from: [0, 200], to: [800, 200], cm: 803 };
   const wrong: [Record<string, unknown>, Record<string, unknown>, string][] = [
-    [{}, { clearWidth: 120 }, 'clear-lost'], [{}, { clearWidth: 84.5 }, 'clear-lost'], [{}, { clearWidth: '84' }, 'clear-lost'], [{}, { clearWidth: 3 }, 'clear-lost'],
+    [{}, { clearWidth: 120 }, 'clear-lost'], [{}, { clearWidth: 120, from: [100, 0], to: [195, 0], opens: 'south' }, 'clear-lost'], [{}, { clearWidth: 84.5 }, 'clear-lost'], [{}, { clearWidth: '84' }, 'clear-lost'], [{}, { clearWidth: 3 }, 'clear-lost'],
     [{ checks: 'long' }, {}, 'check-off'], [{ checks: [7] }, {}, 'check-off'], [{ checks: [{ ...long, cm: 0 }] }, {}, 'check-off'], [{ checks: [{ ...long, to: [800] }] }, {}, 'check-off'],
     [{ checks: [long, { ...long, from: null }] }, {}, 'check-off'], [{ checks: Array(41).fill(long) }, {}, 'check-off'],
+    [{ checks: [{ ...long, from: [0, 200.5] }] }, {}, 'check-off'], [{ checks: [{ ...long, from: [-10001, 200] }] }, {}, 'check-off'], [{ checks: [{ ...long, cm: 6001 }] }, {}, 'check-off'],
   ];
   for (const [more, door, code] of wrong) {
     const { plan, issues } = readPlan(home(more, {}, door));
@@ -65,6 +72,8 @@ test('a saved plan always opens: a wrong clear width or long size is left out wi
     for (const lang of ['en', 'ar'] as const) assert.ok(explain(issues[0], plan, lang).length > 20);
   }
   assert.equal(readPlan(home({ checks: [long, { ...long, from: null }] })).plan!.checks!.length, 1);
+  assert.deepEqual([30, 6000].map(cm => readPlan(home({ checks: [{ ...long, cm }] })).issues), [[], []], 'the shortest and the longest one');
+  assert.equal(readPlan(home({ checks: Array(40).fill(long) })).plan!.checks!.length, 40);
 });
 
 test('a door that is wider than its opening: the opening grows around the same place, and only that', () => {
@@ -83,6 +92,18 @@ test('a door that is wider than its opening: the opening grows around the same p
   // the wall is too short
   assert.equal(widenDoor(plan, 'd', 390), null);
   assert.equal(widenDoor(plan, 'nobody', 97), null);
+});
+
+test('a door never moves to another wall to become wider, and never gets wider than a door may be', () => {
+  // a cupboard of 60 cm between two rooms, so that its other walls are near
+  const cupboard = (...doors: PlanDoor[]) => draw({ rooms: [room('left', box(-310, 0, -10, 300)), room('cupboard', box(0, 0, 60, 300)), room('right', box(70, 0, 800, 300))], doors });
+  const between = cupboard(door('d', [0, 100], [0, 180]), door('above', [0, 0], [0, 95]), door('below', [0, 185], [0, 300]));
+  assert.equal(widenDoor(between, 'd', 90), null, 'the wall opposite is free');
+  const end = cupboard(door('d', [5, 0], [55, 0]));
+  assert.equal(widenDoor(end, 'd', 90), null, 'the wall around the corner is free');
+  assert.equal(widenDoor(cupboard(door('d', [400, 100], [400, 180])), 'd', 90), null, 'a door that is on no wall');
+  const wide = cupboard(door('d', [300, 0], [500, 0], { kind: 'open' })), width = (cm: number) => { const d = widenDoor(wide, 'd', cm)?.plan.doors[0]; return d ? d.to[0] - d.from[0] : null; };
+  assert.deepEqual([width(LIMITS.doorWidth[1]), width(LIMITS.doorWidth[1] + 1)], [600, null]);
 });
 
 test('200 random homes: a widened door is right, contains the old one and changes no room', () => {

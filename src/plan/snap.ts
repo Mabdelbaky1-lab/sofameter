@@ -1,10 +1,12 @@
 // Helpers for a pointer on the drawing: what is under it, where a door would go, which size snaps where.
 import type { Plan, Point, Rect } from './types.ts';
 import { hasWalls, isOutdoor } from './types.ts';
+import { freeSeats } from './carry.ts';
 import { fixtureRect } from './check.ts';
+import type { Spot } from './edit.ts';
 import { layoutOf, seatOpening, type Seat } from './layout.ts';
 import { edgesOf, insideOutline, outlineBounds, runsAlongX } from './outline.ts';
-import { freeSeats, type Spot } from './edit.ts';
+import { heldBy } from './sides.ts';
 
 export type Picked =
   | { kind: 'door' | 'window' | 'fixture' | 'room'; id: string }
@@ -116,10 +118,10 @@ export function snapMove(plan: Plan, id: string, dx: number, dy: number, options
   return [along(0, dx), along(1, dy)];
 }
 
-/** The shift for one side of a room that is being dragged. */
+/** The shift for one side of a room that is being dragged. None for a wall that a typed size holds. */
 export function snapWall(plan: Plan, id: string, edge: number, by: number, options: SnapOptions = {}): number {
   const room = plan.rooms.find(r => r.id === id), e = room && edgesOf(room.corners)[edge];
-  if (!room || !e) return 0;
+  if (!room || !e || heldBy(plan, id, edge).length) return 0;
   const high = e.side === 'east' || e.side === 'south';
   const found = attractor(plan, runsAlongX(e.side) ? 1 : 0, high, e.line + by, [e.lo, e.hi], { ...options, ignore: id, outdoor: isOutdoor(room.use) });
   return found !== null ? Math.round(found - e.line) : onGrid(e.line + by, options.grid ?? 10) - e.line;

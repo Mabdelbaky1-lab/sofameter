@@ -5,7 +5,7 @@ import {
   rectCorners, remove, reshapeRoom, roomAt, resizeRoom, setDoor, setHome, setRoom, setStart, snapMove, snapRect, snapWall, turnFixture, wallSpot,
   type Plan, type Point,
 } from './index.ts';
-import { box, dice, door, fixture, plan, randomHome, room, twoRooms, window } from './testing.ts';
+import { box, dice, door, fixture, plan, randomHome, realHomes, room, twoRooms, window } from './testing.ts';
 
 const corners = (p: Plan, id: string) => p.rooms.find(r => r.id === id)!.corners;
 const sizeOf = (p: Plan, id: string): Point => { const xs = corners(p, id).map(c => c[0]), ys = corners(p, id).map(c => c[1]); return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
@@ -150,6 +150,7 @@ test('the pointer finds a place for a door or window on the nearest wall', () =>
   const base = flat();
   const spot = wallSpot(base, [420, 306], 90)!;
   assert.deepEqual([spot.from, spot.to, spot.rooms], [[375, 310], [465, 310], ['b', 'hall']]);
+  assert.deepEqual([wallSpot(base, [100, 306], 90)!.rooms, wallSpot(base, [-4, 200], 90)!.rooms], [['a', 'hall'], [null, 'a']]);
   const { plan: p, id } = addDoor(base, spot);
   const added = p.doors.find(d => d.id === id)!;
   assert.equal(added.opens, 'north', 'into the smaller room');
@@ -222,6 +223,10 @@ test('drawing snaps to other rooms and to the grid', () => {
   const two = plan({ walls: { outer: 20, inner: 12 }, rooms: [room('a', box(0, 0, 305, 300)), room('b', box(400, 40, 600, 200))] });
   assert.deepEqual(snapMove(two, 'b', -80, -35), [-83, -40]);
   assert.deepEqual(snapMove(two, 'b', 203, 104), [200, 100]);
+  // one wall away from a on every side, and in line with it at the same time
+  assert.deepEqual([snapMove(two, 'b', -390, 270), snapMove(two, 'b', -615, -45), snapMove(two, 'b', -290, -210)], [[-400, 272], [-612, -40], [-295, -212]]);
+  // a wall attracts what stands beside it, if only in part, and nothing else
+  assert.deepEqual([-130, 160, 400].map(dy => snapMove(two, 'b', -80, dy)), [[-83, -130], [-83, 160], [-80, 400]]);
   assert.equal(snapWall(two, 'b', 3, -80), -83);
   assert.equal(snapWall(two, 'b', 1, 47), 50);
 });
@@ -234,11 +239,12 @@ test('a new home is one room without any remark, and can be changed at once', ()
   clean(addRoom(p, { use: 'bedroom', corners: rectCorners([462, 0, 800, 380]) }).plan);
 });
 
-test('2000 random edits: nothing throws, walls never break a plan, and every opening sits on a wall', () => {
-  const roll = dice(7);
+test('3000 random edits: nothing throws, walls never break a plan, and every opening sits on a wall', () => {
+  const roll = dice(7), real = realHomes();
   let p = randomHome(1), edits = 0;
-  for (let i = 0; i < 2000; i++) {
-    if (i % 40 === 0) p = randomHome(roll(1, 5000));
+  for (let i = 0; i < 3000; i++) {
+    // every third home is a real one
+    if (i % 40 === 0) p = i % 120 ? randomHome(roll(1, 5000)) : real[roll(0, real.length - 1)][1];
     const id = p.rooms[roll(0, p.rooms.length - 1)]?.id;
     if (!id) { p = randomHome(roll(1, 5000)); continue; }
     const n = corners(p, id).length, at: Point = [roll(-50, 1500), roll(-50, 1200)];
@@ -259,5 +265,5 @@ test('2000 random edits: nothing throws, walls never break a plan, and every ope
     assert.doesNotThrow(() => homeOf(edit.plan));
     if (!errors.length) { p = edit.plan; edits++; }
   }
-  assert.ok(edits > 1000, `${edits} edits were possible`);
+  assert.ok(edits > 1500, `${edits} edits were possible`);
 });

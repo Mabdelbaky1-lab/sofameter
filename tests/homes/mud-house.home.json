@@ -1,0 +1,59 @@
+{
+  "format": "home-plan",
+  "version": 1,
+  "unit": "cm",
+  "name": "بيت طين",
+  "ceiling": 380,
+  "walls": { "outer": 60, "inner": 45 },
+  "rooms": [
+    { "id": "majlis", "use": "guest", "corners": [[0, 0], [645, 0], [645, 300], [0, 300]], "typed": [0, 1] },
+    { "id": "kitchen", "use": "kitchen", "corners": [[690, 0], [1190, 0], [1190, 300], [690, 300]], "typed": [1] },
+    { "id": "bedroom-west", "use": "bedroom", "corners": [[0, 345], [300, 345], [300, 785], [0, 785]], "typed": [0, 1] },
+    { "id": "courtyard", "use": "courtyard", "corners": [[345, 345], [845, 345], [845, 785], [345, 785]], "typed": [0, 1] },
+    { "id": "storage", "use": "storage", "corners": [[890, 345], [1190, 345], [1190, 545], [890, 545]], "typed": [0] },
+    { "id": "bathroom", "use": "bathroom", "corners": [[890, 590], [1190, 590], [1190, 785], [890, 785]] },
+    { "id": "entrance", "use": "entrance", "corners": [[0, 830], [645, 830], [645, 1130], [495, 1130], [495, 980], [0, 980]], "typed": [2, 5] },
+    { "id": "store-under-stairs", "use": "storage", "corners": [[0, 1025], [450, 1025], [450, 1130], [0, 1130]] },
+    { "id": "bedroom-east", "use": "bedroom", "corners": [[690, 830], [1190, 830], [1190, 1130], [690, 1130]], "typed": [0, 1] }
+  ],
+  "doors": [
+    { "id": "front", "kind": "swing", "from": [515, 1130], "to": [625, 1130], "height": 200, "hinge": "from", "opens": "north", "clearWidth": 101 },
+    { "id": "entrance-to-courtyard", "kind": "open", "from": [370, 830], "to": [480, 830], "height": 210 },
+    { "id": "majlis-door", "kind": "swing", "from": [440, 300], "to": [560, 300], "height": 190, "hinge": "from", "opens": "north" },
+    { "id": "kitchen-door", "kind": "swing", "from": [720, 300], "to": [810, 300], "height": 190, "hinge": "from", "opens": "north" },
+    {
+      "id": "bedroom-west-door",
+      "kind": "swing",
+      "from": [300, 560],
+      "to": [300, 650],
+      "height": 190,
+      "hinge": "from",
+      "opens": "west",
+      "clearWidth": 79
+    },
+    { "id": "storage-door", "kind": "swing", "from": [845, 410], "to": [845, 490], "height": 180, "hinge": "from", "opens": "east" },
+    { "id": "bathroom-door", "kind": "swing", "from": [845, 640], "to": [845, 715], "height": 190, "hinge": "from", "opens": "east" },
+    { "id": "bedroom-east-door", "kind": "swing", "from": [720, 830], "to": [810, 830], "height": 190, "hinge": "from", "opens": "south" },
+    { "id": "store-door", "kind": "swing", "from": [180, 980], "to": [260, 980], "height": 180, "hinge": "from", "opens": "south" }
+  ],
+  "windows": [
+    { "id": "majlis-1", "from": [120, 0], "to": [170, 0], "sill": 240, "top": 300 },
+    { "id": "majlis-2", "from": [300, 0], "to": [350, 0], "sill": 240, "top": 300 },
+    { "id": "majlis-3", "from": [480, 0], "to": [530, 0], "sill": 240, "top": 300 },
+    { "id": "kitchen-window", "from": [900, 0], "to": [970, 0], "sill": 200, "top": 270 },
+    { "id": "bedroom-west-yard", "from": [300, 420], "to": [300, 500], "sill": 100, "top": 190 },
+    { "id": "bathroom-window", "from": [1190, 660], "to": [1190, 710], "sill": 220, "top": 270 },
+    { "id": "bedroom-east-window", "from": [1190, 940], "to": [1190, 1010], "sill": 200, "top": 270 }
+  ],
+  "fixtures": [
+    { "id": "sink", "kind": "kitchen-sink", "corner": [880, 0], "size": [110, 60], "back": "north" },
+    { "id": "toilet", "kind": "toilet", "corner": [1122, 740], "size": [68, 40], "back": "east" },
+    { "id": "basin", "kind": "basin", "corner": [980, 590], "size": [60, 48], "back": "north" }
+  ],
+  "checks": [
+    { "id": "through-the-courtyard", "from": [0, 530], "to": [1190, 530], "cm": 1199 }
+  ],
+  "designs": [
+    { "light": "day", "furniture": [] }
+  ]
+}

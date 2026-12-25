@@ -12,7 +12,7 @@ import type { Edit } from '../plan/edit.ts';
 import { bringInside, carryPaint, settle } from '../plan/settle.ts';
 import { emptyDesign, tidyItem, type Design, type FurnitureItem, type Lighting, type SurfaceAssignment, type TimeOfDay, LIGHTING } from '../design/types.ts';
 import { levels, type HomeFile, type Pictures } from '../design/file.ts';
-import { strays } from '../design/place.ts';
+import { placeItem, strays } from '../design/place.ts';
 import { STYLES, stylePaint } from '../design/styles.ts';
 import { catalogById, standOf } from '../furniture/catalog.ts';
 import { surfacesOf } from '../geometry/surfaces.ts';
@@ -78,7 +78,7 @@ export interface State extends Snapshot {
   setPlan(next: Plan, options?: StepOptions): PlanChange;
   /** The same for the result of a function in plan/edit.ts. null (nothing to do) is fine. */
   editPlan(edit: Edit | null, options?: StepOptions): PlanChange;
-  /** Moves misplaced furniture into the nearest room with space for it. Without ids: all of it. Returns what still does not fit. */
+  /** Moves misplaced furniture into the nearest room with space for it, and what hangs to the nearest wall. Without ids: all of it. Returns what still does not fit. */
   bringInside(ids?: string[]): string[];
 
   // furniture
@@ -193,20 +193,26 @@ export function createHomeStore(first: HomeFile, open: Partial<OpenHome> = {}) {
         // aside comes back when the wall goes back
         const last = now.past[now.past.length - 1], from = options.gesture !== undefined && last?.gesture === options.gesture ? last.snapshot : snapshot();
         const before = homeOf(from.plan), after = homeOf(next);
-        let moved: string[] = [], misfits: string[] = [];
+        let moved: string[] = [];
         const designs = from.designs.map(d => {
           const s = settle(d.furniture, before, after, standOf);
-          if (d.id === from.active) { moved = s.moved; misfits = s.misfits; }
+          if (d.id === from.active) moved = s.moved;
           const doors = d.openDoors.filter(id => after.doorsById.has(id));
           return { ...d, furniture: s.moved.length ? s.items : d.furniture, surfaces: carryPaint(d.surfaces, before, after), openDoors: doors.length === d.openDoors.length ? d.openDoors : doors };
         });
         if (next !== now.plan) commit('plan', { plan: next, designs, active: from.active }, options);
-        return { ok: true, issues, moved, misfits };
+        return { ok: true, issues, moved, misfits: get().misfits };
       },
       editPlan: (edit, options) => (edit ? get().setPlan(edit.plan, options) : { ok: true, issues: get().issues, moved: [], misfits: [] }),
       bringInside: ids => {
-        const { home, design, misfits } = get(), which = new Set(ids ?? misfits);
-        changeDesign('furniture-inside', d => ({ ...d, furniture: bringInside(d.furniture, home, standOf, which).map((f, i) => (f === design.furniture[i] ? f : tidyItem(f, floorAt(f)))) }));
+        const { home, misfits } = get(), which = new Set(ids ?? misfits);
+        changeDesign('furniture-inside', d => {
+          const furniture = bringInside(d.furniture, home, standOf, which).map((f, i) => {
+            const old = d.furniture[i], next = !which.has(f.id) ? old : standOf(f) === 'wall' ? placeItem(f, f.position[0], f.position[2], home) : tidyItem(f, floorAt(f));
+            return JSON.stringify(next) === JSON.stringify(old) ? old : next;
+          });
+          return furniture.every((f, i) => f === d.furniture[i]) ? d : { ...d, furniture };
+        });
         return get().misfits;
       },
 

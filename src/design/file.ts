@@ -267,12 +267,12 @@ const paintField = (paint: Record<string, SurfaceAssignment>): Record<string, un
 }));
 
 function itemFields(f: FurnitureItem, def: CatalogItem, home: Home): Record<string, unknown> {
-  const up = cm(f.position[1] - levels(home, f.position[0], f.position[2]).floor), usual = def.stand === 'wall' ? cm(def.mount ?? 1) : 0;
+  const up = Math.max(0, cm(f.position[1] - levels(home, f.position[0], f.position[2]).floor)), usual = def.stand === 'wall' ? cm(def.mount ?? 1) : 0;
   const light = f.light, plain = def.light;
   return {
     item: f.catalogId, at: [cm(f.position[0]), cm(f.position[2])],
     ...(f.rotationY ? { turn: Math.round(f.rotationY) } : {}),
-    ...(def.stand !== 'ceiling' && up !== usual ? { up: Math.max(0, up) } : {}),
+    ...(def.stand !== 'ceiling' && up !== usual ? { up } : {}),
     ...(f.size.some((v, i) => cm(v) !== cm(def.size[i])) ? { size: f.size.map(cm) } : {}),
     ...(f.name ? { name: f.name } : {}),
     ...(f.price !== undefined ? { price: f.price } : {}),

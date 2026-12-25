@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { homeOf } from '../plan/derive.ts';
 import { explain } from '../plan/messages.ts';
 import { writePlan } from '../plan/format.ts';
 import { dice, fixture, twoRooms } from '../plan/testing.ts';
+import { DOOR_KINDS, FIXTURE_KINDS, ROOM_USES, SIDES } from '../plan/types.ts';
 import { surfacesOf } from '../geometry/surfaces.ts';
 import { CATALOG, catalogById } from '../furniture/catalog.ts';
 import { contentId } from '../ids.ts';
@@ -42,6 +44,13 @@ test('a furnished home is the same after saving and opening it', () => {
   // a person can read it: one piece of furniture per line, and no line repeats what is usual
   assert.ok(saved.split('\n').filter(l => l.includes('"item"')).length === furniture.length);
   assert.ok(!saved.includes('"rotationY"') && !saved.includes('"position"'));
+});
+
+test('a desk whose terrace is gone: the text stays the same when it is opened and saved again', () => {
+  // the terrace lay two centimetres lower than the ground where no room is
+  const desk: FurnitureItem = { id: 'desk', catalogId: 'desk', position: [20, -0.02, 20], rotationY: 0, size: [...catalogById.get('desk')!.size] };
+  const text = writeHome({ plan: base(), designs: [{ ...emptyDesign('one', ''), furniture: [desk] }], pictures: {} });
+  assert.equal(writeHome(readHome(text).file!), text);
 });
 
 test('what a file may say about furniture, in short', () => {
@@ -128,4 +137,35 @@ test('two thousand damaged files: nothing throws, and whatever is accepted is so
     assert.deepEqual(readHome(writeHome(home)).issues.filter(i => i.path), []);
   }
   assert.ok(opened > 900, `only ${opened} files were opened`);
+});
+
+test('a home that was saved with version 1 opens for ever, with every field', () => {
+  const text = readFileSync(new URL('../../tests/homes/version-1.home.json', import.meta.url), 'utf8'), saved = JSON.parse(text);
+  // This file stands for the homes that people have saved. When this test fails, the program is wrong, never the file.
+  assert.equal(contentId('', text), '1xl7gjk1ota3d');
+
+  const { file: home, issues } = readHome(text), { plan, designs: [one, two, three], pictures } = home!;
+  assert.deepEqual(issues, []);
+  // nothing in it was left out: written again, it says the same
+  assert.deepEqual(JSON.parse(writeHome(home!)), saved);
+  // every word that a version-1 plan may use, and every piece and material of the day it was written
+  const all = (values: string[], known: readonly string[]) => assert.deepEqual([...new Set(values)].sort(), [...known].sort());
+  all(plan.rooms.map(r => r.use), ROOM_USES); all(plan.doors.map(d => d.kind), DOOR_KINDS); all(plan.fixtures.map(f => f.kind), FIXTURE_KINDS);
+  all(plan.doors.filter(d => d.kind === 'swing').map(d => d.opens), SIDES); all(plan.fixtures.map(f => f.back), SIDES);
+  assert.deepEqual([one.furniture.length, new Set(Object.values(one.surfaces).map(a => a.materialId)).size, Object.keys(pictures).length], [54, 48, 4]);
+
+  // and the numbers still mean the same
+  assert.deepEqual(plan.rooms.find(r => r.id === 'living'), { id: 'living', use: 'living', corners: [[660, 0], [1200, 0], [1200, 400], [900, 400], [900, 520], [660, 520]], typed: [0, 3, 5] });
+  assert.deepEqual([plan.ceiling, plan.walls, plan.start, plan.checks![0]], [290, { outer: 20, inner: 10 }, { at: [1100, 465], look: 270 }, { id: 'long-1', from: [0, 700], to: [1200, 700], cm: 1203 }]);
+  assert.deepEqual(plan.doors[0], { id: 'd-front', kind: 'swing', from: [1200, 420], to: [1200, 510], height: 215, hinge: 'from', opens: 'west', clearWidth: 83 });
+  assert.deepEqual([two.name, two.currency, two.openDoors, three.lighting, one.lighting], ['Evening "with friends" · مساء مع الأصدقاء', 'EUR', ['d-front', 'd-yard', 'd-kitchen'], LIGHTING.night, LIGHTING.day]);
+  assert.deepEqual(two.lighting, { time: 'evening', exposure: 1.15, sunFrom: 275, sunElevation: 8, sunIntensity: 1.9, skyIntensity: 0.4, lamps: true, lampLevel: 1.3 });
+  assert.deepEqual(two.surfaces['living.floor'], { materialId: 'wood-oak', color: '#d9be97', roughness: 0.6, metalness: 0, normalIntensity: 0.8, opacity: 1, scale: 0.16, rotation: 90, groutWidth: 0.002, groutColor: '#8a7355', pattern: 'planks' });
+  const { id, ...sofa } = two.furniture[0], [, , , plant, , pendant, floorLamp] = two.furniture, model = two.furniture.at(-1)!, tiles = two.surfaces['entrance.floor'];
+  assert.deepEqual(sofa, {
+    catalogId: 'sofa-3', position: [9.3, 0, 3.3], rotationY: 180, size: [2.28, 0.83, 0.95], name: 'The sofa from the shop · كنبة المتجر', price: 3499.5, notes: 'Two parts, 12 weeks. قطعتان، التوصيل 12 أسبوعًا.', locked: true,
+    materials: { cushions: { materialId: 'fabric-linen', color: '#e8ddc8', roughness: 0.95 }, legs: { materialId: 'oak' } },
+  });
+  assert.deepEqual([plant.position, pendant.position[1], pendant.light, floorLamp.light!.on], [[9.3, 0.42, 2], 2.9, { on: true, intensity: 1.4, kelvin: 2700 }, false]);
+  assert.match(pictures[tiles.textureAssetId!], /^data:image\/png/); assert.equal(tiles.textureSize, 0.2); assert.match(pictures[model.modelId!], /^data:model\/gltf-binary/);
 });

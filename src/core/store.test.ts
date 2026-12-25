@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addRoom, moveWall, remove, rectCorners, resizeRoom, setRoom } from '../plan/edit.ts';
-import { roomOf } from '../plan/settle.ts';
-import { dice, randomHome, twoRooms } from '../plan/testing.ts';
+import { roomOf, wallOf } from '../plan/settle.ts';
+import { someHomes, twoRooms } from '../plan/testing.ts';
+import { typeSize } from '../plan/typed.ts';
 import { emptyDesign, type FurnitureItem } from '../design/types.ts';
 import { readHome, writeHome } from '../design/file.ts';
 import { CATALOG, standOf } from '../furniture/catalog.ts';
@@ -82,6 +83,24 @@ test('furniture of a removed room is kept, reported and can be brought inside', 
   s().undo(); assert.deepEqual(s().misfits, []); assert.ok(s().design.surfaces['left.floor']);
 });
 
+test('a picture whose wall is gone is reported, too, and comes back to the nearest wall', () => {
+  const store = open(), s = store.getState, { home } = s(), [, , , y1] = home.rooms[1].rects[0];
+  const [picture, other] = [5, 6].map(x => s().addFurniture(placeItem({ ...freshItem('art-frame')!, id: '' }, x, y1, home))), at = (id = picture) => s().design.furniture.find(f => f.id === id)!;
+  const before = at();
+  assert.deepEqual([before.position[2], before.rotationY, s().misfits], [y1, 180, []]);
+  // a new room joins on without a wall between
+  const y = Math.round(y1 * 100), result = s().editPlan(addRoom(s().plan, { use: 'dining', corners: rectCorners([310, y, 710, y + 300]) }));
+  assert.deepEqual([result.ok, result.misfits, s().misfits, at().position], [true, [picture, other], [picture, other], before.position]);
+  const there = at(other);
+  assert.deepEqual([s().bringInside([picture]), at(other)], [[other], there], 'only what was asked for');
+  assert.ok(wallOf(at(), roomOf(at(), 'wall', s().home)!), `it hangs in the air at ${at().position}`);
+  assert.equal(at().position[1], before.position[1], 'at the same height');
+  const steps = s().past.length;
+  assert.deepEqual([s().bringInside([picture]), s().past.length], [[other], steps], 'nothing to bring inside is no step');
+  assert.deepEqual(s().bringInside(), []);
+  s().undo(); s().undo(); assert.deepEqual(at(), before);
+});
+
 test('all designs follow the plan, not only the one that is shown', () => {
   const store = open(), s = store.getState;
   s().addFurniture(put('bookshelf', 6.82, 1, 270)); s().switchDesign('two'); s().addFurniture(put('bookshelf', 6.82, 1.8, 270));
@@ -119,25 +138,26 @@ test('names, ceilings and locked furniture', () => {
   s().changeFurniture(lamp, { locked: undefined }); assert.ok(!('locked' in s().design.furniture[0]));
 });
 
-test('two hundred random sessions: undo to the start and redo to the end give the same homes', () => {
-  for (let seed = 1; seed <= 200; seed++) {
-    const roll = dice(seed), store = createHomeStore({ plan: randomHome(seed), designs: [emptyDesign('d', '')], pictures: {} }), s = store.getState, views = [look(store)];
+test('two hundred random sessions and those in the real homes: undo to the start and redo to the end give the same homes', () => {
+  for (const [name, home, roll] of someHomes(200)) {
+    const store = createHomeStore({ plan: home, designs: [emptyDesign('d', '')], pictures: {} }), s = store.getState, views = [look(store)];
     for (let i = 0; i < 14; i++) {
       const before = s().past.length, rooms = s().plan.rooms, room = rooms[roll(0, rooms.length - 1)], items = s().design.furniture;
-      const kind = roll(0, 6);
+      const kind = roll(0, 7);
       if (kind <= 1) { const b = s().home.bounds, def = CATALOG[roll(0, CATALOG.length - 2)]; s().addFurniture(placeItem(freshItem(def.id)!, roll(b[0] * 100, b[2] * 100) / 100, roll(b[1] * 100, b[3] * 100) / 100, s().home, { others: items })); }
       if (kind === 2) s().editPlan(resizeRoom(s().plan, room.id, { width: roll(150, 700) }));
       if (kind === 3) s().editPlan(moveWall(s().plan, room.id, roll(0, 3), roll(-80, 80)));
       if (kind === 4 && rooms.length > 1) s().editPlan(remove(s().plan, [room.id]));
       if (kind === 5) s().paintSurfaces([`${room.id}.wall.north`, `${room.id}.floor`], { materialId: 'terrazzo' });
       if (kind === 6 && items.length) s().bringInside();
+      if (kind === 7) s().editPlan(typeSize(s().plan, room.id, roll(0, 3), roll(150, 700)));
       if (s().past.length > before) views.push(look(store));
       // what is on the screen can always be saved and opened
-      assert.ok(readHome(look(store)).file, `seed ${seed}: ${JSON.stringify(readHome(look(store)).issues[0])}`);
-      assert.equal(writeHome(readHome(look(store)).file!), look(store), `seed ${seed}`);
+      assert.ok(readHome(look(store)).file, `${name}: ${JSON.stringify(readHome(look(store)).issues[0])}`);
+      assert.equal(writeHome(readHome(look(store)).file!), look(store), name);
     }
-    for (let i = views.length - 2; i >= 0; i--) { s().undo(); assert.equal(look(store), views[i], `seed ${seed}, undo to ${i}`); }
-    for (let i = 1; i < views.length; i++) { s().redo(); assert.equal(look(store), views[i], `seed ${seed}, redo to ${i}`); }
+    for (let i = views.length - 2; i >= 0; i--) { s().undo(); assert.equal(look(store), views[i], `${name}, undo to ${i}`); }
+    for (let i = 1; i < views.length; i++) { s().redo(); assert.equal(look(store), views[i], `${name}, redo to ${i}`); }
   }
 });
 

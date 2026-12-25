@@ -14,6 +14,7 @@ test('without settings the page speaks the language of the browser, and what is 
   browser(null); assert.equal(loadSettings().lang, 'en');
   const box = browser(null, 'ar-SA'), first = loadSettings();
   assert.equal(first.lang, 'ar'); assert.equal(first.walk.eye, 160);
+  assert.equal(first.walls, 'low', 'the first look goes over the walls into the rooms');
   const mine = { ...first, units: 'cm' as const, step: 5, map: false, favourites: { items: ['armchair'], materials: ['terrazzo'] }, colours: ['#a1b2c3'], walk: { ...first.walk, way: 'game' as const, eye: 171 } };
   assert.ok(keepSettings(mine)); assert.deepEqual(loadSettings(), mine); assert.ok(box.kept);
   browser(box.kept, 'ar-SA', '?lang=en'); assert.equal(loadSettings().lang, 'en', 'the address wins');
