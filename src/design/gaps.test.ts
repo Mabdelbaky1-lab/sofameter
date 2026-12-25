@@ -132,6 +132,13 @@ test('half a centimetre in the wall beside it does not end the way along that wa
   assert.equal(at(gapsOf(table, [table, piece('chest', [430, 110], { size: [45, 80, 45] })], home), 'south').cm, 0);
 });
 
+test('a wall is one thing, however many parts it has: a door beside a sofa in the same wall is not in its way', () => {
+  const sofa = piece('sofa-3', [360, 353], { turn: 180, size: [228, 83, 95] }), below = room('hall', box(0, 410, 180, 600), { use: 'hall' });
+  for (const home of [oneRoom(), oneRoom({ doors: [door('d', [100, 400], [190, 400])] }), oneRoom({ rooms: [room('living', box(0, 0, 500, 400), { use: 'living' }), below] })]) {
+    assert.deepEqual(numbers(gapsOf(sofa, [sofa], home)), [305, 26, 0, 246]);
+  }
+});
+
 test('a side that has nothing before it has no gap', () => {
   assert.deepEqual(numbers(gapsOf(piece('sofa-2', [-300, 200]), [], oneRoom())), [null, at(gapsOf(piece('sofa-2', [-300, 200]), [], oneRoom()), 'east').cm, null, null]);
   assert.deepEqual(gapsOf(piece('sofa-2', [0, 0]), [], homeOf(plan({}))), []);

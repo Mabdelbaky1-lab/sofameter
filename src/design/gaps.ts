@@ -35,9 +35,10 @@ const NOISE = 1e-6;
  *  of that side, because the real piece touches there first. Rugs, curtains and what hangs above the piece do not count. A piece that is
  *  turned a little is measured from its outermost corners. A side with nothing before it has no gap. */
 export function gapsOf(item: FurnitureItem, items: readonly FurnitureItem[], home: Home): Gap[] {
-  const me = boxOf(item), things = thingsAround(item, me, items, home);
+  const me = boxOf(item), things = thingsAround(item, me, items, home), touched = things.filter(t => rectsOverlap(me, t.box)), inWall = touched.some(t => t.at === WALL);
   return SIDES.flatMap(side => {
-    const mine = seen(me, side), ways = things.flatMap(t => wayTo(mine, t, side, rectsOverlap(me, t.box)) ?? []);
+    // a wall is one thing, also where a door or a corner cuts it into parts
+    const mine = seen(me, side), ways = things.flatMap(t => wayTo(mine, t, side, t.at === WALL ? inWall : touched.includes(t)) ?? []);
     if (!ways.length) return [];
     const cm = Math.min(...ways.map(w => w.cm)), shortest = ways.filter(w => w.cm < cm + NOISE), t = tapeAt(shortest, reach(mine)), start = across(mine, t)[1];
     return [{ side, from: onPlan(t, start, side), to: onPlan(t, start + cm, side), cm: Math.floor(cm + NOISE), at: shortest.find(w => w.from < t + NOISE && t < w.to + NOISE)!.at }];
