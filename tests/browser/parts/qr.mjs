@@ -9,7 +9,7 @@ import { codeOf, QR_MOST } from '../../../src/link/qr.ts';
 import { arrived, inventedHome } from '../../../src/link/testing.ts';
 import { openSample } from '../../../src/samples/index.ts';
 
-const ADDRESS = 'https://example.org/sofameter/', SQUARE = 3, EDGE = 4;
+const ADDRESS = 'https://example.org/home-plan/', SQUARE = 3, EDGE = 4;
 const codeFor = async home => codeOf((await linkOf(home, '', ADDRESS)).url);
 
 /** Runs in the page: draws a code over everything else and hands back what Chrome reads in it. */

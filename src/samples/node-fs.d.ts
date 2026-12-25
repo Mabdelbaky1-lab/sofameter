@@ -2,4 +2,5 @@
 declare module 'node:fs' {
   export function readdirSync(folder: URL, options?: { recursive: boolean }): string[];
   export function readFileSync(file: URL, encoding: 'utf8'): string;
+  export function statSync(file: URL): { isDirectory(): boolean };
 }

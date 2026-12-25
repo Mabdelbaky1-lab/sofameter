@@ -9,7 +9,7 @@ import { linkOf, openLink } from './home-link.ts';
 import { arrived, dice, inventedHome } from './testing.ts';
 import { fromSigns, toDigits } from './text.ts';
 
-const ADDRESS = 'https://example.org/sofameter/';
+const ADDRESS = 'https://example.org/home-plan/';
 const hashOf = async (file: HomeFile, design = ''): Promise<string> => (await linkOf(file, design, ADDRESS)).url.slice(ADDRESS.length);
 /** The same link as it stands in a square code. */
 const inDigits = (hash: string): string => `#q1${toDigits(fromSigns(hash.slice(3))!)}`;

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readHome } from '../design/file.ts';
@@ -70,7 +70,7 @@ test('a door in the family flat is named after the room it closes', () => {
 
 test('the four homes and those in tests/homes are the only plans in the project', () => {
   const root = new URL('../../', import.meta.url), ours = readdirSync(root).filter(name => !/^(\.|node_modules|dist)/.test(name));
-  const files = ours.flatMap(name => (/\.\w+$/.test(name) ? [name] : readdirSync(new URL(`${name}/`, root), { recursive: true }).map(file => `${name}/${file}`))).filter(file => file.endsWith('.json'));
+  const files = ours.flatMap(name => (statSync(new URL(name, root)).isDirectory() ? readdirSync(new URL(`${name}/`, root), { recursive: true }).map(file => `${name}/${file}`) : [name])).filter(file => file.endsWith('.json'));
   const plans = files.filter(file => readFileSync(new URL(file, root), 'utf8').slice(0, 400).match(/"format":\s*"home-plan"/)).filter(file => !file.startsWith('tests/homes/'));
   assert.deepEqual(plans.sort(), SAMPLES.map(s => `src/samples/${s.id}.home.json`).sort());
 });

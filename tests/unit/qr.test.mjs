@@ -10,7 +10,7 @@ const roll = dice(18004);
 const digits = count => Array.from({ length: count }, () => roll(0, 9)).join('');
 /** A link with that many random bytes behind the mark. */
 const link = (address, count) => `${address}#h1${toSigns(Uint8Array.from({ length: count }, () => roll(0, 255)))}`;
-const ADDRESSES = ['a/', 'https://example.org/sofameter/', 'http://127.0.0.1:4173/'];
+const ADDRESSES = ['a/', 'https://example.org/home-plan/', 'http://127.0.0.1:4173/'];
 /** 300 links from one byte up to nearly as much as the largest code holds. */
 const LINKS = Array.from({ length: 300 }, (_, n) => link(ADDRESSES[n % ADDRESSES.length], 1 + 4 * n)), CODES = LINKS.map(codeOf);
 const hashIn = text => text.slice(text.indexOf('#'));
