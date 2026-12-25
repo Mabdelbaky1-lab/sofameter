@@ -1,0 +1,945 @@
+/* The look of the page. The places, the menus and the cards share these classes; what only one of them needs stands in a file
+   beside it. Distances are measured from the start and the end of a line, so the Arabic page is the mirror image by itself. */
+
+@font-face { font-family: "Reem Kufi"; src: url("../fonts/ReemKufi.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("../fonts/IBMPlexSans-Regular-Latin1.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+20AC, U+2212; }
+@font-face { font-family: "Plex"; src: url("../fonts/IBMPlexSans-SemiBold-Latin1.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+20AC, U+2212; }
+@font-face { font-family: "Plex"; src: url("../fonts/IBMPlexSansArabic-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Plex"; src: url("../fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF; }
+
+:root {
+  --mat: #356B59; --on-mat: #FFFFFF; --on-mat-soft: #E2EEE9; --paper: #FBFCFA; --paper-low: #EDF2EE; --rule: #CFDAD3; --field: #778C83;
+  --ink: #16302B; --ink-soft: #4A625B; --press: #DFE8E2; --fill: #16302B; --on-fill: #FFFFFF; --tape: #FFC629; --tape-edge: #E2A800;
+  --on-tape: #16302B; --stop: #B23325; --stop-low: #F8E9E5; --shade: 0 1px 1px rgb(6 26 22 / .28), 0 14px 26px -16px rgb(6 26 22 / .6);
+  --kufi: "Reem Kufi", "Noto Kufi Arabic", sans-serif; --label: "Reem Kufi", sans-serif; --text: "Plex", "Segoe UI", system-ui, sans-serif;
+  --space: .14em; --edge: 24px; color-scheme: light;
+}
+[data-light="evening"] {
+  --mat: #043235; --on-mat-soft: #CFE2DD; --paper: #17393B; --paper-low: #0F2C2E; --rule: #315557; --field: #7FA09C; --ink: #F2F7F4;
+  --ink-soft: #B4CBC5; --press: #24494B; --fill: #F2F7F4; --on-fill: #12302F; --stop: #FF9C8C; --stop-low: #3A3437;
+  --shade: 0 0 0 1px #2A4C4E, 0 16px 30px -16px rgb(0 0 0 / .8); color-scheme: dark;
+}
+/* Arabic in Reem Kufi stacks its letters: beautiful when large, easy to misread when small. Below 30 px it is always Plex. */
+[lang="ar"] { --label: "Plex", "Segoe UI", sans-serif; --space: normal; }
+
+/* The picture lies under everything, although it is the last stop of the Tab key and therefore the last thing in the page.
+   A dialog and the strip that speaks stand beside .page: they lie over it, and it can be switched off as a whole. */
+.page { isolation: isolate; }
+.scene { position: fixed; inset: 0; z-index: -2; overflow: hidden; direction: ltr; touch-action: none; }
+.scene canvas { display: block; width: 100%; height: 100%; }
+.scene canvas:focus-visible, .flat:focus-visible { outline-offset: -4px; box-shadow: none; }
+.picture { position: absolute; inset: 0; }
+/* It is built while something else stands in its place. It needs its size for that. */
+.picture.late { visibility: hidden; }
+.still { position: absolute; inset: 0; background: var(--still); pointer-events: none; transition: opacity .2s; }
+.still.leaves { opacity: 0; }
+/* The home as a drawing on paper, as long as there is no 3D */
+.flat { position: fixed; inset: 0; z-index: -1; overflow: hidden; direction: ltr; touch-action: none; }
+/* "Will it get in?" draws the way on a plan of its own, in the same place: inset: var(--free) */
+body:has(.flat-way) .flat { visibility: hidden; }
+.flat img { position: absolute; border-radius: 2px; box-shadow: var(--shade); }
+.picked { fill: none; stroke: #16302B; stroke-width: 6px; stroke-linejoin: round; }
+.picked + .picked { stroke: var(--tape); stroke-width: 3px; }
+.over { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.flat .over { z-index: auto; }
+.over text { font-family: var(--label); font-weight: 600; word-spacing: var(--space); }
+.over .soft { font-family: var(--text); font-weight: 400; }
+.room-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.room-label {
+  position: absolute; left: 0; top: 0; display: grid; justify-items: center; padding: 3px 8px; border-radius: 4px; background: rgb(251 252 250 / .86);
+  color: #16302B; font-size: 13px; line-height: 1.3; white-space: nowrap; will-change: transform;
+}
+.room-label strong { font-weight: 600; }
+.room-label.small { padding: 1px 5px; font-size: 12px; }
+
+/* Letters, links, buttons */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--mat); }
+body { font: 400 16px/1.5 var(--text); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+[lang="ar"] body { line-height: 1.7; }
+a { color: inherit; text-decoration: none; }
+p, h1, h2 { margin: 0; }
+[hidden] { display: none !important; }
+/* Reem Kufi has a narrow space. */
+h1, .mark { word-spacing: .14em; }
+h2, h3, .pick, .home, .modes button, .num, .step, .more, .sign, .mini .head { word-spacing: var(--space); }
+.home .state, .num small, :is(.menu, .way) h3 { word-spacing: normal; }
+/* The plain final forms of Reem Kufi, only around a word that ends with ه or ة: this also changes ك. */
+.plain { font-feature-settings: "cv01"; }
+/* No single word alone on the last line. */
+.welcome p, .begin p, .dialog p, .tip { text-wrap: pretty; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: start; }
+/* An iPhone enlarges the page when somebody taps into a field with letters under 16 px. */
+input, select, textarea { font: 400 16px/1.5 var(--text); color: inherit; }
+/* A finger that stays down must not select words or open a menu, and two quick taps on plus must not zoom the page. */
+button, a, label, summary, .scene, .pull, .step { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--tape); outline-offset: 2px; box-shadow: 0 0 0 2px #16302B; }
+/* It only holds the keyboard for a moment when somebody comes to a place. The next Tab goes to the first button there. */
+main:focus-visible { outline: none; box-shadow: none; }
+svg { display: block; }
+.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.i .w { stroke-width: 3.2; stroke-linecap: butt; stroke-linejoin: miter; }
+.i .f { fill: currentColor; stroke: none; }
+[dir="rtl"] .i.flip { transform: scaleX(-1); }
+.i.back { transform: scaleX(-1); }
+[dir="rtl"] .i.back { transform: none; }
+.word { display: block; width: auto; height: 1.5em; fill: currentColor; }
+/* Read out, but not seen. A button of the hidden list shows itself as long as it has the focus. */
+.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+button.quiet:focus-visible {
+  position: fixed; z-index: 1; bottom: 96px; left: 50%; transform: translateX(-50%); width: auto; height: auto; padding: 11px 18px;
+  clip-path: none; border-radius: 4px; background: var(--paper); color: var(--ink);
+}
+.phone-only { display: none !important; }
+/* What depends on the light, as long as only the style sheet knows it */
+.when-day, [data-light="evening"] .when-evening { display: contents; }
+.when-evening, [data-light="evening"] .when-day { display: none; }
+
+/* Paper: every panel is a sheet on the cutting mat */
+.slip, .sheet, .modes, .mini, .live { background: var(--paper); color: var(--ink); border-radius: 6px; box-shadow: var(--shade); }
+/* 100vh is higher than the free window as long as a phone shows the bar of its browser. 100dvh is not, but older browsers do not know it. */
+/* --side: the room at both sides of a panel. What goes from edge to edge takes it back */
+.sheet {
+  --side: 16px;
+  position: fixed; inset-inline-start: var(--edge); top: 88px; width: 312px; padding: 16px var(--side);
+  max-height: calc(100vh - 112px); max-height: calc(100dvh - 112px); overflow-y: auto; scrollbar-width: thin;
+}
+.sheet.end { inset-inline: auto var(--edge); }
+.sheet h2 { font: 600 22px/1.3 var(--label); }
+[dir="rtl"] .sheet h2 { font-size: 20px; }
+.cut { height: 1px; background: var(--rule); margin: 16px calc(-1 * var(--side)); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pick { display: flex; align-items: center; gap: 6px; min-height: 44px; margin-inline-start: -8px; padding-inline: 8px 4px; border-radius: 4px; }
+.pick:hover { background: var(--press); }
+.tip { color: var(--ink-soft); font-size: 15px; line-height: 1.45; }
+[lang="ar"] .tip { line-height: 1.65; }
+.lab { font-size: 16px; margin: 14px 0 8px; }
+.num { font-family: var(--label); font-weight: 600; white-space: nowrap; }
+.area { font-size: 18px; }
+.veil { position: fixed; inset: 0; z-index: 2; background: rgb(6 26 22 / .45); }
+.veil.light { background: rgb(6 26 22 / .18); }
+.dialog {
+  --side: 28px;
+  max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: thin;
+  z-index: 3; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 520px; max-width: calc(100% - 2 * var(--edge)); padding: 24px var(--side) 28px;
+  background: var(--paper); border-radius: 6px; box-shadow: var(--shade);
+}
+.dialog h2 { font: 600 27px/1.3 var(--label); }
+.dialog p { font-size: 17px; margin: 8px 0 24px; }
+.two { display: flex; gap: 12px; }
+
+/* Buttons */
+.ib { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 4px; }
+.tb {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding-inline: 12px; border-radius: 4px; font-size: 15.5px;
+  white-space: nowrap;
+}
+.ib:hover, .tb:hover, .home:hover, .act:hover { background: var(--press); }
+/* A button that has nothing to do right now stays in its place, but pale. */
+button[disabled], button[aria-disabled="true"] { opacity: .35; cursor: default; }
+:is(.ib, .tb, .act, .row-b, .modes button):is([disabled], [aria-disabled="true"]):hover { background: none; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 6px 22px; border-radius: 4px;
+  font-weight: 600; font-size: 17px; line-height: 1.3; white-space: nowrap;
+}
+.btn.fill { background: var(--fill); color: var(--on-fill); }
+.btn.small { min-height: 40px; font-size: 15.5px; padding-inline: 16px; }
+.btn.paper { background: #FBFCFA; color: #16302B; box-shadow: var(--shade); }
+.btn.line { border: 2px solid #FFFFFF; color: #FFFFFF; }
+.btn.edge { box-shadow: inset 0 0 0 1.5px var(--field); }
+.btn.paper:hover { background: #FFFFFF; }
+.btn.line:hover { background: rgb(255 255 255 / .14); }
+.btn.edge:hover { background: var(--press); }
+.act {
+  display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 66px; border-radius: 4px; font-size: 14.5px;
+  line-height: 1.2; text-align: center;
+}
+.act .i { width: 28px; height: 28px; }
+.act[aria-pressed="true"], .act[aria-pressed="true"]:hover { background: var(--fill); color: var(--on-fill); }
+.act.stop { color: var(--stop); }
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 -6px -6px; }
+.acts .act { min-height: 60px; }
+.acts.duo { grid-template-columns: 1fr 1fr; margin-top: 10px; }
+.acts.four { grid-template-columns: repeat(4, 1fr); margin: 0 -6px; }
+.acts.four .act { min-height: 58px; font-size: 14px; }
+.acts.two2 { grid-template-columns: 1fr 1fr; margin: 0 -6px; }
+.acts.two2 .act { min-height: 56px; font-size: 14px; }
+.acts.four .act .i, .acts.two2 .act .i { width: 24px; height: 24px; }
+.tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: -6px -6px 10px; }
+.tools .act { font-size: 14px; }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 8px; }
+.three3 { grid-template-columns: repeat(3, 1fr); }
+.kinds button { min-height: 44px; border: 1.5px solid var(--field); border-radius: 4px; font-size: 16px; text-align: center; }
+.kinds button:hover { background: var(--press); }
+.kinds [aria-pressed="true"] { border: 2px solid var(--ink); font-weight: 600; }
+.row-b { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding-inline: 10px; border-radius: 4px; font-size: 16px; }
+.row-b > span:nth-child(2), .row-b label { flex: 1; }
+.row-b > span:nth-child(2) { padding-block: 6px; overflow-wrap: anywhere; }
+.row-b small { color: var(--ink-soft); font-size: 14px; }
+button.row-b:hover, a.row-b:hover { background: var(--press); }
+.row-b .i.flip:last-child { width: 18px; height: 18px; }
+.remove { margin: 2px -8px -8px; color: var(--stop); padding-inline: 8px 12px; }
+.colours { display: flex; gap: 12px; }
+.colours button {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(6 26 22 / .22); position: relative;
+}
+.colours button::after { content: ""; position: absolute; inset: -6px; }
+.colours [aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 2.5px; }
+.floors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.floors button { display: grid; gap: 4px; justify-items: center; font-size: 14.5px; line-height: 1.3; }
+.floors img { width: 100%; height: 44px; object-fit: cover; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--rule); }
+.floors [aria-pressed="true"] img { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+.floors [aria-pressed="true"] { font-weight: 600; }
+
+/* A size: type it, step it, or pull the tape */
+.size { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; min-height: 52px; }
+.size label { font-size: 16px; }
+.size small, .leg small, .parts small, .helps small {
+  display: block; font-size: 14px; line-height: 1.35; color: var(--ink-soft); font-weight: 400;
+}
+.val {
+  display: flex; align-items: center; height: 44px; border: 1.5px solid var(--field); border-radius: 4px; background: var(--paper);
+  direction: ltr;
+}
+.val button { display: grid; place-items: center; width: 40px; height: 100%; border-radius: 3px; }
+.val button:hover { background: var(--press); }
+.val input {
+  width: 56px; height: 100%; border: 0; padding: 0; background: none; color: inherit; font: 600 19px/1 var(--label); text-align: center;
+  direction: ltr; outline: 0;
+}
+.val.mm input { width: 62px; }
+.val span { color: var(--ink-soft); font-size: 15px; padding-inline-end: 6px; }
+[dir="rtl"] .val span { order: 1; padding-inline: 4px; }
+[dir="rtl"] .val input { order: 2; }
+[dir="rtl"] .val button:last-child { order: 3; }
+/* over the border and not a thicker one, so that the number does not jump */
+.size.on .val, .val:focus-within { outline: 2px solid var(--ink); outline-offset: -2px; }
+.val:has([aria-invalid="true"]) { outline: 2px solid var(--stop); outline-offset: -2px; }
+.bad { margin: 2px 0 8px; color: var(--stop); font-size: 15px; line-height: 1.4; }
+/* Three sizes under each other share one tape below them. */
+.three { display: flex; flex-direction: column; }
+.three > :not(.size) { order: 1; }
+/* A size inside a row: the row gives the frame. */
+:is(.row-b, .leg, .helps li) .size { flex: 1; min-height: 0; }
+:is(.row-b, .leg, .helps li):has(.size) { flex-wrap: wrap; row-gap: 2px; }
+:is(.row-b, .leg, .helps li) :is(.bad, .tip) { flex-basis: 100%; }
+.row-b .val { height: 38px; }
+.pull {
+  position: relative; height: 46px; margin: 4px 0 10px; overflow: hidden; direction: ltr; background: var(--tape); border-radius: 2px;
+  touch-action: none; cursor: ew-resize; box-shadow: 0 1px 1px rgb(6 26 22 / .3);
+}
+.pull svg { position: absolute; left: 50%; top: 0; height: 46px; }
+.pull text { font: 600 15px/1 var(--label); fill: #16302B; }
+.pull .half { font-size: 13px; opacity: .72; }
+.pull path { stroke: #16302B; }
+.pull::after { content: ""; position: absolute; left: calc(50% - 1.5px); top: 0; bottom: 0; width: 3px; background: var(--stop-line, #B23325); }
+
+/* An answer: a sign and words. On the picture it is a small flag that stands on its place. */
+.sign { display: flex; gap: 10px; font: 600 18px/1.35 var(--label); }
+.sign.no { color: var(--stop); }
+.pin { position: fixed; left: 0; top: 0; z-index: -1; }
+.pin .sign {
+  position: absolute; left: 0; bottom: 34px; transform: translateX(-50%); padding: 3px 12px; border: 1.6px solid #16302B; border-radius: 2px;
+  background: #FBFCFA; color: #16302B; font-size: 17px; white-space: nowrap;
+}
+.pin .sign .i { display: none; }
+.pin .sign.measure { background: var(--tape); }
+.pin .sign.no { background: #B23325; color: #FFFFFF; }
+/* The dot and the stem are dark with a light edge: they stand on light floors and on the dark mat. */
+.pin .sign::before { content: ""; position: absolute; left: calc(50% - 4px); top: calc(100% + 30px); width: 8px; height: 8px; border-radius: 50%; background: #16302B; box-shadow: 0 0 0 1px rgb(251 252 250 / .7); }
+.pin .sign::after {
+  content: ""; position: absolute; left: calc(50% - 1px); top: calc(100% + 1.3px); width: 1.8px; height: 28.9px; background: #16302B;
+  box-shadow: -1px 0 rgb(251 252 250 / .7), 1px 0 rgb(251 252 250 / .7);
+}
+[data-light="evening"] .pin .sign::before { background: #FBFCFA; box-shadow: 0 0 0 1px rgb(22 48 43 / .7); }
+[data-light="evening"] .pin .sign::after { background: #FBFCFA; box-shadow: -1px 0 rgb(22 48 43 / .7), 1px 0 rgb(22 48 43 / .7); }
+.pin.below .sign { top: 34px; bottom: auto; }
+.pin.below .sign::before { top: auto; bottom: calc(100% + 30px); }
+.pin.below .sign::after { top: auto; bottom: calc(100% + 1.3px); }
+
+/* More under a line, a choice, how far something has come, a value between two ends */
+.fold { border-top: 1px solid var(--rule); }
+.fold summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; font-weight: 600; list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold[open] summary .i { transform: scaleY(-1); }
+.tick { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15.5px; line-height: 1.35; cursor: pointer; }
+.tick input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
+progress { display: block; appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--rule); }
+progress::-webkit-progress-bar { background: var(--rule); }
+progress::-webkit-progress-value { background: var(--fill); }
+progress::-moz-progress-bar { background: var(--fill); }
+.slider { position: relative; flex: 1; height: 44px; direction: ltr; }
+.slider::before { content: ""; position: absolute; inset: 19px 0; border-radius: 3px; background: var(--rule); }
+.slider i { position: absolute; left: calc(13px + var(--at) * (100% - 26px)); top: 9px; width: 6px; height: 26px; margin-left: -3px; border-radius: 1px; background: var(--tape); outline: 1.5px solid #16302B; }
+.slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: pointer; }
+.slider input::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; border: 3px solid var(--paper); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+.slider input::-moz-range-thumb { width: 20px; height: 20px; border: 3px solid var(--paper); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+
+/* The page speaks in one place: above the places, on a phone under the bar */
+.told {
+  position: fixed; z-index: 4; bottom: 96px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px;
+  width: max-content; max-width: min(620px, 100% - 2 * var(--edge)); min-height: 52px; padding: 6px 18px; border-radius: 6px;
+  background: #16302B; color: #FFFFFF; font-size: 16px; line-height: 1.4; box-shadow: var(--shade);
+}
+.told:has(button) { padding-inline-end: 6px; }
+.told p + p { margin-top: 4px; font-size: 15px; }
+.told button { flex: none; min-height: 40px; padding-inline: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .6); font-weight: 600; }
+.told button:hover { background: rgb(255 255 255 / .14); }
+/* "Show all" stands where the strip stands, and gives way to it. */
+.all { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); min-height: 44px; padding-block: 4px; font-size: 16px; }
+body:has(.told) .all { bottom: 160px; }
+
+/* "Setting up the home" stands there, too, when that takes longer than a second. A message counts more. */
+.loading {
+  position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); padding: 9px 16px; border-radius: 6px; white-space: nowrap;
+  background: color-mix(in srgb, var(--mat) 90%, transparent); color: var(--on-mat); animation: appear 0s 1s both;
+}
+body:has(.told.message) .loading { display: none; }
+
+/* The page as it stands in index.html (first/Early.tsx): <html> is "early" until the program takes over, and "opening" when somebody
+   has a home of their own. Then nobody sees another home first. */
+[lang="en"].early .page[lang="ar"], [lang="ar"].early .page[lang="en"], .opening .page > :not(.loading, .told), .page > .told, .broken .loading { display: none; }
+.broken .page > .told { display: flex; }
+
+/* A file is held over the window */
+.drop {
+  position: fixed; inset: 12px; z-index: 5; display: grid; place-items: center; border: 3px dashed var(--tape); border-radius: 6px;
+  background: rgb(6 26 22 / .7); color: #FFFFFF; font: 600 27px/1.3 var(--label); pointer-events: none;
+}
+
+/* Something does not fit: red, and always with words */
+.wrong { display: flex; gap: 10px; margin: 8px 0 10px; padding: 12px; border-radius: 4px; background: var(--stop-low); color: var(--ink); }
+.wrong .i { color: var(--stop); width: 26px; height: 26px; }
+.wrong b { display: block; font-weight: 600; color: var(--stop); }
+.wrong span { display: block; font-size: 15px; text-wrap: balance; }
+
+/* The bar and the three places */
+.bar { position: fixed; inset-inline: var(--edge); top: 20px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+.bar > * { flex: none; pointer-events: auto; }
+.bar > .slip:first-child { flex: 0 1 auto; min-width: 0; }
+.slip { display: flex; align-items: center; height: 52px; padding-inline: 6px; gap: 2px; }
+.mark {
+  display: inline-flex; align-items: center; height: 40px; padding: 0 16px 5px 14px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgb(22 48 43 / .85) 0 1.25px, transparent 1.25px 8px) 0 100% / 100% 5px no-repeat, var(--tape);
+  color: var(--on-tape); font: 600 25px/1 var(--kufi); box-shadow: inset 4px 0 0 #16302B, 0 1px 1px rgb(6 26 22 / .3);
+  padding-inline-start: 16px;
+}
+[dir="rtl"] .mark { box-shadow: inset -4px 0 0 #16302B, 0 1px 1px rgb(6 26 22 / .3); font-size: 27px; padding-bottom: 6px; }
+.home {
+  display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 10px 0 14px; padding-inline: 14px 8px;
+  font: 600 18px/1.2 var(--label); border-radius: 4px;
+}
+[dir="rtl"] .home { font-size: 17px; }
+/* a long name ends in dots, and everything else in the bar stays */
+.slip .home { min-width: 0; }
+.slip > :not(.home), .home > :not(.names) { flex: none; }
+.names { min-width: 0; padding-block: 2px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.state { color: var(--ink-soft); font-size: 14.5px; padding-inline: 4px 14px; white-space: nowrap; }
+.names .state { padding: 0; font: 400 13.5px/1.3 var(--text); }
+.tb.other { font: 400 15.5px/1 var(--text); }
+.tb.other[lang="ar"] { font-size: 16.5px; }
+.modes { position: fixed; bottom: var(--edge); left: 50%; transform: translateX(-50%); display: flex; padding: 6px; gap: 4px; }
+.modes button {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 132px; height: 48px; padding-inline: 18px;
+  border-radius: 4px; font: 600 18px/1 var(--label);
+}
+[dir="rtl"] .modes button { font-size: 17.5px; }
+.modes button:hover { background: var(--press); }
+.modes button[aria-current], .modes button[aria-current]:hover { background: var(--fill); color: var(--on-fill); }
+
+/* The first visit */
+.first .scene::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mat) 88%, transparent) 0, color-mix(in srgb, var(--mat) 80%, transparent) max(25%, 330px), transparent max(38%, 500px));
+}
+[dir="rtl"].first .scene::after { transform: scaleX(-1); }
+.first .bar { top: 28px; inset-inline: 56px 40px; }
+.first .bar .tb, .first .bar .ib { color: var(--on-mat); }
+.first .bar .tb:hover { background: rgb(255 255 255 / .14); }
+.first .mark { height: 46px; font-size: 30px; }
+.slip-free { display: flex; gap: 4px; }
+.first .slip-free, .turn { background: color-mix(in srgb, var(--mat) 90%, transparent); border-radius: 6px; }
+/* In the middle without a transform, because then the buttons inside could not stand at the edge of the window */
+.welcome { position: fixed; inset-inline-start: 56px; inset-block: 0; margin-block: auto; width: 404px; height: fit-content; color: var(--on-mat); }
+.welcome h1 { font: 600 62px/1.06 var(--kufi); letter-spacing: -.012em; text-wrap: balance; }
+[lang="ar"] .welcome h1 { font-size: 58px; line-height: 1.36; letter-spacing: 0; }
+.welcome p { margin-top: 20px; font-size: 19px; line-height: 1.5; color: var(--on-mat-soft); max-width: 370px; }
+[lang="ar"] .welcome p { line-height: 1.75; margin-top: 14px; }
+.go { display: grid; gap: 12px; width: 288px; margin-top: 30px; }
+.welcome .trust { font-size: 15.5px; margin-top: 18px; }
+/* It was pressed, and the page is not ready for it */
+.wait, [data-waits] > .lbl { display: none; }
+[data-waits] > .wait { display: inline; }
+/* Wide windows have it in the bar. Elsewhere it is a small line, with more room for a finger around it */
+.source { display: none; position: relative; width: fit-content; font-size: 14.5px; line-height: 1.45; text-decoration: underline; text-underline-offset: 3px; }
+.source::after { content: ""; position: absolute; inset: -12px; }
+.also {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; font-weight: 600; font-size: 17px;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px;
+}
+.turn {
+  position: fixed; display: flex; align-items: center; gap: 4px; bottom: 10px; inset-inline-end: 34px; color: var(--on-mat);
+  font-size: 16px; padding: 4px 14px 4px 4px;
+}
+[dir="rtl"] .turn { padding: 4px 4px 4px 14px; }
+.again { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 12px 16px; border-radius: 4px; font-weight: 600; }
+.again:hover { background: rgb(255 255 255 / .14); }
+.drag { display: flex; align-items: center; gap: 8px; }
+/* "Setting up the home" stands in the place of the hint. */
+.first .loading { left: auto; inset-inline-end: 34px; bottom: 14px; transform: none; }
+/* The sign in the gate leans to the side, so that it does not hide the sofa: the dot is the place, and the line leads to the sign. */
+.first .pin { transform: var(--gate); }
+.first .pin .sign {
+  --side: 1; --far: 140.6px; --down: 20.9px; --across: calc(var(--side) * var(--far));
+  left: var(--across); top: var(--down); bottom: auto; transform: translate(-50%, -50%); padding-inline: 16px; font-size: 19px;
+}
+.first .pin .sign::before { left: calc(50% - var(--across) - 4px); top: calc(50% - var(--down) - 4px); }
+.first .pin .sign::after {
+  left: calc(50% - var(--across)); top: calc(50% - var(--down) - .9px); width: calc((var(--far) - 50%) * 1.012); height: 1.8px;
+  box-shadow: 0 -1px rgb(251 252 250 / .7), 0 1px rgb(251 252 250 / .7); transform-origin: 0 50%; rotate: atan2(var(--down), var(--across));
+}
+[data-light="evening"].first .pin .sign::after { box-shadow: 0 -1px rgb(22 48 43 / .7), 0 1px rgb(22 48 43 / .7); }
+
+/* Walking */
+.mini { position: fixed; inset-inline-end: var(--edge); bottom: var(--edge); width: 224px; padding: 10px; }
+.mini .head { min-height: 32px; padding-inline: 4px 0; font: 600 17px/1.2 var(--label); }
+.mini .plan { cursor: pointer; direction: ltr; }
+.mini svg { display: block; width: 100%; max-height: 260px; }
+.mini path { fill: var(--tape); opacity: .8; }
+.mini circle { fill: #16302B; stroke: var(--tape); stroke-width: 14; }
+.hint {
+  position: fixed; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 6px; background: #16302B;
+  color: #FFFFFF; font-size: 16px; line-height: 1.45;
+}
+[lang="ar"] .hint { line-height: 1.6; }
+.walking .hint { bottom: 96px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+/* a message stands in the same place, and what it says comes first */
+body:has(.told) .hint { visibility: hidden; }
+.step {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 12px;
+  height: 68px; min-width: 232px; padding-inline: 26px; border-radius: 34px; background: var(--paper); color: var(--ink); box-shadow: var(--shade);
+  font: 600 19px/1.2 var(--label); white-space: nowrap; touch-action: none;
+}
+.step:active { background: var(--press); }
+/* on a tablet the button stands where the help is on a computer */
+@media (pointer: coarse) {
+  .walking .hint { bottom: auto; top: 84px; }
+}
+/* the ring on the floor */
+.spot circle { fill: none; vector-effect: non-scaling-stroke; }
+.spot .ground { fill: rgb(22 48 43 / .28); stroke: #16302B; stroke-width: calc(var(--wide) * .16); }
+.spot .line { stroke: #FFFFFF; stroke-width: calc(var(--wide) * .09); }
+.spot .middle { fill: #FFFFFF; stroke: #16302B; stroke-width: calc(var(--wide) * .035); }
+/* two thumbs, and keys and mouse as in a game */
+.stick, .cross { position: fixed; border-radius: 50%; pointer-events: none; }
+.stick { width: 112px; height: 112px; margin: -56px; border: 2px solid #FFFFFF; background: rgb(22 48 43 / .28); box-shadow: 0 0 0 1.5px #16302B, inset 0 0 0 1.5px #16302B; }
+.stick span { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 1.5px #16302B; }
+.cross { left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: #FFFFFF; box-shadow: 0 0 0 1.5px #16302B; }
+
+/* Drawing */
+.live { position: fixed; inset-inline-end: var(--edge); bottom: var(--edge); width: 336px; padding: 8px 8px 0; }
+.live .pic { position: relative; height: 224px; border-radius: 3px; overflow: hidden; direction: ltr; }
+.live img { width: 320px; height: 224px; display: block; }
+.live .head { height: 44px; padding-inline: 6px 0; font-size: 15.5px; }
+.drawing .floors { margin: 14px 0 6px; }
+.begin { position: fixed; left: 50%; top: 316px; transform: translateX(-50%); width: 420px; text-align: center; color: var(--on-mat); }
+.begin h1 { font: 600 38px/1.2 var(--kufi); }
+.begin p { font-size: 17.5px; margin: 8px 0 22px; color: var(--on-mat-soft); }
+.short .tip { margin: 0; }
+.short .tools:last-child { margin-bottom: -6px; }
+.joins { color: var(--ink-soft); font-size: 15px; line-height: 1.4; text-align: end; }
+.next { margin: 6px -10px -8px; }
+.doorcard .pull { margin-bottom: 6px; }
+.doorcard .clear { border: 0; min-height: 60px; }
+.doorcard .clear .val { width: 146px; flex: none; justify-content: space-between; }
+.doorcard .clear .val input { flex: 1; }
+.checking .area { text-align: end; }
+.checking .area small { display: block; font: 400 14px/1.3 var(--text); color: var(--ink-soft); }
+.checking .size .val { width: 116px; justify-content: space-between; }
+.checking .size .val input { width: 72px; }
+.checking .sheet .btn.fill { width: 100%; margin-top: 14px; min-height: 48px; font-size: 16px; padding-inline: 10px; white-space: normal; }
+.checking .wrong .i { margin-top: 2px; }
+
+/* Furnishing */
+.list { display: flex; flex-direction: column; bottom: var(--edge); padding-bottom: 0; }
+/* the button that opens the list where it has no room of its own */
+html.adding .add { display: none !important; }
+.list > * { flex: none; }
+.find {
+  display: flex; align-items: center; gap: 8px; height: 46px; padding-inline: 12px; border: 1.5px solid var(--field); border-radius: 4px;
+  color: var(--ink-soft); margin-bottom: 14px;
+}
+.find input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); appearance: none; }
+.find input::placeholder { color: var(--ink-soft); opacity: 1; }
+.find:focus-within { outline: 2px solid var(--ink); outline-offset: -2px; }
+.things { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; margin-top: 10px; }
+.thing { display: block; border-radius: 4px; padding-bottom: 6px; }
+.thing .pic { display: block; height: 92px; background: var(--paper-low); border-radius: 4px; margin-bottom: 5px; }
+.thing img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+.thing:hover .pic { outline: 2px solid var(--field); }
+.thing b { display: block; font-weight: 600; font-size: 15px; line-height: 1.35; overflow-wrap: break-word; }
+.thing small { display: block; font-size: 14px; line-height: 1.35; color: var(--ink-soft); }
+.more {
+  position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; height: 52px; margin: auto calc(-1 * var(--side)) 0;
+  padding-inline: var(--side) 12px; background: var(--paper); border-top: 1px solid var(--rule); font: 600 18px/1 var(--label);
+}
+.more:hover { background: var(--press); }
+.shop { margin: 6px -6px 2px; width: calc(100% + 12px); min-height: 44px; font-weight: 600; font-size: 15.5px; }
+:is(.piece, .list) .head { margin-inline-end: -8px; }
+.piece .three { margin-top: 4px; }
+.piece .three .val { width: 108px; justify-content: space-between; }
+.piece .three .val input { width: 60px; }
+.paint .head { align-items: center; }
+.paint .joins { flex: 1; text-align: start; margin-inline-start: 10px; }
+.paint .three3 { gap: 6px; }
+/* "Whole home" is the longest of the three, and bold when it is chosen */
+[lang="en"] .paint .three3 { grid-template-columns: 1fr 1fr 1.2fr; }
+.paint .three3 button { font-size: 15px; }
+.paint .row-b { margin: 0 -8px -6px; width: calc(100% + 16px); }
+.floors.mats { grid-template-columns: repeat(4, 1fr); margin: 0; }
+.colours .own { background: none; border: 1.5px dashed var(--field); display: grid; place-items: center; }
+
+/* Will it get in: the parts that its card uses */
+.ask {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; margin: -8px -6px 8px; padding-inline: 10px; border-radius: 4px;
+  font-weight: 600;
+}
+.ask:hover { background: var(--press); }
+.ask + .acts { border-top: 1px solid var(--rule); margin-inline: calc(-1 * var(--side)); margin-top: 0; padding: 8px 10px 0; }
+.leg {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; border-bottom: 1px solid var(--rule);
+  line-height: 1.35;
+}
+.leg .num { font-size: 17px; }
+.what { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 2px 0 6px; font-size: 16px; }
+.what b { font-weight: 600; }
+.what span { color: var(--ink-soft); font-size: 15px; }
+.way .btn { width: 100%; margin: 14px 0 10px; }
+.way .val input { width: 60px; }
+.way .three, .way .three .size { margin: 0; }
+.way .three .val { width: 108px; justify-content: space-between; }
+.way .leg { border: 0; border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 8px; }
+.way h3, .menu h3 { margin: 14px 0 4px; font: 600 16px/1.35 var(--text); }
+.tight, .helps, .parts { list-style: none; margin: 0; padding: 0; }
+.tight li, .parts li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; border-bottom: 1px solid var(--rule);
+  font-size: 15.5px;
+}
+.tight .num, .parts .num { font-size: 16px; }
+.parts li { min-height: 48px; line-height: 1.3; }
+.helps li {
+  display: flex; align-items: center; gap: 10px; min-height: 58px; border-top: 1px solid var(--rule); font-size: 15.5px; line-height: 1.35;
+}
+.helps p { flex: 1; }
+.helps small { color: var(--ink); font-weight: 600; }
+.helps .val { flex: none; }
+.helps .val input { width: 44px; }
+
+/* Menu and "More" */
+.menu { --side: 8px; z-index: 3; padding: 8px var(--side); }
+.sheet.menu { max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px); }
+.menu .cut { margin-block: 8px; }
+.menu .row-b .i:last-child { width: 18px; height: 18px; color: var(--field); }
+.moring .menu { --side: 12px; padding: 6px var(--side) 8px; }
+.moring .menu .head { margin-inline-start: -4px; margin-inline-end: -4px; }
+.moring .menu .head .tb { font: 600 20px/1.3 var(--label); padding-inline: 4px 12px; }
+.moring .menu h3 { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 14.5px; }
+.moring .row-b { min-height: 38px; padding-inline: 4px; margin-inline: -4px; width: calc(100% + 8px); }
+.moring .three3 { gap: 6px; margin: 6px 0 2px; }
+.moring .three3 button { min-height: 40px; font-size: 15px; }
+
+/* Save and share */
+.saving .dialog > .tb { margin: 18px 0 -8px; margin-inline-start: -12px; }
+.share { margin: 22px calc(-1 * var(--side)) 0; padding: 18px var(--side) 0; border-top: 1px solid var(--rule); }
+.share h3 { margin: 0; font: 600 20px/1.3 var(--label); }
+.dialog .share p { margin: 4px 0 16px; font-size: 16px; }
+.share2 { width: 760px; }
+.cols { display: flex; gap: 32px; align-items: flex-start; }
+.cols > div { flex: 1; min-width: 0; }
+.share2 p { margin: 8px 0 16px; font-size: 16.5px; }
+.share2 .tip { margin: 16px 0 6px; font-size: 15px; }
+.share2 .tb { margin-inline-start: -12px; }
+.cols figure { flex: none; width: 212px; margin: 12px 0 0; }
+.cols figure img {
+  display: block; width: 212px; height: 212px; padding: 8px; background: #fff; image-rendering: pixelated; border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.cols figcaption { margin-top: 10px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); text-align: center; }
+.addr input {
+  width: 100%; height: 48px; margin-bottom: 12px; padding-inline: 12px; border: 1.5px solid var(--field); border-radius: 4px;
+  background: var(--paper-low); color: inherit; font: 400 16px/1 var(--text); direction: ltr; text-overflow: ellipsis;
+}
+.viewing .note { top: 88px; }
+.note p { margin-top: 4px; font-size: 16px; }
+
+/* Wherever a finger may be used: phones in both directions, and every screen without a mouse. Nothing is smaller than 44 px */
+@media (pointer: coarse), (max-width: 559px), (max-width: 859px) and (orientation: portrait), (min-width: 560px) and (max-height: 480px) {
+  .ib { width: 44px; height: 44px; }
+  .tb, button.mark, .slip .home, .btn.small, .told button, .moring .row-b, .moring .three3 button { min-height: 44px; }
+  .val { height: 48px; }
+  .val button { width: 44px; }
+  .row-b .val { height: 44px; }
+}
+
+/* Phones, and tablets held upright: panels are sheets that come from below */
+@media (max-width: 559px), (max-width: 859px) and (orientation: portrait) {
+  :root { --edge: 10px; }
+  .wide-only { display: none !important; }
+  .phone-only { display: revert !important; }
+  span.state.phone-only { display: block !important; }
+  .ib.phone-only, .grow.phone-only { display: grid !important; }
+  .btn.phone-only { display: inline-flex !important; }
+  .row-b.phone-only { display: flex !important; }
+
+  .bar { top: 10px; }
+  .slip { height: 48px; padding-inline: 2px; }
+  .slip .home { font-size: 17px; padding-inline: 4px 10px; }
+  .modes {
+    left: 0; right: 0; bottom: 0; transform: none; border-radius: 0; box-shadow: none; border-top: 1px solid var(--rule);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); gap: 6px;
+  }
+  .modes button { flex: 1; min-width: 0; padding: 0; gap: 8px; height: 50px; font-size: 17.5px; }
+  [dir="rtl"] .modes button { font-size: 16.5px; }
+  .told {
+    bottom: auto; top: 66px; left: auto; inset-inline: 10px; transform: none; width: auto; max-width: none;
+    justify-content: space-between; gap: 8px; padding: 4px 14px; font-size: 15.5px;
+  }
+  .told:has(button) { padding-inline-end: 4px; }
+  .told button { flex: 0 1 auto; padding-inline: 12px; }
+  /* two buttons get a row of their own */
+  .told:has(button + button) { flex-wrap: wrap; justify-content: flex-end; padding-top: 8px; }
+  .told:has(button + button) > div { flex: 1 0 100%; padding-inline-end: 10px; }
+  /* beside the small window or the small plan */
+  body:has(.live, .mini) .told { inset-inline-end: 142px; }
+  .all, .loading { top: 66px; bottom: auto; left: auto; inset-inline: 10px auto; transform: none; }
+  body:has(.told) .all { top: 126px; bottom: auto; }
+
+  .sheet, .sheet.end {
+    --side: 14px;
+    inset-inline: 0; top: auto; bottom: calc(63px + env(safe-area-inset-bottom)); width: auto; padding: 12px var(--side);
+    max-height: calc(100vh - 129px - env(safe-area-inset-bottom)); max-height: calc(100dvh - 129px - env(safe-area-inset-bottom));
+    border-radius: 10px 10px 0 0; box-shadow: 0 -10px 24px -14px rgb(6 26 22 / .55);
+  }
+  .sheet h2 { font-size: 20px; }
+  .area { font-size: 17px; }
+  .dialog {
+    left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; max-width: none; border-radius: 10px 10px 0 0;
+    --side: 18px; padding: 16px var(--side) calc(20px + env(safe-area-inset-bottom));
+  }
+  .dialog h2 { font-size: 23px; }
+  .dialog p { font-size: 16.5px; margin: 6px 0 18px; }
+  .two { flex-direction: column; }
+  .veil.light { background: rgb(6 26 22 / .45); }
+
+  .btn { min-height: 54px; }
+  .act { min-height: 58px; }
+  .acts { margin: 6px -4px 0; }
+  .acts .act { min-height: 54px; }
+  .tools { margin: -4px -6px 6px; }
+  .row-b { min-height: 50px; font-size: 16.5px; }
+
+  .size small { display: inline; margin-inline-start: 6px; }
+  :is(.row-b, .leg, .helps li) .size small { display: block; margin: 0; }
+  .pull { margin: 10px 0 2px; height: 48px; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+  :is(.pair, .three) > .size { grid-template-columns: minmax(0, 1fr); row-gap: 3px; }
+  :is(.pair, .three) > :not(.size) { grid-column: 1 / -1; }
+  /* the tape, and what a field has to say, below all of them */
+  :is(.pair, .three) > :not(.size, .leg) { order: 1; }
+  :is(.pair, .three) > .size label { font-size: 14.5px; line-height: 1.3; }
+  :is(.pair, .three) > .size input { flex: 1; min-width: 0; }
+  .pair > .size .val { justify-content: space-between; }
+  .three > .size .val { justify-content: center; padding-inline: 6px; }
+  .three > .size input { width: 20px; }
+
+  .first .bar { inset-inline: 16px 8px; top: 14px; }
+  .first .mark { height: 42px; font-size: 26px; }
+  /* without words, but not for people who cannot see the icon */
+  .first .slip-free .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .first .slip-free .tb { padding-inline: 10px; }
+  .welcome { inset-inline: 20px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; max-width: 440px; margin: 0 auto; }
+  /* the dark ground grows with the words, so that they can be read in every window, and it leaves the home alone where there is room */
+  .first .scene::after { content: none; }
+  .welcome::before {
+    content: ""; position: absolute; z-index: -1; inset-block: -20px calc(-12px - env(safe-area-inset-bottom)); left: 50%; width: 100vw; transform: translateX(-50%); pointer-events: none;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--mat) 84%, transparent) 38px, color-mix(in srgb, var(--mat) 88%, transparent));
+  }
+  .welcome h1 { font-size: 35px; line-height: 1.1; }
+  [lang="ar"] .welcome h1 { font-size: 33px; line-height: 1.4; }
+  .welcome p { font-size: 16.5px; line-height: 1.45; margin-top: 10px; max-width: none; }
+  [lang="ar"] .welcome p { line-height: 1.65; margin-top: 8px; }
+  .welcome .trust { margin-top: 12px; font-size: 14.5px; text-align: center; }
+  .source { display: block; margin: 0 auto; }
+  .go { width: auto; margin-top: 16px; gap: 10px; }
+  .also { margin: 12px 0 -10px; font-size: 16px; }
+  .turn, [dir="rtl"] .turn { position: absolute; bottom: 100%; inset-inline: auto -8px; padding: 0; background: none; }
+  .again { font-size: 15.5px; }
+
+  .mini { bottom: auto; top: 66px; width: 122px; padding: 6px; }
+  .mini svg { max-height: 150px; }
+  /* only read out */
+  .mini .head { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+  .hint { inset-inline: 10px; font-size: 15.5px; padding: 11px 14px; }
+  .walking .hint { bottom: auto; top: 66px; left: auto; inset-inline: 10px 142px; transform: none; white-space: normal; }
+  .step { bottom: calc(80px + env(safe-area-inset-bottom)); }
+
+  .live { bottom: auto; top: 66px; width: 124px; padding: 4px; }
+  .live .pic { height: 81px; }
+  .live img { width: 116px; height: 81px; }
+  .live .grow { position: absolute; inset: 0; place-items: end; padding: 4px; }
+  .live .grow .i { width: 32px; height: 32px; padding: 5px; background: var(--paper); border-radius: 4px 0 3px 0; }
+  [dir="rtl"] .live .grow .i { border-radius: 0 4px 0 3px; }
+  .begin { top: 230px; width: 290px; }
+  .begin h1 { font-size: 30px; }
+  .begin p { font-size: 16px; margin: 4px 0 16px; }
+  .short .tip { padding: 0 2px 4px; }
+  .next { height: 44px; margin: 2px -8px -4px; }
+  .doorcard .pull { margin-bottom: 0; }
+  .doorcard .head .tb { display: inline-flex !important; margin-inline-end: -10px; }
+  .doorcard .pick { display: flex !important; }
+  .doorcard .clear { min-height: 54px; margin-top: 4px; }
+  .checking .wrong { margin: 6px 0; padding: 10px 12px; }
+  .checking .sheet .btn.fill { margin-top: 6px; }
+
+  .picker {
+    position: fixed; inset: 132px 0 0; padding: 10px var(--side) calc(10px + env(safe-area-inset-bottom)); overflow-y: auto;
+    background: var(--paper); border-radius: 10px 10px 0 0; box-shadow: 0 -10px 24px -14px rgb(6 26 22 / .55);
+  }
+  .picker h2 { font: 600 20px/1.3 var(--label); }
+  .picker .head { margin-inline-end: -8px; margin-bottom: 6px; }
+  .picker .find { margin-bottom: 10px; }
+  .picker .things { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; margin-top: 12px; }
+  .picker .thing .pic { height: 86px; }
+  .rooms { display: flex; gap: 4px; margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); overflow-x: auto; scrollbar-width: none; }
+  .rooms button { flex: none; height: 44px; padding-inline: 14px; border-radius: 4px; font-size: 15.5px; white-space: nowrap; }
+  .rooms [aria-pressed="true"] { background: var(--fill); color: var(--on-fill); font-weight: 600; }
+  .add {
+    position: fixed; inset-inline-end: 10px; bottom: calc(var(--below, 63px) + 8px); min-height: 48px; padding-inline: 14px 18px;
+    font-size: 16px;
+  }
+  .shop { margin: 4px 0 6px; min-height: 44px; padding-inline: 4px; font-size: 15.5px; }
+  .piece .tip { margin-top: 6px; font-size: 14.5px; }
+  .piece .three .val, .way .three .val { width: auto; }
+  .paint .colours { margin-bottom: 4px; }
+  .paint .three3 { margin: 2px 0 10px; }
+  .floors.mats { display: flex; overflow-x: auto; gap: 8px; margin: -5px calc(-1 * var(--side)) 8px; padding: 5px var(--side) 4px; scrollbar-width: none; }
+  .floors.mats button { flex: 0 0 74px; }
+
+  .ask { margin: 8px -4px 2px; min-height: 46px; padding-inline: 8px; }
+  .ask + .acts { padding: 4px 10px 0; }
+  .leg { min-height: 52px; }
+  .what { margin: 0 0 4px; }
+  .way .btn { min-height: 50px; margin: 10px 0 6px; }
+  .way .tip { font-size: 14px; }
+  .way h3 { margin: 8px 0 2px; }
+  .way .wrong { margin: 4px 0; padding: 8px 12px; }
+  .way .leg { min-height: 50px; margin-top: 6px; padding-top: 6px; }
+  .helps li { min-height: 50px; }
+
+  .menu { --side: 10px; padding: 10px var(--side) calc(14px + env(safe-area-inset-bottom)); }
+  .sheet.menu { bottom: 0; max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); }
+  .moring .menu { --side: 16px; padding: 10px var(--side) calc(8px + env(safe-area-inset-bottom)); }
+  .moring .row-b { min-height: 46px; }
+
+  .saving .modes { display: none; }
+  /* invisible, but still there: otherwise the home would move into their place, behind the list */
+  .adding .modes { visibility: hidden; }
+  .share { margin-top: 18px; padding-top: 14px; }
+  .share h3 { font-size: 19px; }
+  .share .btn { width: 100%; }
+  .share2 { width: auto; }
+  .share2 p { margin: 4px 0 12px; font-size: 15.5px; }
+  .share2 .tip { margin: 12px 0 2px; font-size: 14.5px; }
+  .share2 .two { flex-direction: row; }
+  .share2 .two .btn { flex: 1; min-width: 0; padding-inline: 10px; }
+  .cols { display: block; }
+  .viewing .note { top: auto; padding: 12px var(--side) 14px; }
+  .note .btn { width: 100%; min-height: 50px; margin-top: 12px; }
+
+  .pin .sign { bottom: 26px; padding: 1px 9px; font-size: 13px; }
+  .pin .sign.no { font-size: 14.5px; }
+  .pin .sign::before { top: calc(100% + 22px); }
+  .pin .sign::after { height: 20.9px; }
+  .pin.below .sign { top: 26px; }
+  .pin.below .sign::before { bottom: calc(100% + 22px); }
+  .first .pin .sign { --side: -1; --far: 102.6px; --down: 20.25px; bottom: auto; padding-inline: 11px; font-size: 13.5px; }
+  .first .pin .sign::after { height: 1.8px; }
+  .first .loading { inset-inline: 16px auto; bottom: auto; }
+  /* The still picture is the waiting screen, and there is no free place beside it. A button that was pressed says that it waits. */
+  .first:has(.still) .loading { display: none; }
+}
+
+/* Beside another field, a long number has no room between minus and plus on most phones, and no number has it on a narrow one */
+@media (max-width: 389px) {
+  .pair:has(.long) { grid-template-columns: minmax(0, 1fr); }
+  .pair:has(.long) > .size { grid-template-columns: 1fr auto; }
+  .pair:has(.long) > .size input { flex: none; }
+}
+@media (max-width: 359px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .pair > .size { grid-template-columns: 1fr auto; }
+  .pair > .size input { flex: none; }
+  .three > .size .val { padding-inline: 3px; }
+}
+
+/* Small phones */
+@media (max-width: 559px) and (max-height: 760px) {
+  .welcome h1 { font-size: 31px; }
+  .first .text, .piece .tip, .share p { display: none; }
+  /* the tape only while its field is in use */
+  .sheet .pull { display: none; }
+  .sheet:focus-within .pull { display: block; }
+}
+
+/* The bars of a browser take much of a small phone */
+@media (max-width: 559px) and (max-height: 650px) {
+  .welcome { bottom: calc(6px + env(safe-area-inset-bottom)); }
+  /* the sign in the gate stands where the button for the film was, so that goes beside the headline, without its words */
+  .turn, [dir="rtl"] .turn { top: 0; bottom: auto; }
+  .again { padding-inline: 10px; }
+  .again .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .welcome h1 { margin-inline-end: 36px; }
+  .first .pin .sign { --down: 4px; }
+}
+
+/* Small laptops, and tablets held sideways: the middle of the lower edge belongs to the places */
+@media (min-width: 560px) and (max-width: 1179px) and (orientation: landscape), (min-width: 860px) and (max-width: 1179px) {
+  .sheet { max-height: calc(100vh - 184px); max-height: calc(100dvh - 184px); }
+  .list, .live, .mini { bottom: 96px; }
+  .live { width: 256px; }
+  .live .pic { height: 168px; }
+  .live img { width: 240px; height: 168px; }
+  .welcome { width: 350px; }
+  .welcome h1 { font-size: 50px; }
+  [lang="ar"] .welcome h1 { font-size: 46px; }
+  /* the words are close, so the sign in the gate leans away from them */
+  [dir="rtl"].first .pin .sign { --side: -1; }
+}
+@media (min-width: 860px) and (max-width: 1179px) {
+  .welcome .text { max-width: 292px; }
+}
+/* No room for one line in the bar: the words about saving stand below the name, as on a phone */
+@media (min-width: 860px) and (max-width: 999px) {
+  .slip > .state { display: none; }
+  .names .state { display: block !important; }
+}
+@media (min-width: 860px) and (max-height: 800px) {
+  .sheet { max-height: calc(100vh - 184px); max-height: calc(100dvh - 184px); }
+}
+@media (min-width: 560px) and (max-width: 859px) and (orientation: landscape) {
+  .slip .state, .slip .lbl { display: none; }
+}
+
+/* Flat windows of a computer: the words of the first page stay under its bar */
+@media (min-width: 560px) and (max-height: 640px) {
+  .welcome { inset-block: 74px 0; }
+  .welcome h1, [lang="ar"] .welcome h1 { font-size: 46px; }
+  .welcome p { margin-top: 12px; }
+  .go { margin-top: 20px; }
+}
+@media (min-width: 560px) and (max-height: 540px) {
+  .welcome .text { display: none; }
+}
+
+/* A phone held sideways: panels at the start side, the places in the end corner, the walking button under one thumb */
+@media (min-width: 560px) and (max-height: 480px) {
+  /* beside the camera of the phone */
+  :root { --edge: max(10px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .hint.wide-only { display: none; }
+  .hint.phone-only { display: block !important; }
+
+  .bar { top: 8px; }
+  .slip .state, .slip .lbl { display: none; }
+  .mark { height: 44px; font-size: 21px; }
+  [dir="rtl"] .mark { font-size: 23px; }
+  .modes { left: auto; inset-inline-end: var(--edge); bottom: 10px; transform: none; padding: 4px; }
+  .modes button { min-width: 0; height: 44px; padding-inline: 14px; gap: 8px; font-size: 16px; }
+  [dir="rtl"] .modes button { font-size: 15.5px; }
+  .told {
+    bottom: auto; top: 68px; left: auto; inset-inline: calc(var(--edge) + 310px) auto; transform: none; max-width: calc(100% - 2 * var(--edge) - 310px);
+    padding-block: 4px; font-size: 15px;
+  }
+  .all { bottom: 78px; left: auto; inset-inline: auto var(--edge); transform: none; }
+  body:has(.told) .all { bottom: 78px; }
+
+  .sheet, .sheet.end {
+    --side: 14px;
+    inset-inline: var(--edge) auto; top: 68px; bottom: auto; width: 300px; padding: 12px var(--side);
+    max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px);
+  }
+  .sheet.menu { max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px); }
+  .list { display: none; padding-bottom: 0; }
+  .adding .list { display: flex; }
+  .dialog { --side: 22px; padding: 14px var(--side) 18px; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+  .dialog > p { margin: 4px 0 14px; }
+
+  .first .bar { top: 10px; inset-inline: calc(var(--edge) + 14px) calc(var(--edge) + 2px); }
+  .first .mark { height: 44px; }
+  .first .slip-free a { display: none; }
+  .first .slip-free .lbl, .again .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .welcome { inset-inline-start: calc(var(--edge) + 14px); top: auto; bottom: 12px; margin: 0; width: 300px; }
+  .welcome h1 { font-size: 30px; }
+  [lang="ar"] .welcome h1 { font-size: 27px; }
+  .welcome .text, .drag { display: none; }
+  .turn, [dir="rtl"] .turn { bottom: 0; inset-inline-end: calc(var(--edge) - 6px); padding: 0; background: none; }
+  .go { margin-top: 14px; gap: 8px; width: 280px; }
+  .go .btn { min-height: 48px; }
+  .welcome .trust { font-size: 14px; margin-top: 10px; }
+  .source { display: block; font-size: 14px; }
+  .first .pin .sign { --far: 102.6px; padding: 1px 11px; font-size: 13.5px; }
+  .first:has(.still) .loading { display: none; }
+
+  .mini { width: 112px; top: 68px; bottom: auto; padding: 6px; }
+  .mini svg { max-height: 130px; }
+  .mini .head { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+  .live .head { display: none; }
+  .walking .hint { bottom: auto; top: 68px; left: auto; inset-inline: var(--edge) auto; transform: none; font-size: 15px; padding: 9px 14px; }
+  .step { left: auto; inset-inline-start: calc(var(--edge) + 8px); bottom: 18px; transform: none; min-width: 0; padding-inline: 24px; font-size: 18px; }
+  .live { width: 150px; top: 68px; bottom: auto; padding: 4px; }
+  .live .pic { height: 99px; }
+  .live img { width: 142px; height: 99px; }
+  .begin { top: 106px; left: calc(50% + 84px); width: 300px; }
+  [dir="rtl"] .begin { left: calc(50% - 84px); }
+  .begin h1 { font-size: 30px; }
+  .begin p { font-size: 16px; margin: 4px 0 14px; }
+  .add.phone-only {
+    display: inline-flex !important; position: fixed; top: 68px; inset-inline-end: var(--edge); min-height: 46px; font-size: 16px;
+    padding-inline: 12px 16px;
+  }
+}
+
+/* The lowest windows of phones, held upright and sideways: both buttons in one row, so that the home of the first page stays large enough */
+@media (max-width: 559px) and (max-height: 650px), (min-width: 560px) and (max-height: 360px) {
+  .go { grid-template-columns: 6fr 5fr; gap: 8px; margin-top: 10px; }
+  .go .btn { gap: 6px; padding-inline: 8px; font-size: 15px; line-height: 1.2; text-align: start; text-wrap: balance; }
+  .welcome .trust { margin-top: 8px; }
+}
+
+/* Without JavaScript the page in index.html is a sheet to read: both languages, one below the other, and the picture of the home */
+@media (scripting: none) {
+  html, body { height: auto; overflow: visible; }
+  .early .page { display: block !important; max-width: 640px; margin: 0 auto; padding: 24px; color: var(--on-mat); }
+  .early :is(.bar, .welcome) { position: static; width: auto; max-width: none; }
+  .early :is(.bar button, .go, .also, .loading, .scene, .pin) { display: none; }
+  .early .welcome { margin: 24px 0 16px; }
+  .early .welcome::before { content: none; }
+  .early .tip { color: inherit; font-size: 17px; }
+  .early picture img { display: block; width: 100%; height: auto; margin-top: 16px; border-radius: 6px; }
+}
+
+/* Colours fade and sheets slide, unless somebody asked for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .act, .tb, .ib { transition: background-color .12s; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 859px) and (orientation: portrait) {
+  .sheet, .dialog { animation: rise .2s; }
+}
+@keyframes rise { from { transform: translateY(100%); } }
+@keyframes appear { from { opacity: 0; } }
+
+/* High contrast of the device: it removes our colours, so what is chosen gets a line. */
+@media (forced-colors: active) {
+  [aria-pressed="true"], [aria-current] { outline: 2px solid Highlight; }
+}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { NAME } from '../name.ts';
 import table from './texts.json' with { type: 'json' };
 import { say, type Forms, type TextKey } from './texts.ts';
 import { sizeField, sizeText } from '../units.ts';
@@ -26,8 +27,7 @@ test('counted things have the right form', () => {
 });
 
 test('the name of the tool is filled in, and a name that a person typed cannot turn a sentence around', () => {
-  assert.match(say('en', 'app.title'), /^Sofameter: /);
-  assert.match(say('ar', 'app.title'), /^صوفامتر: /);
+  for (const lang of ['en', 'ar'] as const) assert.ok(say(lang, 'app.title').startsWith(`${NAME[lang]}: `));
   assert.equal(say('en', 'draw.join', { room: 'المطبخ' }), 'Add it to \u2068المطبخ\u2069');
 });
 

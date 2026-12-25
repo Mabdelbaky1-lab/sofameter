@@ -9,6 +9,8 @@ export type Values = Record<string, string | number>;
 export type Forms = Partial<Record<Intl.LDMLPluralRule, string>> & { by?: string; other: string };
 
 const texts = table as Record<TextKey, Record<Lang, string | Forms>>;
+/** In the built page the table comes in two halves, see vite.config.ts. rest.ts brings the second one. */
+export const addTexts = (more: object): void => { Object.assign(texts, more); };
 const rules: Record<Lang, Intl.PluralRules> = { en: new Intl.PluralRules('en'), ar: new Intl.PluralRules('ar') };
 
 /** One text in one language. {app} is the name of the tool and is always filled in. */
