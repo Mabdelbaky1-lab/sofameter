@@ -2,6 +2,9 @@
 import type { Plan, PlanCheck, PlanDoor, PlanFixture, PlanRoom, PlanWindow } from './types.ts';
 import { PLAN_FORMAT, PLAN_VERSION } from './types.ts';
 
+/** Only doors on hinges say where these are. A sliding door is written from the end where its leaf stays, so it opens the same half again. */
+const endsOf = ({ kind, hinge, from, to }: PlanDoor): Pick<PlanDoor, 'from' | 'to'> => (kind === 'slide' && hinge === 'to' ? { from: to, to: from } : { from, to });
+
 /** The plan as the top part of a saved file. Fields that would only repeat a default are left out. */
 export function planFields(plan: Plan): Record<string, unknown> {
   return {
@@ -12,7 +15,7 @@ export function planFields(plan: Plan): Record<string, unknown> {
     ceiling: plan.ceiling,
     walls: { outer: plan.walls.outer, inner: plan.walls.inner },
     rooms: plan.rooms.map((r): PlanRoom => ({ id: r.id, ...(r.name ? { name: r.name } : {}), use: r.use, corners: r.corners, ...(r.ceiling !== undefined ? { ceiling: r.ceiling } : {}), ...(r.typed?.length ? { typed: r.typed } : {}) })),
-    doors: plan.doors.map((d): Partial<PlanDoor> => ({ id: d.id, kind: d.kind, from: d.from, to: d.to, height: d.height, ...(d.kind === 'swing' ? { hinge: d.hinge, opens: d.opens } : {}), ...(d.clearWidth !== undefined ? { clearWidth: d.clearWidth } : {}) })),
+    doors: plan.doors.map((d): Partial<PlanDoor> => ({ id: d.id, kind: d.kind, ...endsOf(d), height: d.height, ...(d.kind === 'swing' ? { hinge: d.hinge, opens: d.opens } : {}), ...(d.clearWidth !== undefined ? { clearWidth: d.clearWidth } : {}) })),
     windows: plan.windows.map((w): PlanWindow => ({ id: w.id, from: w.from, to: w.to, sill: w.sill, top: w.top })),
     fixtures: plan.fixtures.map((f): PlanFixture => ({ id: f.id, kind: f.kind, corner: f.corner, size: f.size, back: f.back })),
     ...(plan.checks?.length ? { checks: plan.checks.map((c): PlanCheck => ({ id: c.id, from: c.from, to: c.to, cm: c.cm })) } : {}),

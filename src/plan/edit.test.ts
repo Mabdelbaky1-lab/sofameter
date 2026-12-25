@@ -172,6 +172,16 @@ test('the pointer finds a place for a door or window on the nearest wall', () =>
   assert.deepEqual(checkPlan(turned).filter(i => i.code === 'door-direction'), []);
 });
 
+test('a door that is moved along its wall keeps its hinges on the same side, whichever way it was drawn', () => {
+  const base = flat(), { from, to } = base.doors[0];
+  for (const ends of [{ from, to }, { from: to, to: from }]) for (const hinge of ['from', 'to'] as const) {
+    const drawn = setDoor(base, 'da', { ...ends, hinge }).plan, side = (p: Plan) => homeOf(p).doorsById.get('da')!.hinge;
+    const moved = moveOpening(drawn, 'da', wallSpot(drawn, [from[0] - 40, from[1]], 90, { moving: 'da' })!).plan;
+    assert.notEqual(moved.doors[0].from[0], drawn.doors[0].from[0]);
+    assert.equal(side(moved), side(drawn), `drawn from ${ends.from}, hinges at ${hinge}`);
+  }
+});
+
 test('a door keeps a direction that fits its wall', () => {
   const p = setDoor(flat(), 'da', { opens: 'east' }).plan;
   assert.ok(['north', 'south'].includes(p.doors[0].opens));

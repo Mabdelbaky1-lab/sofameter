@@ -206,6 +206,12 @@ function cornerEnd(plan: Plan, spot: Spot): 'from' | 'to' {
   return (low <= high) === (spot.from[axis] <= spot.to[axis]) ? 'from' : 'to';
 }
 
+/** The ends of a place in the order in which the door was drawn. Its hinges are at the first or at the second one, so they stay on their side. */
+export function asDrawn(door: PlanDoor, { from, to }: Pick<Spot, 'from' | 'to'>): Pick<Spot, 'from' | 'to'> {
+  const forward = (a: Point, b: Point): boolean => a[0] + a[1] < b[0] + b[1];
+  return forward(door.from, door.to) === forward(from, to) ? { from, to } : { from: to, to: from };
+}
+
 /** Moves a door or window to another place, as wallSpot() finds it. A door on another wall gets new hinges and a new direction. */
 export function moveOpening(plan: Plan, id: string, spot: Spot): Edit {
   const door = plan.doors.find(d => d.id === id);
@@ -213,7 +219,7 @@ export function moveOpening(plan: Plan, id: string, spot: Spot): Edit {
   const alongX = spot.from[1] === spot.to[1], seat = seatOpening(layoutOf(plan), door.from, door.to);
   const joins = typeof seat === 'string' ? '' : [seat.sideA, seat.sideB].map(s => (s < 0 ? null : plan.rooms[s].id)).join('|');
   const sameWall = (door.from[1] === door.to[1]) === alongX && joins === spot.rooms.join('|');
-  return setDoor(plan, id, { from: spot.from, to: spot.to, ...(sameWall ? {} : { hinge: cornerEnd(plan, spot), opens: roomSide(plan, spot) }) });
+  return setDoor(plan, id, sameWall ? asDrawn(door, spot) : { from: spot.from, to: spot.to, hinge: cornerEnd(plan, spot), opens: roomSide(plan, spot) });
 }
 
 export type DoorPatch = Partial<Pick<PlanDoor, 'kind' | 'height' | 'hinge' | 'opens' | 'from' | 'to' | 'clearWidth'>>;

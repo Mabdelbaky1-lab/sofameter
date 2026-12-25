@@ -15,6 +15,7 @@ import {
   addDoor, addFixture, addRoom, addWindow, moveFixture, moveOpening, moveRoom, moveWall, rectCorners, remove, reshapeRoom, setDoor, setHome, setRoom, setStart, setWindow, turnFixture, type Edit,
 } from '../plan/edit.ts';
 import { entryDoors, frontDoor } from '../plan/entry.ts';
+import type { Home } from '../plan/home.ts';
 import { explain } from '../plan/messages.ts';
 import { edgesOf, oppositeSide, outlineBounds } from '../plan/outline.ts';
 import { pickPlan, snapMove, snapRect, snapWall, wallSpot } from '../plan/snap.ts';
@@ -161,7 +162,11 @@ function* changes(plan: Plan): Generator<[what: string, edit: Edit | null, about
   if (tape) yield ['a new long size', addCheck(plan, tape, Math.abs(tape.to[0] - tape.from[0]) + 4)];
 }
 
-test('whatever somebody changes in a furnished home: typed sizes stay, a refusal has a reason, and one step back brings everything back', () => {
+/** A home as people see it. Without hinges a door swings to no side, and a passage has no leaf at all. */
+const visible = ({ doorsById, ...home }: Home) =>
+  ({ ...home, doors: home.doors.map(d => ({ ...d, swingTo: d.kind === 'swing' && d.swingTo, hinge: d.kind !== 'open' && d.hinge })) });
+
+test('whatever somebody changes in a furnished home: typed sizes stay, the file says the same, a refusal has a reason, and one step back brings everything back', () => {
   const seen = { done: 0, refused: 0, misfits: 0 }, left: string[] = [];
   for (const [name, plan] of TEN) {
     const { store } = moveIn(plan), now = store.getState, before = now().design.furniture, typed = typedSizes(plan);
@@ -176,6 +181,8 @@ test('whatever somebody changes in a furnished home: typed sizes stay, a refusal
       assert.equal(now().past.length, steps + Number(ok), where);
       if (!ok) { seen.refused++; assert.equal(now().plan, plan, where); continue; }
       seen.done++;
+      const saved = readHome(writeHome({ plan: now().plan, designs: [], pictures: {} })).file!.plan;
+      assert.deepEqual(visible(homeOf(saved)), visible(now().home), `${where}, saved and opened again`);
       const after = typedSizes(now().plan);
       assert.deepEqual(typed.filter(t => t.room !== about && !after.some(a => a.room === t.room && a.side === t.side && a.cm === t.cm)), [], where);
       assert.deepEqual([unsaid(), misfits], [[], now().misfits], where);

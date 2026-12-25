@@ -5,7 +5,7 @@
 import type { DoorKind, Plan, PlanRoom } from './types.ts';
 import { LIMITS } from './types.ts';
 import { checkPlan, hasErrors } from './check.ts';
-import { setDoor, type Edit } from './edit.ts';
+import { asDrawn, setDoor, type Edit } from './edit.ts';
 import { layoutOf, seatOpening } from './layout.ts';
 import { edgesOf, runsAlongX } from './outline.ts';
 import { pushSide, type Push } from './push.ts';
@@ -80,8 +80,7 @@ export function widenDoor(plan: Plan, id: string, clear: number): Edit | null {
   const width = openingFor(door.kind, clear), middle: [number, number] = [(door.from[0] + door.to[0]) / 2, (door.from[1] + door.to[1]) / 2];
   const spot = width > LIMITS.doorWidth[1] ? null : wallSpot(plan, middle, width, { moving: id }), next = spot && seatOpening(layout, spot.from, spot.to);
   if (!spot || !next || typeof next === 'string' || next.axis !== old.axis || next.faceA !== old.faceA || next.s0 > old.s0 || next.s1 < old.s1) return null;
-  const forward = door.from[0] + door.from[1] < door.to[0] + door.to[1];
-  return setDoor(plan, id, { from: forward ? spot.from : spot.to, to: forward ? spot.to : spot.from, clearWidth: clear });
+  return setDoor(plan, id, { ...asDrawn(door, spot), clearWidth: clear });
 }
 
 /** Arabic and Persian digits as 0 to 9. */
