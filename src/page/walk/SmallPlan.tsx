@@ -22,7 +22,7 @@ const CONE = `M0 0L${-side} ${-front}A${SIGHT} ${SIGHT} 0 0 1 ${side} ${-front}Z
 export function SmallPlan({ studio, onStep }: { studio: Studio; onStep(): void }) {
   const say = useSay(), lang = useLang(), home = useHome(s => s.home), design = useHome(s => s.design), day = design.lighting.time === 'day';
   const plan = useRef<SVGSVGElement>(null), here = useRef<SVGGElement>(null), [room, setRoom] = useState<string | null>(null);
-  const { address, box: [x, y, width, height] } = useMemo(() => { const look = { lang, names: false, colours: day ? undefined : EVENING }; return drawn(home, design, look); }, [home, design, lang, day]);
+  const { address, box: [x, y, width, height] } = useMemo(() => drawn(home, design, { lang, names: false, colours: day ? undefined : EVENING }), [home, design, lang, day]);
   const [x0, y0, x1, y1] = home.bounds.map(v => v * 100);
   useLayoutEffect(() => {
     const move = (): void => {

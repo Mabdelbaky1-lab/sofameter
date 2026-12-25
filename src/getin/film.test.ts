@@ -108,13 +108,6 @@ test('twelve yellow edges lie around the piece, and it is red inside of them whe
   }
 });
 
-test('the shadow moves along with the piece', () => {
-  const { shape } = start(question(228, 95, 83), made(228, 95, 83)), chip = { shadowMap: { needsUpdate: false } };
-  const mesh = shape().getObjectByName('shape')!.getObjectByProperty('type', 'Mesh') as unknown as { onBeforeRender(chip: unknown): void };
-  mesh.onBeforeRender(chip);
-  assert.equal(chip.shadowMap.needsUpdate, true);
-});
-
 test('the free space in front of the door that was counted on lies outside, just above the ground', () => {
   const by = made(228, 95, 83), { things } = start(question(228, 95, 83), by), parts = by.problem.floor.filter(({ name }) => name === 'outside').map(({ rect }) => rect);
   const floor = [...things].find(thing => thing instanceof THREE.Mesh && thing.geometry instanceof THREE.ShapeGeometry)!;

@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { say } from '../../../src/page/texts.ts';
 import { pause } from '../driver.mjs';
-import { has, leftOut } from '../joined.mjs';
 import { apart, drawn, faceDoor, goes, seenFloor, stands, walker } from '../walking.mjs';
 
 /** How many degrees somebody has turned to the right. */
@@ -70,11 +69,9 @@ export default async function ({ part, open, screens }) {
       const back = await stands(page); await pause(150);
       assert.ok(apart(back, await walker(page)) < 1, 'nobody walks on when the key is let go');
       await helps(page, null);
-      if (has('engine')) {
-        await page.key('keyDown', 'ArrowRight'); await page.until(look => Math.abs(window.planner.view.studio.walker().look - look) > 10, 5000, back.look); await page.key('keyUp', 'ArrowRight');
-        const after = await stands(page);
-        assert.ok(turned(back, after) > 5 && apart(back, after) < 1, 'the arrow to the right turns to the right');
-      }
+      await page.key('keyDown', 'ArrowRight'); await page.until(look => Math.abs(window.planner.view.studio.walker().look - look) > 10, 5000, back.look); await page.key('keyUp', 'ArrowRight');
+      const after = await stands(page);
+      assert.ok(turned(back, after) > 5 && apart(back, after) < 1, 'the arrow to the right turns to the right');
       await page.press('KeyR'); assert.ok(apart(before, await stands(page)) < 1, 'R goes back to the start');
 
       // behind an open window nobody walks
@@ -84,7 +81,7 @@ export default async function ({ part, open, screens }) {
       assert.ok(apart(waiting, await walker(page)) < 1, 'the keys belong to the window');
       await page.done();
     }
-    return [`${(gone / 100).toFixed(1)} m with two clicks`, leftOut('engine')].filter(Boolean).join('; ');
+    return `${(gone / 100).toFixed(1)} m with two clicks`;
   });
 
   await part('small-plan', 'the small plan shows the room, the place and the direction, and a click on another room goes there', async () => {
@@ -255,7 +252,6 @@ export default async function ({ part, open, screens }) {
   }, 300000);
 
   await part('doors-open', 'doors open by themselves for somebody who comes near, and one that was closed by hand stays closed', async () => {
-    if (!has('engine')) return leftOut('engine');
     const page = await enter(open, {}), door = await page.run(faceDoor), from = await walker(page);
     await drawn(page); assert.deepEqual(await page.state('design.openDoors'), []);
     await page.key('keyDown', 'ArrowUp'); await page.until(id => window.planner.home.getState().design.openDoors.includes(id), 10000, door); await page.key('keyUp', 'ArrowUp');

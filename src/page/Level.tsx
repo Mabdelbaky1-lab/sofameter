@@ -1,7 +1,7 @@
 // A value between two ends: its name, what it is now in words, and a slider.
 import { useRef } from 'react';
-import { newGesture } from '../../../core/store.ts';
-import { Slider } from '../../ui.tsx';
+import { newGesture } from '../core/store.ts';
+import { Slider } from './ui.tsx';
 
 export interface LevelProps {
   name: string;

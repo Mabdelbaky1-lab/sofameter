@@ -1,8 +1,8 @@
-// Fields for what is no size in whole centimetres: other numbers, something between two ends, and words.
+// Fields for what is no size in whole centimetres: other numbers, and words.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { newGesture } from '../../core/store.ts';
 import { page } from '../state.ts';
-import { Slider, useSay } from '../ui.tsx';
+import { useSay } from '../ui.tsx';
 import { readNumber } from './numbers.ts';
 
 /** The Enter key: what was typed counts. A phone also puts its keyboard away, and then it counts because the focus goes, and not a second time. */
@@ -59,19 +59,6 @@ export function NumberField({ label, value, range, unit = '', onChange }: Number
       </div>
       {wrong && <p id={`${id}wrong`} className="bad" role="alert">{wrong}</p>}
     </>
-  );
-}
-
-interface LevelProps { name: string; value: number; max: number; step: number; words(value: number): string; /** All that one pull passes has the same gesture. */ onChange(value: number, gesture: string): void }
-
-/** Somewhere between two ends, with its name and its value above it. */
-export function Level({ name, value, max, step, words, onChange }: LevelProps) {
-  const gesture = useRef(''), begin = (): void => { gesture.current = newGesture(); };
-  return (
-    <div className="level" onPointerDown={begin} onFocus={begin}>
-      <p aria-hidden="true"><span>{name}</span><span>{words(value)}</span></p>
-      <Slider name={name} value={value} max={max} step={step} words={words} onChange={v => { onChange(v, gesture.current); }} />
-    </div>
   );
 }
 

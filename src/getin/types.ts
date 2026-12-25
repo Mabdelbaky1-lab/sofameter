@@ -66,5 +66,5 @@ export interface GetIn {
   /** The number on the sign of the first picture. It comes from the stored way, not from a text. */
   firstSpare: number;
   /** Where this sign belongs on the plan: in the gate. */
-  firstAt?: XY;
+  firstAt: XY;
 }

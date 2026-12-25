@@ -513,6 +513,9 @@ export default async function ({ part, open, screens, DEVICES }) {
       await page.run(() => { document.activeElement.select(); }); await page.type('212');
       await page.tapOn('.piece .act', t('furnish.turn'));
       const { chosen, past } = await page.see(); assert.deepEqual([cm(chosen.size[0]), chosen.rotationY, past], [212, 90, 2], `${lang}: what was typed counts, and the button as well`); assert.equal(await tapes(), 0);
+      // "Done" on the keyboard: the size counts, the tape stays to be pulled, and the next press of a key cannot take anything back
+      await page.clickOn('.piece .val'); await page.settled(); await page.run(() => { document.activeElement.select(); }); await page.type('220'); await page.press('Enter'); await page.settled();
+      const done = await page.see(); assert.deepEqual([cm(done.chosen.size[0]), done.past, await page.run(() => document.activeElement.tagName), await tapes()], [220, 3, 'H2', 1], `${lang}: "Done"`);
       await page.clickOn('.piece .val'); await page.settled(); await page.tapOn('.piece .ib', t('furnish.close')); assert.deepEqual(await page.texts('.piece'), [], `${lang}: one tap closes it`);
       await page.done();
     }

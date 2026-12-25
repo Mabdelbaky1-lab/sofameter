@@ -18,7 +18,7 @@ const stillGround = ({ width, height, words }: Free): Ground => ({
 });
 
 /** Where the gate is on the plan. */
-const { firstAt = [0, 0] } = (getIn ?? {}) as { firstAt?: XY };
+const GATE: XY = getIn?.firstAt ?? [0, 0];
 
 export function GateSign({ studio, children }: { studio: Studio | null; children: ReactNode }) {
   const free = useFree(), sign = useRef<HTMLSpanElement>(null);
@@ -30,5 +30,5 @@ export function GateSign({ studio, children }: { studio: Studio | null; children
     now();
     return ground.onDrawn(now);
   }, [ground]);
-  return ground && <Pin stage={ground} at={firstAt}><span ref={sign} className="sign measure">{children}</span></Pin>;
+  return ground && <Pin stage={ground} at={GATE}><span ref={sign} className="sign measure">{children}</span></Pin>;
 }

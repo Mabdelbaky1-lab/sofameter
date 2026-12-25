@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { say } from '../../../src/page/texts.ts';
-import { has, leftOut } from '../joined.mjs';
 
 /** The most, in kB, compressed. If something grows beyond it, it has to become smaller, or to come later. */
 const MOST = { tall: 130, wide: 350, program: 350, 'phone ar': 750, 'phone en': 620, 'desktop ar': 950, 'desktop en': 950, piece: 12 };
@@ -30,17 +29,16 @@ export default async function ({ part, open, root, DEVICES }) {
       const program = came.filter(file => !pictures.includes(file) && !fonts.includes(file));
       assert.ok(program.length > 3 && program.every(({ kB }) => kB > 0), `${who}: ${JSON.stringify(program)}`);
       assert.deepEqual(pictures.filter(file => !stills.includes(file)), [], `${who}: pictures that nobody sees yet`);
-      assert.equal(stills.length, has('engine') ? 1 : 0, `${who}: one still picture, and only one`);
+      assert.equal(stills.length, 1, `${who}: one still picture, and only one`);
       for (const [what, files, most] of [['the still picture', stills, device === 'phone' ? MOST.tall : MOST.wide], ['the program', program, MOST.program], ['everything', came, MOST[who]]]) if (sum(files) > most) tooMuch.push(`${who}: ${what} has ${sum(files).toFixed(0)} kB and not ${most}: ${files.map(({ name, kB }) => `${name.split('/').at(-1)} ${kB.toFixed(1)}`).join(', ')}`);
       found.push(`${who}: still ${sum(stills).toFixed(0)}, program ${sum(program).toFixed(0)}, fonts ${sum(fonts).toFixed(0)}, together ${sum(came).toFixed(0)} kB`);
       await page.done();
     }
     assert.deepEqual(tooMuch, []);
-    return `${found.join('\n        ')}${has('engine') ? '' : `\n        ${leftOut('engine')}`}`;
+    return found.join('\n        ');
   });
 
   await part('small-pictures', 'the small pictures of the furniture are small, and they come with the list', async () => {
-    if (!has('furnishing')) return leftOut('furnishing');
     const folder = join(root, 'dist/assets'), files = (await readdir(folder)).filter(name => name.endsWith('.webp') && !STILL.test(name)), sizes = await Promise.all(files.map(async name => [name, (await stat(join(folder, name))).size / 1000]));
     assert.ok(files.length > 40, `${files.length} pictures`); assert.deepEqual(sizes.filter(([, kB]) => kB > MOST.piece), []);
     const page = await open('', DEVICES.phone), asked = () => page.requests.filter(name => name.endsWith('.webp') && !STILL.test(name)).length;

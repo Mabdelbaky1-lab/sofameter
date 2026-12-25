@@ -19,7 +19,6 @@ import { cramped } from './cramped.mjs';
 import { launch, PATIENCE, pause, serve } from './driver.mjs';
 import { faint } from './faint.mjs';
 import { pushWalker, shootAtWalls, useDoors } from './inside.mjs';
-import { has, leftOut } from './joined.mjs';
 import { unspoken } from './unspoken.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..'), args = process.argv.slice(2);
@@ -376,15 +375,12 @@ await part('offline', 'opens again without a network, and says so once, when som
   await page.goto(`${own.url}?home=house`); await page.until(ready); await page.settled();
   assert.ok((await page.state('design.furniture.length')) > 40, 'the sample is there');
   // nobody has seen the list yet, so none of its small pictures was kept: every piece shows its drawing instead
-  if (has('furnishing')) {
-    await page.until(() => {
-      const seen = [...document.querySelectorAll('.thing img')].filter(image => image.getBoundingClientRect().top < innerHeight);
-      return seen.length > 2 && seen.every(image => image.classList.contains('drawn') && image.naturalWidth > 0);
-    });
-  }
+  await page.until(() => {
+    const seen = [...document.querySelectorAll('.thing img')].filter(image => image.getBoundingClientRect().top < innerHeight);
+    return seen.length > 2 && seen.every(image => image.classList.contains('drawn') && image.naturalWidth > 0);
+  });
   page.problems.splice(0); // the page asks for a newer version of itself, and there is no server
   await page.done();
-  return has('furnishing') ? undefined : leftOut('furnishing');
 });
 
 await part('update', 'a new version is fetched while the page is open, and it is there the next time', async () => {

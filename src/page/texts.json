@@ -559,35 +559,10 @@
   "ar": "اقتطعها من {room}",
   "use": "button when a rectangle was drawn inside a room or across its edge; next to draw.join"
  },
- "home.sample": {
-  "en": "Small courtyard home",
-  "ar": "بيت صغير بحوش",
-  "use": "Name of the sample home"
- },
  "home.mine": {
   "en": "My new home",
   "ar": "بيتي الجديد",
   "use": "First name of a visitor's plan"
- },
- "floor.wood": {
-  "en": "Wood",
-  "ar": "خشب",
-  "use": "Floor"
- },
- "floor.tile": {
-  "en": "Tile",
-  "ar": "بلاط",
-  "use": "Floor"
- },
- "floor.stone": {
-  "en": "Stone",
-  "ar": "حجر",
-  "use": "Floor"
- },
- "floor.carpet": {
-  "en": "Carpet",
-  "ar": "موكيت",
-  "use": "Floor"
  },
  "furnish.find": {
   "en": "Find furniture",
@@ -1141,10 +1116,6 @@
  "way.help.none": {
   "en": "Taking doors or legs off is not enough here.",
   "ar": "فكّ الأبواب أو الأرجل لا يكفي هنا."
- },
- "way.then.in": {
-  "en": "then it gets in",
-  "ar": "عندها تدخل"
  },
  "way.then.tight": {
   "en": "then it just gets in, {n} cm to spare",

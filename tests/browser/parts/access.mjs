@@ -7,7 +7,6 @@ import { say } from '../../../src/page/texts.ts';
 import { outlineBounds } from '../../../src/plan/outline.ts';
 import { cm } from '../../../src/units.ts';
 import { pause } from '../driver.mjs';
-import { has, leftOut } from '../joined.mjs';
 import { drawn, faceDoor, goes, stands, walker } from '../walking.mjs';
 
 const SHIFT = 8;
@@ -78,7 +77,6 @@ async function walks(me) {
   await me.use('button', me.t('first.walk')); await me.until(() => window.planner.view.studio.mode === 'walk'); await drawn(me);
   assert.equal(await me.keeps('starting to walk'), me.t('a11y.walk'), 'the arrow keys belong to the picture at once');
   const from = await walker(me); await me.key('keyDown', 'ArrowUp'); await goes(me, from); await me.key('keyUp', 'ArrowUp'); await stands(me);
-  if (!has('engine')) return;
   const door = await me.run(faceDoor), isOpen = id => window.planner.home.getState().design.openDoors.includes(id); await drawn(me);
   assert.equal(await me.run(isOpen, door), false); await me.press('Enter'); await me.until(isOpen, 5000, door);
 }
@@ -202,7 +200,7 @@ export default async function ({ part, open, DEVICES }) {
       assert.equal(await me.run(() => window.touched), 0, 'nothing was touched');
       await me.done();
     }
-    return [`${count} of ${STEPS.length} steps`, leftOut('engine', 'drawing', 'furnishing', 'film', 'menus')].filter(Boolean).join('; ');
+    return `${count} of ${STEPS.length} steps`;
   }, 240000);
 
   await part('calm', 'with less movement nothing flies, turns or slides: whatever moves is at its place in the next picture', async () => {
@@ -211,13 +209,12 @@ export default async function ({ part, open, DEVICES }) {
       // on the first page nothing begins by itself, neither the film nor the small turn of the home
       const first = await open('', { calm, before: () => undefined }); await first.until(() => window.planner?.page.getState().still === 'gone', 20000);
       await first.run(watch); await pause(3500); const alone = await first.run(() => window.places.length);
-      assert.ok(calm ? alone <= 1 : alone > 8 || !has('engine'), `${alone} pictures of the first page, ${calm ? 'with less movement' : 'as usual'}`); await first.done();
+      assert.ok(calm ? alone <= 1 : alone > 8, `${alone} pictures of the first page, ${calm ? 'with less movement' : 'as usual'}`); await first.done();
 
       const phone = await open('&home=courtyard', { ...DEVICES.phone, calm }); await phone.run(watch);
       await phone.clickOn('.home'); await phone.until(() => !!document.querySelector('[role=dialog]')); await phone.settled(); const slid = (await phone.run(() => window.slid)).filter(name => !STANDS.includes(name));
       assert.deepEqual(slid, calm ? [] : ['rise'], 'a window slides up on a phone'); await phone.done();
 
-      if (!has('engine')) continue;
       const page = await open('&home=courtyard', { calm }); await page.run(watch);
       for (const [what, act] of FLIGHTS) {
         await page.run(() => { window.places = []; }); await act(page); await page.settled(); const { length } = await page.run(() => window.places);
@@ -230,7 +227,7 @@ export default async function ({ part, open, DEVICES }) {
       const heights = await page.run(() => window.heights.size); assert.ok(calm ? heights === 1 : heights > 5, `${heights} heights of the eyes, ${calm ? 'with less movement' : 'as usual'}`);
       await page.done();
     }
-    return [...Object.entries(most).map(([what, counts]) => `${what}: ${counts.join(' and ')} places`), leftOut('engine')].filter(Boolean).join('; ');
+    return Object.entries(most).map(([what, counts]) => `${what}: ${counts.join(' and ')} places`).join('; ');
   });
 
   await part('sheets', 'in low windows, on small phones and with letters twice as large everything in a sheet or a window can be reached, and a finger finds room', async () => {
@@ -249,7 +246,7 @@ export default async function ({ part, open, DEVICES }) {
       await page.done();
     }
     assert.deepEqual(wrong, []);
-    return [`${count} sheets and windows`, leftOut('drawing', 'furnishing', 'film', 'seats', 'menus')].filter(Boolean).join('; ');
+    return `${count} sheets and windows`;
   }, 240000);
 
   await part('held-still', 'a finger that stays down turns the home or walks, and selects no words', async () => {

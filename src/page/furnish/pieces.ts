@@ -1,11 +1,11 @@
 // What the list of furniture offers for which room, and how it finds things by their name.
 import { CATALOG, catalogById } from '../../furniture/catalog.ts';
-import * as search from '../../furniture/search.ts';
+import { findFixtures, findItems } from '../../furniture/search.ts';
 import { itemDrawing } from '../../export/itemDrawing.ts';
-import { FIXTURE_KINDS, type FixtureKind, type Plan, type RoomUse } from '../../plan/types.ts';
+import { FIXTURE_KINDS, type Plan, type RoomUse } from '../../plan/types.ts';
 import { roomName, useNames, type Lang } from '../../plan/words.ts';
 import { cm } from '../../units.ts';
-import { fixtureName, isFixture, shapeOf } from './builtIn.ts';
+import { isFixture, shapeOf } from './builtIn.ts';
 
 export { isFixture } from './builtIn.ts';
 
@@ -50,12 +50,8 @@ export function drawingOf(id: string): string {
 /** False for the favourite of an older version of the page, and for own models, which have rows of their own below the pictures. */
 export const isThing = (id: string): boolean => isFixture(id) || (id !== 'own-model' && catalogById.has(id));
 
-const byName = (text: string, lang: Lang): FixtureKind[] => FIXTURE_KINDS.filter(kind => fixtureName(kind, lang).toLowerCase().includes(text.trim().toLowerCase()));
-// The search of the furniture may know what is built in as well, with all the words that people use for it. Otherwise the names count.
-const findFixtures = (search as { findFixtures?: typeof byName }).findFixtures ?? byName;
-
 /** Everything whose name, kind or room fits what somebody typed, in either language. The best comes first. */
-export const findThings = (text: string, lang: Lang): string[] => [...search.findItems(text, lang).map(d => d.id), ...findFixtures(text, lang)];
+export const findThings = (text: string, lang: Lang): string[] => [...findItems(text, lang).map(d => d.id), ...findFixtures(text, lang)];
 
 /** A part of the list: a room of this home, or a kind of room that it does not have. */
 export interface Shelf { key: string; name: string; use: RoomUse; room: string | null }

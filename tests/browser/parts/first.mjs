@@ -1,7 +1,6 @@
 // The first page when its program is there: the sofa that is carried in, the line about the majlis, and the hint that the home can be turned.
 import assert from 'node:assert/strict';
 import { say } from '../../../src/page/texts.ts';
-import { has, leftOut } from '../joined.mjs';
 
 /** Runs in the page: in every picture that is drawn it writes down where the carried sofa is, in centimetres. */
 function follow() {
@@ -24,7 +23,6 @@ const apart = ([x0, y0], [x1, y1]) => Math.hypot(x1 - x0, y1 - y0);
 
 export default async function ({ part, open, DEVICES }) {
   await part('first-film', 'the sofa goes in once by itself, any touch and any key puts it in its place, and the button shows the whole way', async () => {
-    if (!has('film')) return leftOut('film');
     for (const [device, lang] of [['desktop', 'en'], ['phone', 'ar'], ['phone-sideways', 'ar']]) {
       const page = await open('', { ...DEVICES[device], lang, before: follow }), name = `${device} ${lang}`, button = () => page.run(() => document.querySelector('.again').textContent);
       const again = say(lang, 'first.again'), stop = say(lang, 'first.stop'), rooms = () => page.run(() => { const { plan, design } = window.planner.home.getState(); return JSON.stringify([plan, design.furniture]); });
@@ -58,7 +56,6 @@ export default async function ({ part, open, DEVICES }) {
   });
 
   await part('calm-film', 'with less movement the sofa waits in the gate, and the button shows the way in single pictures', async () => {
-    if (!has('film')) return leftOut('film');
     for (const [device, lang] of [['desktop', 'ar'], ['phone', 'en']]) {
       const page = await open('', { ...DEVICES[device], lang, calm: true, before: follow }), button = () => page.run(() => document.querySelector('.again').textContent);
       await page.until(isLive, 20000); await page.settled();
@@ -73,7 +70,6 @@ export default async function ({ part, open, DEVICES }) {
   });
 
   await part('first-seats', 'the line about the majlis opens a home that has one, and asks at once how many people sit in it', async () => {
-    if (!has('seats')) return leftOut('seats');
     for (const device of ['desktop', 'phone']) {
       const page = await open('', { ...DEVICES[device], lang: 'ar', calm: true });
       await page.until(isLive, 20000); await page.clickOn('button', say('ar', 'first.majlis'));

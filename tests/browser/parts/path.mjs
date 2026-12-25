@@ -15,7 +15,6 @@ import { outlineBounds } from '../../../src/plan/outline.ts';
 import { roomName, useNames } from '../../../src/plan/words.ts';
 import { cm, sizeField, sizeText } from '../../../src/units.ts';
 import { pause } from '../driver.mjs';
-import { has, leftOut } from '../joined.mjs';
 import { drawn, faceDoor, goes, seenFloor, stands, walker } from '../walking.mjs';
 
 /** What somebody reads on the tape measure and on the page of a shop, in centimetres: the living room, and the sofa. */
@@ -77,8 +76,8 @@ async function arrive(me) {
   const { lang, dir, place, still, isLive } = await me.run(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, ...window.planner.page.getState(), isLive: !!window.planner.view.studio }));
   assert.deepEqual([lang, dir, place, still, isLive], [me.lang, me.lang === 'ar' ? 'rtl' : 'ltr', 'first', 'stands', false], 'the first page is there before the 3D picture');
   const words = await me.words('.welcome');
-  for (const key of [has('film') ? 'first.headline' : 'first.late.headline', 'first.walk', 'first.draw', 'first.trust']) assert.ok(words.includes(me.t(key)), `${key} in "${words}"`);
-  if (has('engine')) assert.ok(me.requests.some(address => STILL.test(address)), 'and a still picture of the home');
+  for (const key of ['first.headline', 'first.walk', 'first.draw', 'first.trust']) assert.ok(words.includes(me.t(key)), `${key} in "${words}"`);
+  assert.ok(me.requests.some(address => STILL.test(address)), 'and a still picture of the home');
   me.release();
   await me.until(() => window.planner.page.getState().still === 'gone', 20000);
   assert.equal(await me.run(() => window.planner.page.getState().picture), 'live');
@@ -103,7 +102,6 @@ async function walks(me) {
 async function walkAround(me) {
   await me.clickOn('button', me.t('first.walk')); await me.until(() => window.planner.view.studio.mode === 'walk'); await drawn(me);
   await walks(me);
-  if (!has('engine')) return;
   const door = await me.run(faceDoor), isOpen = id => window.planner.home.getState().design.openDoors.includes(id); await drawn(me);
   assert.equal(await me.run(isOpen, door), false);
   const button = me.small && await me.find('.step', me.t('walk.hold'));
@@ -326,11 +324,10 @@ export default async function (kit) {
     }
     if (you) { await keepCopy(you); await you.done(); }
     await me.done();
-    return [`${count} of ${STEPS.length} steps`, leftOut('engine', 'drawing', 'furnishing', 'film', 'menus')].filter(Boolean).join('; ');
+    return `${count} of ${STEPS.length} steps`;
   }, 300000);
 
   await part('path-units', 'the same sizes in metres, centimetres and millimetres give the same plan', async () => {
-    if (!has('drawing') || !has('furnishing')) return leftOut('drawing', 'furnishing');
     const TYPED = { m: [['5.20', '3.90'], ['228', '95', '83']], cm: [['520', '390'], ['228', '95', '83']], mm: [['5200', '3900'], ['2280', '950', '830']] }, plans = [];
     for (const [unit, [room, sofa]] of Object.entries(TYPED)) for (const lang of ['en', 'ar']) {
       const me = visitor(await open('&home=studio', { ...DEVICES.desktop, lang }), lang, false);

@@ -4,7 +4,7 @@ import { useSay } from '../../speak.tsx';
 import { setSettings, usePage } from '../../state.ts';
 import { Choice, Row, SizeField, Tick } from '../../ui.tsx';
 import type { GroupProps } from '../More.tsx';
-import { Level } from './Level.tsx';
+import { Level } from '../../Level.tsx';
 
 export function Walking({ lead }: GroupProps) {
   const say = useSay();

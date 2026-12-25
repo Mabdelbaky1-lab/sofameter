@@ -6,7 +6,7 @@ import { useHome } from '../../state.ts';
 import { Button, Choice, Row, Tick } from '../../ui.tsx';
 import type { GroupProps } from '../More.tsx';
 import { isUsual, lampsOf, switchLamp, usualLight } from './lamps.ts';
-import { Level } from './Level.tsx';
+import { Level } from '../../Level.tsx';
 
 const TIMES = ['day', 'evening', 'night'] as const;
 

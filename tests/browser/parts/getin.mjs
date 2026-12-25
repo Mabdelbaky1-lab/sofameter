@@ -732,6 +732,7 @@ export default async function (kit) {
       await page.size(...LONG); await page.answered(); await page.scene();
       if (larger) await page.enlarge(larger);
       assert.deepEqual(await page.faults(), [], `the card in ${size}`);
+      if (!larger) assert.ok(await page.run(() => { const [said, card] = ['.said', '.way'].map(css => document.querySelector(css).getBoundingClientRect()); return said.top >= card.top && said.bottom <= card.bottom + 1; }), `the answer is in sight in ${size}`);
       assert.equal((await page.read()).signs.length, 1);
       await page.clickOn('.which > button'); await page.clickOn('summary');
       assert.deepEqual(await page.faults(), [], `the card in ${size}, with everything open`);

@@ -48,8 +48,7 @@ export function First({ studio }: PlaceProps) {
 /** The sofa goes on from the still picture, which may go as soon as the live sofa stands in the same place. */
 function Film({ studio, stopped, onEnd }: { studio: Studio; stopped: boolean; onEnd(): void }) {
   const lang = useLang(), plan = useHome(s => s.plan), design = useHome(s => s.design), calm = usePage(s => s.calm), ready = usePage(s => s.still === 'gone');
-  const start = { shown: { plan, design }, onShown: showLive };
-  return getIn && <getIn.First {...start} lang={lang} stage={studio} calm={calm} ready={ready} stopped={stopped} onEnd={onEnd} />;
+  return getIn && <getIn.First shown={{ plan, design }} lang={lang} stage={studio} calm={calm} ready={ready} stopped={stopped} onShown={showLive} onEnd={onEnd} />;
 }
 
 /** The sample that has a majlis, with the question how many people sit in it. */

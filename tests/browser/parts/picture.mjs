@@ -628,6 +628,18 @@ export default async function ({ part, open, SAMPLES }) {
     return said.join(', ');
   });
 
+  await part('picture', 'the shadow of what a film carries goes along with it: it is drawn anew with every step', async () => {
+    const page = await open('&home=courtyard'), seen = await page.run(async () => {
+      const s = window.planner.view.studio, lights = [], seen = { steps: 0, shadows: 0 };
+      await s.settled(); s.scene.traverse(one => { if (one.isLight && one.castShadow) lights.push(one); });
+      const [{ shadow }] = lights, draw = shadow.updateMatrices;
+      shadow.updateMatrices = function (...what) { seen.shadows++; return draw.apply(this, what); };
+      await new Promise(done => { const stop = s.each(() => { if (++seen.steps === 10) { stop(); done(); } }); });
+      await s.settled(); return seen;
+    });
+    assert.ok(seen.shadows >= seen.steps, JSON.stringify(seen)); await page.done();
+  });
+
   await part('picture', 'the wall of a courtyard throws its shadow on the ground inside, and the open gate one on the mat', async () => {
     const page = await open('&home=courtyard'); await page.run(tools);
     const seen = await page.run(async () => {

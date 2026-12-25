@@ -1,9 +1,10 @@
 // The numbers of the chosen material: how large its tiles are, how they lie, how it shines.
 import type { SurfaceAssignment } from '../../design/types.ts';
 import { sizeText } from '../../units.ts';
+import { Level } from '../Level.tsx';
 import { Choice, Fold, useLang, useSay } from '../ui.tsx';
 import { ColourField } from './Colours.tsx';
-import { Level, NumberField } from './fields.tsx';
+import { NumberField } from './fields.tsx';
 import { tuned, tuningOf, type Tuning } from './tuning.ts';
 import type { TextKey } from '../texts.ts';
 

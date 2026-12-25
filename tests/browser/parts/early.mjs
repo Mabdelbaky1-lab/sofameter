@@ -4,7 +4,6 @@ import { linkOf } from '../../../src/link/home-link.ts';
 import { openSample } from '../../../src/samples/index.ts';
 import { say } from '../../../src/page/texts.ts';
 import { hasChip } from '../driver.mjs';
-import { has, leftOut } from '../joined.mjs';
 
 /** The program, and the 3D part that it loads later. */
 const PROGRAM = /assets\/index-[\w-]+\.js$/, STYLE = /assets\/index-[\w-]+\.css$/, PICTURE = /assets\/studio-[\w-]+\.js$/, STILL = /(tall|wide-en|wide-ar)-(day|evening)-[\w-]+\.webp$/;
@@ -47,16 +46,13 @@ export default async function ({ part, open, ready, server, chrome, DEVICES }) {
       const early = await page.run(readable), words = early.map(e => e.words).join('\n');
       for (const key of ['first.walk', 'first.draw', 'first.trust']) assert.ok(words.includes(say(lang, key)), `${name}: ${key} in ${words}`);
       await page.tidy(name);
-      if (has('engine')) {
-        const loaded = page.requests.filter(address => STILL.test(address)).map(address => address.match(STILL).slice(1, 3).join('-'));
-        assert.deepEqual([...new Set(loaded)], [`${device === 'phone' ? 'tall' : `wide-${lang}`}-${dark ? 'evening' : 'day'}`], `${name}: one still picture and no other`);
-      }
+      const loaded = page.requests.filter(address => STILL.test(address)).map(address => address.match(STILL).slice(1, 3).join('-'));
+      assert.deepEqual([...new Set(loaded)], [`${device === 'phone' ? 'tall' : `wide-${lang}`}-${dark ? 'evening' : 'day'}`], `${name}: one still picture and no other`);
       await page.shot(`early-${device}-${lang}${dark ? '-evening' : ''}.jpg`);
       page.release(); await page.until(isRunning); await page.until(() => window.planner.view.studio?.drawnFrames > 0); await page.settled(); await fonts(page);
       samePlaces(await page.run(readable), early, name);
       await page.done();
     }
-    return leftOut('engine');
   }, 240000);
 
   await part('wishes', 'what somebody presses before the program is there is done as soon as it comes, and the keyboard stays where it was', async () => {
@@ -126,7 +122,6 @@ export default async function ({ part, open, ready, server, chrome, DEVICES }) {
   });
 
   await part('one-home', 'from the still picture to the live one there is a home to see in every moment, and never two different ones', async () => {
-    if (!has('engine')) return leftOut('engine');
     for (const options of [{}, { ...DEVICES.phone, lang: 'ar', dark: true, calm: true }, { ...DEVICES['phone-sideways'], width: 667, height: 330 }]) {
       /** In every picture of the screen: how much of the still picture is there, whether the live one has been drawn, and where the sign is. */
       const dress = server.hold(STYLE), page = await open('', { ...options, hold: PROGRAM, before: () => {
@@ -147,7 +142,7 @@ export default async function ({ part, open, ready, server, chrome, DEVICES }) {
       // it takes 0.2 seconds, and without a graphics chip there may be no picture in that time
       if (hasChip || options.calm) assert.equal(moments.some(([still, live]) => still > 0 && still < 1 && live), !options.calm, 'the still picture fades away over the live one, but not for somebody who wants less movement');
       const signs = moments.slice(first).map(([, , sign]) => sign), [at] = signs;
-      if (has('film')) assert.deepEqual(signs.filter(sign => !sign || Math.hypot(sign[0] - at[0], sign[1] - at[1]) > 2), [], `the sign stays in the gate, at ${at}`);
+      assert.deepEqual(signs.filter(sign => !sign || Math.hypot(sign[0] - at[0], sign[1] - at[1]) > 2), [], `the sign stays in the gate, at ${at}`);
       await page.done();
     }
   });
@@ -179,7 +174,7 @@ export default async function ({ part, open, ready, server, chrome, DEVICES }) {
       assert.ok(home[2] - home[0] > 0.8 * (right - left) || home[3] - home[1] > 0.6 * (bottom - top), `${name}: the home is as large as it can be, ${say}`);
       for (const [what, points] of Object.entries({ home: corners, tape, sign: before ? cornersOf(before) : [] })) assert.ok(!loading || !points.length || isApart(cornersOf(loading), points), `${name}: "Setting up the home" lies on the ${what}`);
       const sign = await page.run(signAt);
-      assert.equal(!!sign, has('film')); if (!sign) { await page.done(); continue; }
+      assert.ok(sign);
       assert.ok(sign.left > 0 && sign.right < width && sign.top > 0 && sign.bottom < bottom, `${name}: the sign in the gate can be read at ${JSON.stringify(sign)}, words at ${words.map(Math.round)}`);
       assert.deepEqual(await page.run(() => {
         const boxes = ['.pin .sign', '.again', '.drag', '.welcome h1', '.mark', '.slip-free'].map(s => [s, document.querySelector(s)]).filter(([, e]) => e?.getClientRects().length).map(([s, e]) => {
@@ -216,7 +211,7 @@ export default async function ({ part, open, ready, server, chrome, DEVICES }) {
       for (const l of ['en', 'ar']) for (const key of ['first.trust', 'error.script']) assert.ok(words.includes(say(l, key)), `${name}: ${say(l, key)}`);
       assert.deepEqual(await page.run(() => [...document.querySelectorAll('button')].filter(b => b.getClientRects().length).length), 0, 'no button that does nothing');
       const wide = await page.run(() => document.documentElement.scrollWidth - innerWidth); assert.ok(wide <= 0, `${name}: ${wide} pixels wider than the window`);
-      if (has('engine')) assert.ok(await page.run(() => [...document.images].some(i => i.naturalWidth > 300)), `${name}: a picture of the home`);
+      assert.ok(await page.run(() => [...document.images].some(i => i.naturalWidth > 300)), `${name}: a picture of the home`);
       for (const what of ['h1', '.tip']) assert.ok(await brightest(page, what) > 245, `${name}: nothing lies over the words of ${what}`);
       await page.shot(`without-script-${device}-${lang}.jpg`); await page.done();
 
@@ -259,15 +254,15 @@ export default async function ({ part, open, ready, server, chrome, DEVICES }) {
       await page.until(() => !!window.when.live, 60000);
       const { still, ...when } = await page.run(() => ({ ...window.when, still: Math.round(performance.getEntriesByType('resource').find(r => /tall-day-[\w-]+\.webp$/.test(r.name))?.responseEnd ?? 0) }));
       // Without a graphics chip, as at GitHub, this computer is slow by itself: only the order counts, and its first picture may come with the program.
-      assert.ok((hasChip ? when.words < when.program : when.words <= when.program) && when.program < when.live, JSON.stringify(when)); if (has('engine')) assert.ok(still && still < when.live, JSON.stringify({ ...when, still }));
+      assert.ok((hasChip ? when.words < when.program : when.words <= when.program) && when.program < when.live, JSON.stringify(when)); assert.ok(still && still < when.live, JSON.stringify({ ...when, still }));
       await page.slow(); await page.done();
-      const times = { ...when, ...(has('engine') ? { still } : {}) };
+      const times = { ...when, still };
       return { times, late: hasChip ? Object.keys(LIMITS).filter(what => times[what] > LIMITS[what]) : [] };
     };
     // other programs on this computer can only make it slower, so one visit in time is enough
     let { times: when, late } = await visit();
     for (let i = 0; i < 2 && late.length; i++) ({ times: when, late } = await visit());
     assert.deepEqual(late, [], JSON.stringify(when));
-    return `words after ${when.words} ms, ${has('engine') ? `still picture after ${when.still} ms, ` : ''}program after ${when.program} ms, live picture after ${when.live} ms`;
+    return `words after ${when.words} ms, still picture after ${when.still} ms, program after ${when.program} ms, live picture after ${when.live} ms`;
   });
 }

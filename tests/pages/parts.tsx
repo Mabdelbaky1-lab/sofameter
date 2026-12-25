@@ -96,7 +96,7 @@ function Parts() {
       </Part>
       <Part name="SizeField: empty, a guess, millimetres, with a note">
         <Field id="empty" label={say('way.clear')} start={null} min={30} max={90} />
-        <Field id="guess" label={say('check.wall', { a: say('home.sample'), b: say('home.mine') })} start={15} min={5} max={60} mark="guess" />
+        <Field id="guess" label={say('check.wall', { a: say('menu.sample.tag'), b: say('home.mine') })} start={15} min={5} max={60} mark="guess" />
         <Field id="mm" label={say('furnish.width')} start={87} min={20} max={600} unit="mm" steps note={say('draw.inside')} />
       </Part>
       <Part name="SizeField: the plan refuses more than 5.42 m">
@@ -133,7 +133,7 @@ function Parts() {
       </Part>
       <Part name="Row">
         <Row icon="check" current onClick={nothing}>{say('home.mine')}</Row>
-        <Row note={say('menu.sample.tag')} onClick={nothing}>{say('home.sample')}</Row>
+        <Row note={say('menu.sample.tag')} onClick={nothing}>{say('menu.sample.tag')}</Row>
         <Row icon="more" leads onClick={nothing}>{say('menu.more')}</Row>
         <Row icon="source" href="https://example.org">{say('bar.source')}</Row>
       </Part>
@@ -141,7 +141,7 @@ function Parts() {
         <Choice name={say('more.light')} value={time} options={(['day', 'evening', 'night'] as const).map(value => ({ value, words: say(`more.${value}`) }))} onChange={value => { setTime(value); }} />
         <Choice name={say('draw.door')} value={kind} options={[{ value: 'swing', words: say('draw.door.hinged') }, { value: 'slide', words: say('draw.door.sliding') }]} onChange={value => { setKind(value); }} />
       </Part>
-      <Part name="Sheet with a close button" bare><Sheet title={say('home.sample')} at="end" onClose={() => { report('closed'); }}><p className="tip">{say('draw.inside')}</p></Sheet></Part>
+      <Part name="Sheet with a close button" bare><Sheet title={say('menu.sample.tag')} at="end" onClose={() => { report('closed'); }}><p className="tip">{say('draw.inside')}</p></Sheet></Part>
       <Part name="Dialog: middle, menu, more"><div className="row"><Button onClick={() => { setOpen('middle'); }}>{say('bar.save')}</Button><Button icon="menu" name={say('bar.menu')} onClick={() => { setOpen('menu'); }} /></div></Part>
       <Part name="LanguageWord" bare>
         <div className="row">
@@ -149,10 +149,10 @@ function Parts() {
         </div>
       </Part>
       <Part name="The strip that speaks" bare>
-        <div className="told"><p>{say('draw.removed', { name: say('home.sample') })}</p><button type="button">{say('bar.undo')}</button></div>
+        <div className="told"><p>{say('draw.removed', { name: say('menu.sample.tag') })}</p><button type="button">{say('bar.undo')}</button></div>
         <div className="told"><p>{say('tabs.newer')}</p></div>
         <div className="told">
-          <div><p>{say('draw.removed', { name: say('home.sample') })}</p><p>{say('draw.dropped', { n: 3 })}</p><p>{say('furnish.outside', { n: 12 })}</p></div>
+          <div><p>{say('draw.removed', { name: say('menu.sample.tag') })}</p><p>{say('draw.dropped', { n: 3 })}</p><p>{say('furnish.outside', { n: 12 })}</p></div>
           <button type="button">{say('bar.undo')}</button><button type="button">{say('furnish.bring')}</button>
         </div>
       </Part>

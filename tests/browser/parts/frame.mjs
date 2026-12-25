@@ -9,7 +9,6 @@ import { say } from '../../../src/page/texts.ts';
 import { openSample, SAMPLES } from '../../../src/samples/index.ts';
 import { placeStill } from '../../../src/page/first/still.ts';
 import { pause } from '../driver.mjs';
-import { has, leftOut } from '../joined.mjs';
 import { drawn } from '../walking.mjs';
 
 const CTRL = 2, SHIFT = 8;
@@ -250,7 +249,7 @@ export default async function ({ part, open, screens, ready, server, work, DEVIC
         await page.shot(`adding-1-${device}-${lang}`);
         await page.press('Escape'); await look(false, true, true);
         // the engine of step 1 shows a home from another side when it gets another part of the window
-        if (device === 'phone' || has('engine')) assert.deepEqual(await where(), home, 'the home is back where it stood');
+        assert.deepEqual(await where(), home, 'the home is back where it stood');
         assert.ok(await page.run(() => document.activeElement.matches('.add')), 'the keyboard is back at the button');
         await page.clickOn('.add'); await page.clickOn(':is(.list, .picker) .head .ib', say(lang, 'furnish.close')); await look(false, true, true);
         await page.clickOn('.add');
@@ -261,7 +260,6 @@ export default async function ({ part, open, screens, ready, server, work, DEVIC
       await ask(null); await look(true, false, device !== 'phone');
       await page.done();
     }
-    return leftOut('engine');
   });
 
   await part('late', 'a 3D picture that cannot be downloaded: the page says so, the drawing stays, and it can be tried again', async () => {
@@ -426,20 +424,47 @@ export default async function ({ part, open, screens, ready, server, work, DEVIC
     assert.deepEqual(wrong, []);
   });
 
-  await part('looks', 'every screen of the frame in both languages, by day and in the evening, on a computer and on a phone', async () => {
-    let count = 0;
-    const show = open => page => page.run(o => { window.planner.page.setState({ open: o }); }, open);
-    for (const dark of [false, true]) for (const [name, address, prepare] of [
-      ['01-first-visit', '', () => undefined],
-      // The frame around an empty place. As soon as the part for it is there, its own check takes this picture.
-      ...(has('drawing') ? [] : [['03-draw-empty', '', async (page, lang) => { await page.clickOn('button', say(lang, 'first.draw')); }]]),
-      ...(has('furnishing') ? [] : [['10-furnish', '&home=courtyard', () => undefined]]),
-      ...(has('menus') ? [] : [['18-menu', 'menu'], ['19-more', 'more'], ['20-save-file', 'save'], ['21-share-link', 'share']].map(([picture, open]) => [picture, '&home=courtyard', show(open)])),
-      // with less movement the sofa waits in the gate, and that is the moment of the first picture
-    ]) await screens(name, { address, dark, calm: name === '01-first-visit' }, async (page, lang) => {
-      await prepare(page, lang); await page.settled(); count++;
-      assert.equal(await page.run(() => document.documentElement.dir), lang === 'ar' ? 'rtl' : 'ltr'); assert.equal(await page.run(() => document.documentElement.dataset.light), dark ? 'evening' : 'day');
+  await part('looks', 'the first screen in both languages, by day and in the evening, on a computer and on a phone', async () => {
+    // with less movement the sofa waits in the gate, and that is the moment of the first picture
+    for (const dark of [false, true]) await screens('01-first-visit', { address: '', dark, calm: true }, async (page, lang) => {
+      await page.settled();
+      assert.deepEqual(await page.run(() => { const { dir, dataset } = document.documentElement; return [dir, dataset.light]; }), [lang === 'ar' ? 'rtl' : 'ltr', dark ? 'evening' : 'day']);
     });
-    return `${count} screens`;
   }, 300000);
+
+  await part('message', 'a message lies over no list, no card and no small plan, and on a phone not over the piece that was just added', async () => {
+    const wrong = [];
+    for (const lang of ['en', 'ar']) {
+      for (const [width, height] of [[860, 700], [1024, 768], [1280, 720], [1440, 900]]) {
+        const page = await open('&home=courtyard', { width, height, lang, calm: true });
+        const look = async (name, others) => {
+          await page.run(() => { window.planner.page.setState({ message: { key: 'open.changed', values: { list: 'one two three four five six seven eight nine ten' }, tone: 'said', button: { key: 'bar.undo', run: () => undefined } } }); });
+          await page.still();
+          wrong.push(...(await page.run(css => {
+            const told = document.querySelector('.told').getBoundingClientRect(), found = told.left < 0 || told.right > innerWidth ? ['the window'] : [];
+            for (const other of document.querySelectorAll(css)) { const { left, top, right, bottom, width: w } = other.getBoundingClientRect(); if (w && left < told.right && right > told.left && top < told.bottom && bottom > told.top) found.push(other.className); }
+            return found;
+          }, others)).map(what => `${width} x ${height} ${lang} ${name}: ${what}`));
+          await page.shot(`message-${width}x${height}-${lang}-${name}`);
+          await page.run(() => { window.planner.page.setState({ message: null }); });
+        };
+        await page.clickOn('.modes button', say(lang, 'mode.furnish'));
+        await page.run(() => { const { design, select } = window.planner.home.getState(); select({ kind: 'item', id: design.furniture.find(f => f.catalogId.startsWith('sofa')).id }); });
+        await page.settled(); await look('furnish', '.list, .sheet.end, .modes');
+        await page.clickOn('.modes button', say(lang, 'mode.walk')); await page.settled(); await look('walk', '.mini, .modes');
+        await page.done();
+      }
+      const page = await open('&home=courtyard', { ...DEVICES.phone, lang, calm: true });
+      await page.clickOn('.modes button', say(lang, 'mode.furnish')); await page.clickOn('.add'); await page.until(() => !!document.querySelector('.thing')); await page.clickOn('.thing'); await page.settled();
+      assert.equal(await page.said(), say(lang, 'furnish.drag'));
+      const over = await page.run(() => {
+        const { view, home } = window.planner, { design, selection } = home.getState(), { position: [x, , z], size: [w, h, d] } = design.furniture.find(f => f.id === selection.id), told = document.querySelector('.told').getBoundingClientRect();
+        const spots = [-1, 0, 1].flatMap(a => [-1, 0, 1].flatMap(b => [0, h * 100].map(up => view.studio.screenOf([(x + a * w / 2) * 100, (z + b * d / 2) * 100], up))));
+        return spots.filter(at => at && at[0] > told.left && at[0] < told.right && at[1] > told.top && at[1] < told.bottom).length;
+      });
+      if (over) wrong.push(`phone ${lang}: over ${over} places of the piece`);
+      await page.shot(`message-phone-${lang}`); await page.done();
+    }
+    assert.deepEqual(wrong, []);
+  }, 240000);
 }
