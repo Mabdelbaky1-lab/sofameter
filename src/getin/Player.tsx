@@ -102,7 +102,7 @@ function Player({ way, now, playing, calm, still, words, onTo, onPlay, onPause, 
     <Tool icon="next" name={name} back={back} big={big} disabled={second === undefined} onClick={() => second !== undefined && onTo(second)} />
   );
   return (
-    <section ref={box} className="player" dir="ltr" aria-label={say('way.play')}>
+    <section ref={box} className="player" data-covers="" dir="ltr" aria-label={say('way.play')}>
       {!still && (calm ? <>{jump(say('film.step.back'), before, true)}{jump(say('film.step'), next, false, true)}</>
         : <Tool big icon={playing ? 'pause' : 'play'} name={say(playing ? 'film.pause' : 'film.play')} onClick={toggle} />)}
       {!still && (

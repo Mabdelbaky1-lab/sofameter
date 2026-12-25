@@ -45,9 +45,9 @@ export function apart(posts: readonly Post[], high: number, frame: Rect, others:
 function placeOf({ foot: [x, y], width, height }: Post, high: number, frame: Rect, taken: readonly Rect[], others: readonly Rect[]) {
   const at = ({ right, up }: Step): Rect => [x + right - width / 2, y - high - up - height, x + right + width / 2, y - high - up];
   const step = { right: 0, up: 0 }, usual = at(step), stays = { step, box: usual, covers: 0 }, foot: Rect = [x, y, x, y];
-  // where the place itself cannot be seen, its sign stays with it
+  // where the place itself is out of the window, its sign stays with it, and so does a sign that nobody can see under the card
   if (!inside(foot, frame)) return stays;
-  const near = [...taken, ...others.filter(other => !inside(foot, other))];
+  const near = [...taken, ...others.filter(other => !inside(usual, other) || !inside(foot, other))];
   // a sign goes just beside one of these. The window is seen from inside, so its sides change places
   const edges = [...near, [frame[2], frame[3], frame[0], frame[1]]], hanging = -(2 * high + height);
   const ups = [0, hanging, ...edges.flatMap(([, top, , bottom]) => [usual[3] - top + GAP, usual[1] - bottom - GAP])].filter(up => up >= 0 || up <= hanging);

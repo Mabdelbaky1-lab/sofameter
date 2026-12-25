@@ -134,4 +134,6 @@ body:has(.way) .flat-way { inset-inline-end: 360px; }
 @media (min-width: 560px) and (max-height: 480px) {
   .flat-way { inset: 68px 10px 84px; }
   body:has(.way) .flat-way { inset-inline: 320px 10px; }
+  /* the question takes less room here, so that the answer below it stays in sight */
+  .sheet:has(> .way) h2 { font-size: 17px; line-height: 1.25; }
 }

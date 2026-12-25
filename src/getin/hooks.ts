@@ -12,7 +12,7 @@ import { signAt } from './way.ts';
 /** Milliseconds without a word: most answers are there before that. */
 const QUIET = 300;
 /** The answer, with or without the button for the film, may take this share of the card. */
-const HELD = 0.62;
+const HELD = 0.68;
 
 /** The last value that was there. */
 export function useLast<T>(value: T | null): T | null {

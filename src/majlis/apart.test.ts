@@ -54,6 +54,12 @@ test('eight seats in one room on the smallest phone: every number can be read', 
   assert.deepEqual(unreadable(signs(all, others, small), others, [360, 640]), []);
 });
 
+test('a seat just below the upper edge of the card: its sign stands above the edge', () => {
+  const card: Rect = [0, 204, 390, 664];
+  assert.deepEqual(signs([post(218, 234)], [card]), [[189, 181, 247, 203]]);
+  assert.deepEqual(unreadable(signs([post(218, 234), post(158, 223), post(200, 236)], [card]), [card]), []);
+});
+
 test('the one that finds no place left chooses first the next time', () => {
   // the same seats from another side: chosen from front to back, nothing in the window would be left for the first one here
   const others: Rect[] = [[10, 10, 380, 58], [0, 204, 390, 664]];
