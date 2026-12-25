@@ -59,6 +59,8 @@ export default async function ({ part, open }) {
     const seen = await page.run(async () => {
       const s = window.planner.view.studio, state = window.planner.home.getState(), sofa = state.design.furniture.find(f => f.catalogId === 'sofa-3');
       s.setSettings({ labels: false, walls: 'low' }); s.setSettings = () => {};
+      // the doors of the bedroom and the bathroom stand open in this home, the one to the courtyard is shut now: the film changes all three
+      state.toggleDoor('d-yard');
       const V = s.eye.position.constructor, shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
       /** How far each door is open, in degrees or as a share, as its leaf really stands in the picture. */
       const doors = () => Object.fromEntries(state.home.doors.map(d => {
@@ -89,7 +91,7 @@ export default async function ({ part, open }) {
       return { before, during, after, lie, gate, small: { without, withIt, again, state2 } };
     });
     const said = JSON.stringify(seen);
-    assert.equal(seen.before.doors['d-gate'], 0, said); assert.equal(seen.before.doors['d-yard'], 'shut', said);
+    assert.deepEqual(seen.before.doors, { 'd-front': 0, 'd-bed': 88, 'd-bath': 88, 'd-yard': 'shut', 'd-gate': 0 }, said);
     assert.deepEqual(seen.during.doors, { 'd-front': 0, 'd-bed': 'none', 'd-bath': 0, 'd-yard': 'open', 'd-gate': 90 }, said);
     // the two sides behind the home stay whole, like in the still picture that the film begins with
     for (const [id, height] of Object.entries(seen.during.walls)) assert.equal(height, ['outer north', 'outer west'].includes(id) ? 300 : 34, `${id}: ${said}`);
