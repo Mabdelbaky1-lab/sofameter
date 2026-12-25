@@ -138,8 +138,9 @@ export async function launch({ folder = process.env.TMPDIR ?? '/tmp', flags = []
       return run((s, t) => {
         const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length && (x.textContent.includes(t) || [x, ...x.querySelectorAll('[aria-label]')].some(y => y.getAttribute('aria-label')?.includes(t))));
         if (!e) return null;
-        // the name of a box to tick is brought into view as the box itself is
-        (e.control ?? e).scrollIntoView({ block: 'nearest' });
+        e.scrollIntoView({ block: 'nearest' });
+        // the page keeps the box to tick clear of the answer that stands over the card, but not its name
+        e.control?.scrollIntoView({ block: 'nearest' });
         const r = e.getBoundingClientRect();
         return [r.left + r.width / 2, r.top + r.height / 2];
       }, selector, text);
