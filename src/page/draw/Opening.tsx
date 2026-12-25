@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { setDoor } from '../../plan/edit.ts';
 import type { Door, Window } from '../../plan/home.ts';
-import { openingFor, widenDoor } from '../../plan/typed.ts';
+import { openingFor, usualClear, widenDoor } from '../../plan/typed.ts';
 import { LIMITS, type Plan } from '../../plan/types.ts';
 import { roomName, type Lang } from '../../plan/words.ts';
 import { home, take, useHome, usePage } from '../state.ts';
@@ -12,7 +12,7 @@ import { useDesk } from './desk.ts';
 import { useWanted } from './focus.ts';
 import { More } from './More.tsx';
 import { gapTo, nextWay, placeOn, type OpeningKind } from './places.ts';
-import { ceilingOver, cornerOf, liftWindow, moveFromCorner, setClear, sizeHeight, sizeOpening, usualClear } from './sizes.ts';
+import { ceilingOver, cornerOf, liftWindow, moveFromCorner, setClear, sizeHeight, sizeOpening } from './sizes.ts';
 import { removeSelected } from './steps.ts';
 
 export function OpeningCard({ id, kind }: { id: string; kind: OpeningKind }) {

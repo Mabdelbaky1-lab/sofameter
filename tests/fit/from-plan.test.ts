@@ -5,6 +5,7 @@ import { fromPlan } from '../../src/fit/from-plan.ts';
 import type { Plan } from '../../src/fit/plan-grid.ts';
 import { solve } from '../../src/fit/solve.ts';
 import type { Problem, Rect } from '../../src/fit/types.ts';
+import { usualClear } from '../../src/plan/typed.ts';
 import { flat } from './homes.ts';
 import { faults } from './judge.ts';
 
@@ -66,6 +67,15 @@ test('two leaves, a sliding door, a passage without a door', () => {
   assert.deepEqual(find(assumptions, 'half-open'), { code: 'half-open', door: 'balcony-door', width: 80, height: 216 });
   assert.deepEqual(rects(problem, 'door:passage'), [[150, 800, 350, 810]]);
   assert.equal(problem.floor.find(part => part.name === 'door:passage')!.top, 230);
+});
+
+test('a narrow sliding door has one panel, which goes aside as a whole, and counts as much as the page says', () => {
+  const plan = flat();
+  Object.assign(plan.doors[0], { kind: 'slide', to: [plan.doors[0].from[0] + 90, 1200] });
+  const { problem, assumptions } = made({}, plan), [[x0, , x1]] = rects(problem, 'door:front');
+  assert.equal(x1 - x0, usualClear('slide', 90));
+  assert.deepEqual(find(assumptions, 'clear-way', 'front'), { code: 'clear-way', door: 'front', width: 70, height: 206 });
+  assert.equal(find(assumptions, 'half-open', 'front'), undefined);
 });
 
 test('fixtures stand in the way, ceilings differ, a balcony has the sky', () => {

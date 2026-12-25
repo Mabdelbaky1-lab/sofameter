@@ -1,6 +1,7 @@
 // Makes the question "will it get in?" out of a plan of the planner. A plan shows openings in walls; what counts for a sofa
-// is the clear way: less the frame, less the door leaf that stands open, half of a sliding door, and nothing where a toilet
+// is the clear way: less the frame, less the door leaf that stands open, half of a wide sliding door, and nothing where a toilet
 // stands. What nobody has measured is guessed on the careful side, and every guess is reported.
+import { usualClear } from '../plan/typed.ts';
 import type { Layout, Plan, PlanDoor, Seat } from './plan-grid.ts';
 import { NOTHING, WALL, isOutdoor, layoutOf, mergeCells, seatOpening } from './plan-grid.ts';
 import type { FloorPart, Piece, Pose, Problem, Rect } from './types.ts';
@@ -14,8 +15,6 @@ export const USUAL = {
   leaf: 4,
   /** Taken from the height of the opening by the frame. */
   head: 4,
-  /** A sliding door opens half of its width, less this for frame, handle and overlap. */
-  slide: 20,
   /** From this width on a door on hinges has two leaves, as in the planner. */
   twoLeaves: 120,
   /** Outside, on top of the longest side of the piece: room for the people who carry it. */
@@ -45,7 +44,7 @@ export interface Carry {
 /** What the answer counts on. Doors are given by their id, lengths in centimetres. */
 export type Assumption =
   | { code: 'clear-way'; door: string; width?: number; height: number }  // nobody measured this door; no width: only the height is a guess
-  | { code: 'half-open'; door: string; width: number; height: number }   // the same for a sliding door
+  | { code: 'half-open'; door: string; width: number; height: number }   // the same for a sliding door with two panels
   | { code: 'both-leaves'; door: string }                                // both leaves are open
   | { code: 'leaf-off'; door: string }                                   // the leaf is taken off its hinges
   | { code: 'narrower-than-measured'; door: string; width: number }      // the opening in the plan is less wide than what was typed
@@ -143,7 +142,7 @@ function doorway(door: PlanDoor, seat: Seat, known: { clearWidth?: number; leafO
   const { id, kind } = door, { axis, faceA, faceB, s0, s1, sideA, sideB } = seat, width = s1 - s0;
   const clearWidth = typed(known.clearWidth), leafOff = known.leafOff === true;
   const leaves = kind !== 'swing' || leafOff ? 0 : width >= USUAL.twoLeaves ? 2 : 1;
-  const usual = kind === 'open' ? width : kind === 'slide' ? width / 2 - USUAL.slide : width - USUAL.frame - leaves * USUAL.leaf;
+  const usual = kind === 'swing' && leafOff ? width - USUAL.frame : usualClear(kind, width);
   const clear = Math.max(1, Math.min(clearWidth ?? usual, width)), top = door.height - (kind === 'open' ? 0 : USUAL.head);
 
   // A single leaf takes its share on the side of the hinges, and so does the half of a sliding door that stays shut.
@@ -157,7 +156,8 @@ function doorway(door: PlanDoor, seat: Seat, known: { clearWidth?: number; leafO
   const first = across(axis, w0 - USUAL.leaf, w0, near, near + reach), last = across(axis, w1, w1 + USUAL.leaf, near, near + reach);
 
   const guesses: Assumption[] = [];
-  if (kind === 'slide' && clearWidth === undefined) guesses.push({ code: 'half-open', door: id, width: clear, height: top });
+  // a narrow one has a single panel, which goes aside as a whole
+  if (kind === 'slide' && width >= USUAL.twoLeaves && clearWidth === undefined) guesses.push({ code: 'half-open', door: id, width: clear, height: top });
   else if (kind !== 'open') guesses.push({ code: 'clear-way', door: id, width: clearWidth === undefined ? clear : undefined, height: top });
   if (clearWidth !== undefined && clearWidth > width) guesses.push({ code: 'narrower-than-measured', door: id, width });
   if (leaves === 2) guesses.push({ code: 'both-leaves', door: id });

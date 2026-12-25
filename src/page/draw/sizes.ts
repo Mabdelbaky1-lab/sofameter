@@ -1,7 +1,7 @@
 // Sizes from the cards: typed, stepped, or pulled with the yellow tape. What does not fit is not taken, and its number stays to be corrected.
 import { setDoor, setWindow } from '../../plan/edit.ts';
 import { freeSize, typeSize, type TypedEdit, type TypedSize } from '../../plan/typed.ts';
-import type { DoorKind, Plan } from '../../plan/types.ts';
+import type { Plan } from '../../plan/types.ts';
 import { roomName } from '../../plan/words.ts';
 import { sizeField } from '../../units.ts';
 import { home, page, planBefore, take, tellUndo } from '../state.ts';
@@ -84,13 +84,4 @@ export const ceilingOver = (plan: Plan, rooms: readonly (string | null)[]): numb
 export function setClear(id: string, cm: number): boolean {
   const { plan, home: built } = home.getState(), door = built.doorsById.get(id);
   return !!door && cm <= Math.round(door.width * 100) && take(setDoor(plan, id, { clearWidth: cm })).ok;
-}
-
-/** From this width on a door has two leaves or panels. */
-const WIDE = 120;
-/** What is counted on as long as nobody has measured a door, in centimetres: frame and leaves take their part, and of a wide sliding door
- *  one half stays shut. */
-export function usualClear(kind: DoorKind, width: number): number {
-  const parts = width >= WIDE ? 2 : 1;
-  return kind === 'open' ? width : kind === 'slide' ? Math.floor(width / parts) - 20 : width - 8 - 4 * parts;
 }

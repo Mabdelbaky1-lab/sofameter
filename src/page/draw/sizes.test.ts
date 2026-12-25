@@ -8,7 +8,7 @@ import { box, door, plan, room, twoRooms } from '../../plan/testing.ts';
 import type { Plan } from '../../plan/types.ts';
 import { answer, home, page, take, tell } from '../state.ts';
 import { clearDesk, desk, followHome, pickUp } from './desk.ts';
-import { ceilingOver, liftWindow, moveFromCorner, pullSize, setClear, sizeHeight, sizeOpening, typeSide, usualClear } from './sizes.ts';
+import { ceilingOver, liftWindow, moveFromCorner, pullSize, setClear, sizeHeight, sizeOpening, typeSide } from './sizes.ts';
 
 const walls = { outer: 15, inner: 15 }, now = (): Plan => home.getState().plan, past = (): number => home.getState().past.length;
 const said = () => page.getState().message;
@@ -72,12 +72,6 @@ test('a clear width that is wider than the opening is not taken, and never chang
   const before = now();
   assert.equal(setClear('between', 97), false); assert.equal(now(), before);
   assert.equal(setClear('between', 84), true); assert.equal(now().doors[0].clearWidth, 84);
-});
-
-test('as long as nobody has measured it, a usual clear width is counted on', () => {
-  assert.deepEqual([usualClear('swing', 87), usualClear('swing', 90), usualClear('swing', 140), usualClear('open', 100)], [75, 78, 124, 100]);
-  // a narrow sliding door goes aside as a whole. A wide one has two panels, and one of them stays
-  assert.deepEqual([usualClear('slide', 80), usualClear('slide', 119), usualClear('slide', 160)], [60, 99, 60]);
 });
 
 test('a window that is moved up keeps the height that somebody has measured', () => {
