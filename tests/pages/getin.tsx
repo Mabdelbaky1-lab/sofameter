@@ -15,10 +15,12 @@ import { whole } from '../../src/getin/whole.tsx';
 import { whole as majlis } from '../../src/majlis/whole.tsx';
 import { cm } from '../../src/units.ts';
 import type { Lang } from '../../src/plan/words.ts';
+import { watchFree } from '../../src/page/cover.ts';
+import { listenToKeys } from '../../src/page/keys.ts';
 import { Button, Speak, useSay } from '../../src/page/ui.tsx';
 import { openSample } from '../../src/samples/index.ts';
 import { FIRST, placeFirst } from '../../src/scene/first.ts';
-import { Studio, type Insets } from '../../src/scene/studio.ts';
+import { Studio } from '../../src/scene/studio.ts';
 import visitor from '../homes/my-new-home.home.json' with { type: 'json' };
 import '../../src/page/page.css';
 
@@ -44,6 +46,7 @@ Object.assign(window, { planner: {
   ask: (kind: string | null, room: string) => page.setState({ question: questionAbout(kind, room) }),
   sit: (room: string | null) => page.setState({ majlisRoom: room }),
 } });
+listenToKeys(window);
 document.documentElement.lang = lang;
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 
@@ -64,14 +67,14 @@ function Page() {
       const undo = [home.subscribe((now, old) => {
         if (now.home !== old.home) studio.setHome(now.home);
         if (now.design !== old.design) studio.setDesign(now.design);
-      }), first ? likeTheStillPicture(studio) : followSheets(studio)];
+      }), first ? likeTheStillPicture(studio) : watchFree(({ insets }) => { studio.setInsets(insets); })];
       setStage(studio);
       return () => { undo.forEach(stop => stop()); studio.dispose(); };
     } catch { return undefined; }   // no 3D here
   }, []);
   return (
     <Speak lang={lang}>
-      <div ref={holder} className="scene" />
+      <div className="page"><div ref={holder} className="scene" /></div>
       {question && (
         <whole.Card question={question} plan={plan} home={walls} design={design} lang={lang} stage={stage} calm={calm}
           onEdit={edit => home.getState().editPlan(edit)}
@@ -122,29 +125,6 @@ function likeTheStillPicture(studio: Studio): () => void {
   // 300 cm in front of the home lies the big tape, and as much behind it the picture needs for the walls
   void studio.moveCamera(studio.cameraFor([[x0, y0 - 200], [x1, y0 - 200], [x1, y1 + 130], [x0, y1 + 130]], FIRST[still]), 0);
   return () => undefined;
-}
-
-/** The home stays in the middle of what the bars, the sheets and the player leave free of the picture. */
-function followSheets(studio: Studio): () => void {
-  const sheets = '.bar, .modes, .sheet, .player';
-  const cover = (): void => {
-    const insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 }, { innerWidth: width, innerHeight: height } = window;
-    for (const { left, top, right, bottom } of Array.from(document.querySelectorAll(sheets), sheet => sheet.getBoundingClientRect()).filter(({ width }) => width)) {
-      // each belongs to the edge at which it takes the smallest share
-      const edges = [['top', bottom / height, bottom], ['bottom', 1 - top / height, height - top], ['left', right / width, right], ['right', 1 - left / width, width - left]] as const;
-      const [edge, , pixels] = edges.reduce((least, one) => (one[1] < least[1] ? one : least), edges[0]);
-      insets[edge] = Math.max(insets[edge], pixels + 12);
-    }
-    studio.setInsets(insets);
-  };
-  const sizes = new ResizeObserver(cover), parts = new MutationObserver(() => {
-    sizes.disconnect();
-    document.querySelectorAll(sheets).forEach(sheet => sizes.observe(sheet));
-    cover();
-  });
-  parts.observe(document.body, { childList: true, subtree: true });
-  cover();
-  return () => { sizes.disconnect(); parts.disconnect(); };
 }
 
 createRoot(document.getElementById('root')!).render(<Page />);

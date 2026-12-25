@@ -173,16 +173,20 @@ async function motions(place) {
   // an empty plan instead of the home, and the home again: also while it is still sinking
   const empty = { plan: { name: '', ceiling: 270, walls: { outer: 20, inner: 10 }, rooms: [], doors: [], windows: [], fixtures: [] }, designs: [], pictures: file.pictures };
   const lowest = () => { const away = s.scene.children.find(c => c.children.includes(old)); return away ? away.position.y : null; };
-  // the colour between the lines of the mat, in a corner of the picture
-  const corner = () => {
-    const g = Object.assign(document.createElement('canvas'), { width: 40, height: 40 }).getContext('2d'); g.drawImage(s.canvas, 4, s.canvas.height - 44, 40, 40, 0, 0, 40, 40);
+  // the colour between the lines of the mat, one and a half metres to the right of the home: its shadow falls to the left, and far away the mat gets darker
+  const [, top, right, bottom] = file.plan.rooms.reduce(([x0, y0, x1, y1], { corners }) => [Math.min(x0, ...corners.map(c => c[0])), Math.min(y0, ...corners.map(c => c[1])), Math.max(x1, ...corners.map(c => c[0])), Math.max(y1, ...corners.map(c => c[1]))], [1e9, 1e9, -1e9, -1e9]);
+  const mat = () => {
+    // the camera goes to the empty plan in the meantime. A place that is out of the picture by then is replaced by the nearest one in it
+    const { canvas } = s, sharp = canvas.width / canvas.clientWidth, spot = s.screenOf([right + 150, (top + bottom) / 2]);
+    const [x, y] = [canvas.width, canvas.height].map((size, i) => Math.max(4, Math.min(size - 44, spot[i] * sharp - 20)));
+    const g = Object.assign(document.createElement('canvas'), { width: 40, height: 40 }).getContext('2d'); g.drawImage(s.canvas, x, y, 40, 40, 0, 0, 40, 40);
     const { data } = g.getImageData(0, 0, 40, 40); return [0, 1, 2].map(c => data.filter((_, i) => i % 4 === c).sort()[800]);
   };
   let old = s.shell.group;
   const round = async rest => { st().openHome(empty); if (rest) await s.settled(); else await new Promise(done => { const stop = s.onDrawn(() => { stop(); done(); }); }); st().openHome(file); await s.settled(); };
   await round(true); told.before = counts();
-  told.mat = (await watch(() => s.wake(), corner)).at(-1)[1];
-  old = s.shell.group; told.sinks = await watch(() => st().openHome(empty), () => [lowest(), corner()]);
+  told.mat = (await watch(() => s.wake(), mat)).at(-1)[1];
+  old = s.shell.group; told.sinks = await watch(() => st().openHome(empty), () => [lowest(), mat()]); await s.settled();
   told.camera = s.camera(); told.left = [...s.pieces.keys()].length;
   st().openHome(file); await s.settled();
   await round(false); await round(false); await round(true);
@@ -527,12 +531,12 @@ export default async function ({ part, open, SAMPLES }) {
   });
 
   await part('picture', 'whoever draws on sees the whole home: a room beyond the edge makes the picture step back, but never under a finger or after somebody has moved the picture', async () => {
-    const page = await open('', { width: 1280, height: 800 });
+    const page = await open('&home=studio', { width: 1280, height: 800 });
     const seen = await page.run(async () => {
-      const s = window.planner.view.studio, home = window.planner.home.getState(), app = window.planner.app;
+      const s = window.planner.view.studio, home = window.planner.home.getState();
       const room = (id, x0, y0, x1, y1) => ({ id, use: 'living', corners: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] });
       const put = async rooms => { home.setPlan({ name: '', ceiling: 270, walls: { outer: 20, inner: 10 }, rooms, doors: [], windows: [], fixtures: [] }); await s.settled(); return { scale: s.planScale, corner: s.screenOf([rooms.at(-1)?.corners[2][0] ?? 400, rooms.at(-1)?.corners[2][1] ?? 300]) }; };
-      app.setState({ mode: 'plan', tab: null });
+      s.setMode('plan');
       await put([]); s.frame();
       const empty = await put([]), place = [s.screenOf([0, 0]), s.screenOf([400, 300])];
       const one = [room('a', 0, 0, 400, 300)], first = await put(one), two = [...one, room('b', 410, 0, 640, 300)], second = await put(two), three = [...two, room('c', 650, 0, 1400, 300)], third = await put(three);

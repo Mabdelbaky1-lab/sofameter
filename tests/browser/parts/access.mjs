@@ -122,8 +122,8 @@ async function sends(me) {
 }
 
 const STEPS = [
-  ['walks and opens a door', [], walks], ['begins a home of their own', [], begins], ['draws a room with a door', ['drawing'], draws], ['finds a sofa and types its sizes', ['drawing', 'furnishing'], furnishes],
-  ['asks whether it gets in', ['drawing', 'furnishing', 'film'], asks], ['removes the sofa and takes that back', ['drawing', 'furnishing'], removes], ['copies the link', ['drawing', 'furnishing', 'menus'], sends],
+  ['walks and opens a door', walks], ['begins a home of their own', begins], ['draws a room with a door', draws], ['finds a sofa and types its sizes', furnishes],
+  ['asks whether it gets in', asks], ['removes the sofa and takes that back', removes], ['copies the link', sends],
 ];
 
 // --- less movement -------------------------------------------------------------------------------------------------------------------
@@ -174,16 +174,16 @@ function atTheEnd() {
 /** Runs in the page: fields with smaller letters than an iPhone wants. It enlarges the whole page when somebody taps one. */
 const smallFields = () => [...document.querySelectorAll('input:not([type=checkbox], [type=range], [type=file]), select, textarea')].filter(e => e.checkVisibility() && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => `the letters in "${e.labels?.[0]?.innerText ?? e.className}" are smaller than 16`);
 
-/** Everything that can lie over the picture, and how it is opened: the place, the parts that it needs, and what is set in the page. */
+/** Everything that can lie over the picture, and how it is opened: the place, and what is set in the page. */
 const SHEETS = [
-  ['first', 'first', []], ['draw', 'draw', []], ['furnish', 'furnish', []], ['walk', 'walk', []],
-  ['a room', 'draw', ['drawing'], () => { const { plan, select } = window.planner.home.getState(); select({ kind: 'surface', id: `${plan.rooms[0].id}.floor` }); }],
-  ['a door', 'draw', ['drawing'], () => { const { plan, select } = window.planner.home.getState(); select({ kind: 'surface', id: plan.doors[0].id }); }],
-  ['a sofa', 'furnish', ['furnishing'], () => { const { design, select } = window.planner.home.getState(); select({ kind: 'furniture', id: design.furniture.find(f => f.catalogId === 'sofa-3').id }); }],
-  ['a floor', 'furnish', ['furnishing'], () => { const { plan, select } = window.planner.home.getState(); select({ kind: 'surface', id: `${plan.rooms[0].id}.floor` }); }],
-  ['a piece from a shop', 'furnish', ['film'], () => { const { plan } = window.planner.home.getState(); window.planner.page.setState({ question: { item: null, name: null, size: { width: 228, depth: 95, height: 83 }, room: plan.rooms[0].id } }); }],
-  ['a majlis', 'furnish', ['seats'], () => { const { plan } = window.planner.home.getState(); window.planner.page.setState({ majlisRoom: plan.rooms[0].id }); }],
-  ...['menu', 'more', 'save', 'share', 'about'].map(name => [name, 'furnish', [], open => { window.planner.page.setState({ open }); }]),
+  ['first', 'first'], ['draw', 'draw'], ['furnish', 'furnish'], ['walk', 'walk'],
+  ['a room', 'draw', () => { const { plan, select } = window.planner.home.getState(); select({ kind: 'surface', id: `${plan.rooms[0].id}.floor` }); }],
+  ['a door', 'draw', () => { const { plan, select } = window.planner.home.getState(); select({ kind: 'surface', id: plan.doors[0].id }); }],
+  ['a sofa', 'furnish', () => { const { design, select } = window.planner.home.getState(); select({ kind: 'furniture', id: design.furniture.find(f => f.catalogId === 'sofa-3').id }); }],
+  ['a floor', 'furnish', () => { const { plan, select } = window.planner.home.getState(); select({ kind: 'surface', id: `${plan.rooms[0].id}.floor` }); }],
+  ['a piece from a shop', 'furnish', () => { const { plan } = window.planner.home.getState(); window.planner.page.setState({ question: { item: null, name: null, size: { width: 228, depth: 95, height: 83 }, room: plan.rooms[0].id } }); }],
+  ['a majlis', 'furnish', () => { const { plan } = window.planner.home.getState(); window.planner.page.setState({ majlisRoom: plan.rooms[0].id }); }],
+  ...['menu', 'more', 'save', 'share', 'about'].map(name => [name, 'furnish', open => { window.planner.page.setState({ open }); }]),
 ];
 
 export default async function ({ part, open, DEVICES }) {
@@ -192,8 +192,7 @@ export default async function ({ part, open, DEVICES }) {
     for (const lang of ['en', 'ar']) {
       const me = keyboard(await open('', { lang, before: listen }), lang); count = 0;
       await me.until(() => window.planner?.page.getState().still === 'gone' && !!window.planner.page.getState().rest, 20000);
-      for (const [what, needs, step] of STEPS) {
-        if (!needs.every(has)) continue;
+      for (const [what, step] of STEPS) {
         try { await step(me, lang); } catch (error) { throw new Error(`${lang}: somebody ${what}: ${error.stack}`); }
         count++; await me.shot(`keys-${count}-${lang}`);
       }
@@ -234,8 +233,7 @@ export default async function ({ part, open, DEVICES }) {
     const wrong = []; let count = 0;
     for (const lang of ['en', 'ar']) for (const [width, height, phone] of [[1280, 560, false], [720, 450, false], [390, 560, true], [844, 390, true]]) {
       const page = await open('&home=courtyard', { width, height, phone, lang, calm: true });
-      for (const [name, place, needs, set] of SHEETS) {
-        if (!needs.every(has)) continue;
+      for (const [name, place, set] of SHEETS) {
         await page.run(p => { const { home, page: state } = window.planner; state.setState({ open: null, question: null, majlisRoom: null, message: null, place: p }); home.getState().select(null); }, place);
         if (set) await page.run(set, name);
         await page.still(); await drawn(page); count++;

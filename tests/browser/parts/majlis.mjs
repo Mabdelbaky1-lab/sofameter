@@ -269,7 +269,7 @@ export default async function (kit) {
       // the bars at the top and the bottom, as in the whole page: they take their part of the picture before the card opens
       await page.sit(null);
       await page.run(() => {
-        document.body.insertAdjacentHTML('beforeend', '<div class="bar" style="position: fixed; inset: 10px 10px auto; height: 48px"></div><div class="modes"><a style="height: 50px"></a></div>');
+        document.body.insertAdjacentHTML('beforeend', '<div class="bar" data-covers style="position: fixed; inset: 10px 10px auto; height: 48px"></div><div class="modes" data-covers><a style="height: 50px"></a></div>');
       });
       await page.sit('living'); await ready(page);
       await page.run(() => { for (const button of document.querySelectorAll('.walls button:enabled[aria-pressed="false"]')) button.click(); });

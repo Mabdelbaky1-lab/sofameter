@@ -63,7 +63,7 @@ const DEVICES = {
  * Opens the page and waits for the first picture. `address` is added to it: "&home=family", or "#h1…". Besides what page() in
  * driver.mjs knows: `keep` lets the page keep its files for offline, and `webgl: false` is a browser without 3D. With one of these three
  * nobody waits: `before` runs in the page before its own code, `prepare` gets the page before it asks for its address, and `hold` keeps
- * files back until page.release() is called.
+ * files back until page.release() is called. The pages of tests/pages have what they need from the start.
  */
 async function open(address = '', options = {}, own = server) {
   const { url, base = url } = own;
@@ -80,7 +80,8 @@ async function open(address = '', options = {}, own = server) {
   await options.prepare?.(page);
   const whole = `${url}?lang=${options.lang ?? 'en'}${address}`;
   if (options.hold) { page.release = own.hold(options.hold); await page.tell('Page.navigate', { url: whole }); } else await page.goto(whole);
-  page.settled = async () => { await page.still(); await page.run(() => window.planner?.view.studio?.settled()); await pause(60); };
+  // a room comes near two pictures after a card has opened or a window has closed
+  page.settled = async () => { await page.run(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); }); await page.still(); await page.run(() => window.planner?.view.studio?.settled()); await pause(60); };
   page.shot = async name => { if (pictures) { await page.settled(); await page.picture(join(resolve(pictures), `${name}${/\.\w+$/.test(name) ? '' : '.png'}`)); } };
   /** The whole home as the text of a file. */
   page.file = () => page.run(() => JSON.stringify(window.planner.home.getState().homeFile()));
@@ -127,7 +128,7 @@ async function open(address = '', options = {}, own = server) {
     page.release?.();
     await page.close();
   };
-  if (!options.before && !options.hold && !options.prepare) { await page.until(flat ? () => window.planner?.page.getState().picture === 'none' : ready); await page.until(() => !!window.planner.page.getState().rest); await page.settled(); }
+  if (!options.before && !options.hold && !options.prepare) { await page.until(flat ? () => window.planner?.page.getState().picture === 'none' : ready); if (!url.includes('/tests/pages/')) await page.until(() => !!window.planner.page.getState().rest); await page.settled(); }
   return page;
 }
 

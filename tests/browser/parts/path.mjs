@@ -294,21 +294,21 @@ async function keepCopy(you) {
   await you.kept(); assert.equal((await you.stored('homes')).length, 1);
 }
 
-/** What somebody does, one step after the other, and the parts of the page that a step needs. This is the one list of what waits for them. */
+/** What somebody does, one step after the other. */
 const STEPS = [
-  ['arrives and sees a home before the 3D is there', [], arrive],
-  ['walks through the sample', [], walkAround],
-  ['begins an empty plan with one room', ['drawing'], beginPlan],
-  ['types the sizes of the room', ['drawing'], typeSizes],
-  ['pulls a kitchen beside it', ['drawing'], pullKitchen],
-  ['puts in an opening and a front door that is too narrow', ['drawing'], putOpenings],
-  ['pulls at a wall that a typed size holds', ['drawing'], pullTypedWall],
-  ['finds the missing centimetres with one long size', ['drawing'], checkLongSize],
-  ['finds a sofa and types its sizes', ['drawing', 'furnishing'], placeSofa],
-  ['asks whether it gets in, and sees the way', ['drawing', 'furnishing', 'film'], askWay],
-  ['takes everything back, does it again and reads it in the other language', ['drawing', 'furnishing'], undoAndTranslate],
-  ['saves a file and opens it in an empty browser', ['drawing', 'furnishing', 'menus'], saveAndOpen],
-  ['sends a link to somebody else', ['drawing', 'furnishing', 'menus'], sendLink],
+  ['arrives and sees a home before the 3D is there', arrive],
+  ['walks through the sample', walkAround],
+  ['begins an empty plan with one room', beginPlan],
+  ['types the sizes of the room', typeSizes],
+  ['pulls a kitchen beside it', pullKitchen],
+  ['puts in an opening and a front door that is too narrow', putOpenings],
+  ['pulls at a wall that a typed size holds', pullTypedWall],
+  ['finds the missing centimetres with one long size', checkLongSize],
+  ['finds a sofa and types its sizes', placeSofa],
+  ['asks whether it gets in, and sees the way', askWay],
+  ['takes everything back, does it again and reads it in the other language', undoAndTranslate],
+  ['saves a file and opens it in an empty browser', saveAndOpen],
+  ['sends a link to somebody else', sendLink],
 ];
 
 export default async function (kit) {
@@ -317,8 +317,7 @@ export default async function (kit) {
   for (const lang of ['en', 'ar']) for (const device of ['desktop', 'phone']) await part('path', `the whole path, ${lang}, ${device}: draw, check, furnish, ask, save, send`, async () => {
     const view = DEVICES[device], small = device === 'phone', me = visitor(await open('', { ...view, lang, hold: PICTURE, before: listenToCopies }), lang, small);
     let count = 0, you = null;
-    for (const [what, needs, step] of STEPS) {
-      if (!needs.every(has)) continue;
+    for (const [what, step] of STEPS) {
       try { you = await step(me, { ...kit, view }) ?? null; } catch (error) { throw new Error(`somebody ${what}: ${error.stack}`); }
       count++; await me.shot(`path-${count}-${device}-${lang}.jpg`);
     }

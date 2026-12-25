@@ -316,7 +316,7 @@ export default async function (kit) {
     // a click on the sentence about a tight place brings the camera there. On the way to the kitchen there are three of them
     await page.ask({ room: 'kitchen' }); await page.size(...SOFA); await page.answered();
     const { answer: { narrow } } = told({ size: SOFA, room: 'kitchen' }), home = homeOf(plan), look = at => page.run(place => {
-      const { studio } = window.planner.view, { size: { width, height }, insets: { top, right, bottom, left } } = studio, [x, y] = studio.screenOf(place);
+      const { studio } = window.planner.view, { size: { width, height }, insets: { top, right, bottom, left } } = studio.view, [x, y] = studio.screenOf(place);
       return { across: (x - left) / (width - left - right), down: (y - top) / (height - top - bottom), distance: studio.camera().distance };
     }, at);
     for (const [i, place] of narrow.entries()) {
@@ -371,10 +371,13 @@ export default async function (kit) {
     const above = () => page.run(() => [...document.querySelectorAll('.leg')].filter(leg => !leg.closest('details')).map(leg => leg.dataset.door));
     await page.ask({ plan }); await page.size(...SOFA); await page.answered();
     assert.deepEqual(await above(), ['in']);
-    // now the other door is the tighter one. Its field comes up when this one is left
+    // now the other door is the tighter one. Its field comes up when this one is left. "Done" on the keyboard of a phone leaves it, too
     await page.fill('.leg[data-door="in"] input', 95); await page.answered();
-    assert.deepEqual([await above(), await page.run(() => document.activeElement.closest('.leg')?.dataset.door)], [['in'], 'in']);
-    await page.press('Tab'); await page.until(() => !document.querySelector('details .leg[data-door="front"]'));
+    if (!device.phone) {
+      assert.deepEqual([await above(), await page.run(() => document.activeElement.closest('.leg')?.dataset.door)], [['in'], 'in']);
+      await page.press('Tab');
+    }
+    await page.until(() => !document.querySelector('details .leg[data-door="front"]'));
     assert.deepEqual(await above(), ['front']);
     page.done();
   });
@@ -393,7 +396,7 @@ export default async function (kit) {
     page.done();
   });
 
-  await part('getin', 'two doors of the same size between the same rooms: the card says it once, and no sentence stays behind when one of them was measured', async () => {
+  await part('getin', 'two doors of the same size between the same rooms: each has a name of its own in the card, and no sentence stays behind when one of them was measured', async () => {
     const two = twoRooms(), [between, front] = two.doors, size = [60, 50, 204];
     const plan = { ...two, doors: [{ ...between, from: [310, 20], to: [310, 110] }, { ...between, id: 'second', from: [310, 130], to: [310, 220] }, front] };
     const page = await trial.open('&home=visitor');
@@ -401,7 +404,7 @@ export default async function (kit) {
     for (const width of [null, 77, 76]) {
       if (width) { await page.fill('.leg[data-door="second"] input', width); await page.answered(); }
       const right = calculated({ plan: await page.state('plan'), size, room: 'left', upright: true, lang: 'en' }), { counted } = right.said;
-      assert.equal(counted.length - new Set(counted).size, width ? 0 : 1);
+      assert.equal(counted.length, new Set(counted).size);
       await tellsAll(page, 'en', right, `the second door: ${width ?? 'not measured'}`);
     }
     page.done();

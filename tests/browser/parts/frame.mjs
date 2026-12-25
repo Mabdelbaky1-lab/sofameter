@@ -432,7 +432,7 @@ export default async function ({ part, open, screens, ready, server, work, DEVIC
     });
   }, 300000);
 
-  await part('message', 'a message lies over no list, no card and no small plan, and on a phone not over the piece that was just added', async () => {
+  await part('message-beside', 'a message lies over no list, no card and no small plan, and on a phone not over the piece that was just added', async () => {
     const wrong = [];
     for (const lang of ['en', 'ar']) {
       for (const [width, height] of [[860, 700], [1024, 768], [1280, 720], [1440, 900]]) {
@@ -449,7 +449,7 @@ export default async function ({ part, open, screens, ready, server, work, DEVIC
           await page.run(() => { window.planner.page.setState({ message: null }); });
         };
         await page.clickOn('.modes button', say(lang, 'mode.furnish'));
-        await page.run(() => { const { design, select } = window.planner.home.getState(); select({ kind: 'item', id: design.furniture.find(f => f.catalogId.startsWith('sofa')).id }); });
+        await page.run(() => { const { design, select } = window.planner.home.getState(); select({ kind: 'furniture', id: design.furniture.find(f => f.catalogId.startsWith('sofa')).id }); });
         await page.settled(); await look('furnish', '.list, .sheet.end, .modes');
         await page.clickOn('.modes button', say(lang, 'mode.walk')); await page.settled(); await look('walk', '.mini, .modes');
         await page.done();

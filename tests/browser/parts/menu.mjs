@@ -59,6 +59,8 @@ export default async function ({ part, open, screens, ready, work, root, server,
   const ticks = page => page.run(() => [...document.querySelectorAll('[role=dialog] .tick')].map(e => [e.textContent, e.querySelector('input').checked]));
   /** What the sliders say, by their names, and moving one with the keys. */
   const levels = page => page.run(() => Object.fromEntries([...document.querySelectorAll('[role=dialog] input[type=range]')].map(e => [e.getAttribute('aria-label'), e.getAttribute('aria-valuetext')])));
+  /** The arrow key that makes a value larger: a slider begins where people begin to read. */
+  const onward = lang => (lang === 'ar' ? 'ArrowLeft' : 'ArrowRight');
   const slide = async (page, name, key, times = 1) => {
     await page.run(n => { document.activeElement.blur(); document.querySelector(`[role=dialog] input[type=range][aria-label="${n}"]`).focus(); }, name);
     for (let i = 0; i < times; i++) await page.press(key);
@@ -254,7 +256,7 @@ export default async function ({ part, open, screens, ready, work, root, server,
 
   await part('menu-names', 'the names in a file are only text, in every list and window', async () => {
     for (const lang of ['en', 'ar']) {
-      const t = key => say(lang, key), page = await open('', { lang });
+      const t = key => say(lang, key), page = await open('', { lang, calm: true });
       const design = name => ({ name, furniture: [{ item: 'floor-lamp', at: [200, 200], name: EVIL, notes: EVIL }] });
       await page.drop(await paper('evil.home.json', { ...good, name: EVIL, rooms: [{ ...room, name: EVIL }], designs: [design(EVIL), design('=cmd|calc')] }));
       await page.until(name => window.planner.home.getState().plan.name === name, 10000, EVIL); await page.kept();
@@ -310,7 +312,7 @@ export default async function ({ part, open, screens, ready, work, root, server,
       });
       await slide(page, t('light.from'), 'Home'); assert.equal((await levels(page))[t('light.from')], sides[0]); assert.equal((await light()).sunFrom, 0);
       await slide(page, t('light.from'), 'End'); assert.equal((await levels(page))[t('light.from')], sides[0], 'once around is north again');
-      const brighter = 5 * Math.floor(sun / 5 + 1); await slide(page, t('light.sun'), 'ArrowRight'); assert.equal((await levels(page))[t('light.sun')], percent(brighter, lang)); assert.ok(Math.abs((await light()).sunIntensity - brighter / 100 * day.sunIntensity) < 0.001);
+      const brighter = 5 * Math.floor(sun / 5 + 1); await slide(page, t('light.sun'), onward(lang)); assert.equal((await levels(page))[t('light.sun')], percent(brighter, lang)); assert.ok(Math.abs((await light()).sunIntensity - brighter / 100 * day.sunIntensity) < 0.001);
 
       // lamps: all, and one by one
       const lamps = await ticks(page); assert.ok(lamps.length > 1 && lamps.every(l => l[1]), `${where}: ${JSON.stringify(lamps)}`); assert.equal(await chosen(page, t('light.lamps')), t('light.lamps.auto'));
@@ -332,13 +334,14 @@ export default async function ({ part, open, screens, ready, work, root, server,
 
       // in a home of one's own a slider is one step for "Undo", however many keys it took
       await remove(page); const steps = await page.state('past.length'), before = await light();
-      await more(page, lang, 'more.byhand'); await slide(page, t('light.sun'), 'ArrowRight', 3); assert.equal(await page.state('past.length'), steps + 1);
+      await more(page, lang, 'more.byhand'); await slide(page, t('light.sun'), onward(lang), 3); assert.equal(await page.state('past.length'), steps + 1);
       await slide(page, t('light.sky'), 'ArrowLeft', 2); assert.equal(await page.state('past.length'), steps + 2);
       if (device === 'desktop') {
         const [x, y, w] = await page.run(n => { const e = document.querySelector(`[role=dialog] input[type=range][aria-label="${n}"]`); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width]; }, t('light.height'));
         // first beside the knob, where the value jumps before the slider gets the keyboard, then the knob itself
+        const at = share => [x + w * (lang === 'ar' ? 1 - share : share), y];
         for (const [i, [from, to]] of [[0.8, 0.3], [0.3, 0.7]].entries()) {
-          await slide(page, t('light.sky'), '', 0); await page.drag([x + w * from, y], [x + w * to, y]); assert.equal(await page.state('past.length'), steps + 3 + i, 'a pull with the mouse is one step, too');
+          await slide(page, t('light.sky'), '', 0); await page.drag(at(from), at(to)); assert.equal(await page.state('past.length'), steps + 3 + i, 'a pull with the mouse is one step, too');
         }
         assert.ok((await light()).sunElevation > 50);
       }
@@ -428,7 +431,7 @@ export default async function ({ part, open, screens, ready, work, root, server,
       await choose(page, t('walkset.way'), ways[1]); assert.equal((await walk()).way, device === 'phone' ? 'thumbs' : 'game');
       await page.typeSize(t('walkset.eye'), '150'); assert.equal((await walk()).eye, 150);
       assert.deepEqual(await levels(page), { [t('walkset.speed')]: percent(100, lang), [t('walkset.look')]: percent(100, lang) });
-      await slide(page, t('walkset.speed'), 'ArrowRight', 2); await slide(page, t('walkset.look'), 'Home'); assert.deepEqual(await levels(page), { [t('walkset.speed')]: percent(110, lang), [t('walkset.look')]: percent(25, lang) }); assert.deepEqual([(await walk()).speed, (await walk()).look], [1.1, 0.25]);
+      await slide(page, t('walkset.speed'), onward(lang), 2); await slide(page, t('walkset.look'), 'Home'); assert.deepEqual(await levels(page), { [t('walkset.speed')]: percent(110, lang), [t('walkset.look')]: percent(25, lang) }); assert.deepEqual([(await walk()).speed, (await walk()).look], [1.1, 0.25]);
       await page.typeSize(t('walkset.body'), '50'); assert.equal((await walk()).body, 25, 'the engine counts half of the width');
       assert.deepEqual(await ticks(page), [[t('walkset.steps'), false], [t('walkset.map'), true]]);
       await page.clickOn('[role=dialog] .tick', t('walkset.steps')); await page.clickOn('[role=dialog] .tick', t('walkset.map')); assert.deepEqual([(await walk()).steps, await setting(page, 'map')], [true, false]);
@@ -868,7 +871,7 @@ export default async function ({ part, open, screens, ready, work, root, server,
 
       // the same on a phone that has never seen the page, and in a browser that cannot unpack a link
       for (const [hash, key, before] of [[wrong[0][0], 'shared.broken'], [wrong[1][0], 'shared.newer'], [a.hash, 'shared.old', () => { delete window.DecompressionStream; }], ['#hello', null]]) {
-        const other = await open(hash, { ...phone, before }); if (key) await alerts(other, t(key)); await other.until(ready); assert.equal(await place(other), 'first');
+        const other = await open(hash, { ...phone, before, calm: true }); if (key) await alerts(other, t(key)); await other.until(ready); assert.equal(await place(other), 'first');
         if (!key) assert.equal(await other.said(), ''); await other.shot(`menu-links-2-${key ?? 'nothing'}-${lang}`); await other.done();
       }
 

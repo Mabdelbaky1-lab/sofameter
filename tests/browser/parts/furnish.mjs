@@ -9,7 +9,6 @@ import { clashes } from '../../../src/design/place.ts';
 import { emptyDesign } from '../../../src/design/types.ts';
 import { itemName } from '../../../src/export/list.ts';
 import { catalogById, partNames } from '../../../src/furniture/catalog.ts';
-import { surfaceName, surfacesOf } from '../../../src/geometry/surfaces.ts';
 import { materialsById } from '../../../src/materials/library.ts';
 import { along, ARROWS } from '../../../src/page/furnish/moves.ts';
 import { piecesFor, thingOf } from '../../../src/page/furnish/pieces.ts';
@@ -90,9 +89,7 @@ export default async function ({ part, open, screens, DEVICES }) {
   };
   /** What somebody does with the page who furnishes, and what a check wants to know then. */
   const equip = (page, lang, device) => {
-    const small = device !== 'desktop', t = (key, values) => say(lang, key, values), { settled } = page;
-    // a room comes near two pictures after the card has opened
-    page.settled = async () => { await page.run(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); }); await settled(); };
+    const small = device !== 'desktop', t = (key, values) => say(lang, key, values);
     /** Everything that a check asks about the home, with its rooms worked out here and not in the page. */
     const see = async () => {
       const { plan, design, selection, past } = await page.run(() => { const { plan, design, selection, past } = window.planner.home.getState(); return { plan, design, selection, past: past.length }; });

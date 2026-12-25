@@ -37,9 +37,9 @@ test('no words stand in the code of the page, where nobody would translate them'
   assert.deepEqual(found, []);
 });
 
-test('one word for one thing: the words that were replaced are gone', t => {
+test('one word for one thing: the words that were replaced are gone', () => {
   const OLD = ['المنزل', 'غرفة المعيشة', 'تلفاز', 'بمفصلات', 'منزلق', 'Hallway', 'Guest lounge', 'Outside door'], found = [];
-  for (const [path, text] of files.filter(([path]) => !path.endsWith('.test.ts'))) for (const word of OLD) if (text.includes(word)) found.push(`${path}: ${word}`);
-  assert.deepEqual(found.filter(where => release || where.startsWith('src/page/')), []);
-  if (found.length) t.diagnostic(`still in the lists of the engine: ${found.join(', ')}`);
+  // the search knows them on purpose: people type them, and the page never shows them
+  for (const [path, text] of files.filter(([path]) => !path.endsWith('.test.ts') && path !== 'src/furniture/search.ts')) for (const word of OLD) if (text.includes(word)) found.push(`${path}: ${word}`);
+  assert.deepEqual(found, []);
 });
