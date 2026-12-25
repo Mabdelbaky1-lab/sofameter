@@ -43,17 +43,18 @@ export function typeSize(plan: Plan, room: string, side: number, cm: number): Ty
   const n = corners.length, ends = [{ wall: (edge.index + 1) % n, by: more }, { wall: (edge.index + n - 1) % n, by: -more }];
   if (edge.dx + edge.dy < 0) { ends.reverse(); for (const end of ends) end.by = -end.by; }
   const held: TypedSize[] = [];
-  let failed: TypedEdit | null = null;
+  let failed: TypedEdit | null = null, closed: TypedEdit | null = null;
   for (const { wall, by } of ends) {
     const holding = untrueSizes(others, moveSides(plan.rooms, [{ room: at, edge: wall }], by));
     if (holding.length) { held.push(...holding); continue; }
     const edit = pushSide(marked(plan, room, edge.index, true), { room: at, edge: wall }, by);
+    // a new wall between two rooms that were open to each other is the last choice
+    if (!edit.hits && !hasErrors(checkPlan(edit.plan))) { if (!edit.closes) return edit; closed ??= edit; continue; }
     // beside a corner that points inwards a shorter side makes the room larger, and there the other end may still be free
-    if (edit.hits && more > 0) return { ...edit, plan };
-    if (!edit.hits && !hasErrors(checkPlan(edit.plan))) return edit;
+    if (edit.hits && more > 0) return closed ?? { ...edit, plan };
     failed ??= edit.hits ? { ...edit, plan } : edit;
   }
-  return failed && !held.length ? failed : { ...unchanged, held };
+  return closed ?? (failed && !held.length ? failed : { ...unchanged, held });
 }
 
 /** "Let it change": takes the mark away. The size itself stays until somebody changes it. */

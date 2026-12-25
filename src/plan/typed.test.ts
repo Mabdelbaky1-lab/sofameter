@@ -125,6 +125,16 @@ test('rooms that are open to each other stay together, in both directions', () =
   assert.deepEqual([errorsOf(left.plan), left.moved, roomOf(left.plan, 'living').corners], [[], [{ room: 'living', by: 20 }], box(320, 0, 820, 300)]);
 });
 
+test('a shorter room stays open to the next one, and a wall comes between them only when no other end is free', () => {
+  // the kitchen is open to the living room below it, and that one cannot come along, because the bathroom is in its way
+  const others = [room('living', box(0, 330, 600, 820)), room('bath', box(434, 184, 600, 316), { use: 'bathroom' })], walls = { outer: 36, inner: 14 };
+  const home = plan({ walls, rooms: [room('kitchen', box(0, 0, 420, 330)), ...others] }), after = (p: Plan, side: number, cm: number) => { const edit = typeSize(p, 'kitchen', side, cm); return [edit.moved, roomOf(edit.plan, 'kitchen').corners, edit.plan.rooms.slice(1)]; };
+  for (const cm of [329, 326, 325, 300]) assert.deepEqual(after(home, 1, cm), [[], box(0, 330 - cm, 420, 330), others], `${cm}`);
+  // the upper end of this kitchen is held by the typed 200 cm on its left
+  const held = plan({ walls, rooms: [room('kitchen', [[0, 0], [420, 0], [420, 330], [100, 330], [100, 200], [0, 200]], { typed: [5] }), ...others] });
+  assert.deepEqual(after(held, 1, 320), [[], [[0, 0], [420, 0], [420, 320], [100, 320], [100, 200], [0, 200]], others]);
+});
+
 test('a yard on three sides of the house: no wall beside it gets thinner than the inner walls either', () => {
   /** The wall on the right of the living room is 20 cm thick, the one on its left as given. */
   const house = (left: number, inner: number) => plan({

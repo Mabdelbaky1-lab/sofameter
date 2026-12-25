@@ -11,6 +11,8 @@ export interface Push extends Edit {
   moved: { room: string; by: number }[];
   /** Nothing was changed: the size would run into this room by so many centimetres. */
   hits?: { room: string; by: number };
+  /** The room was open to another one at this side, and now a wall stands between them. */
+  closes?: boolean;
 }
 
 /** What moves: one side of a room, or whole rooms, or both. Rooms are places in plan.rooms. `near`: the sides that stay when a wall gets another thickness. */
@@ -18,11 +20,12 @@ interface Moving { side?: RoomSide; whole: ReadonlySet<number>; near?: RoomSide[
 
 /** Moves one side of a room, positive to the right or down. The rooms behind it move along; if they cannot, only the wall between changes. */
 export function pushSide(plan: Plan, side: RoomSide, by: number): Push {
-  const { side: out } = edgesOf(plan.rooms[side.room].corners)[side.edge], heading = headingOf(out, by), much = Math.abs(by);
+  const wall = edgesOf(plan.rooms[side.room].corners)[side.edge], heading = headingOf(wall.side, by), much = Math.abs(by);
   const together = { side, whole: roomsBehind(plan, [side]) }, alone = { side, whole: new Set<number>() };
   const [far, near] = [together, alone].map(moving => roomToMove(plan, moving, heading, much));
-  if (far.amount >= much || near.amount >= much) return move(plan, far.amount >= much ? together : alone, runsAlongX(out), by);
-  return blocked(plan, far.amount > near.amount ? far : near, much);
+  if (far.amount >= much) return move(plan, together, runsAlongX(wall.side), by);
+  if (near.amount < much) return blocked(plan, far.amount > near.amount ? far : near, much);
+  return { ...move(plan, alone, runsAlongX(wall.side), by), closes: plan.rooms.some(r => edgesOf(r.corners).some(q => facing(wall, q) && q.line === wall.line)) };
 }
 
 /** The same, but the rooms `behind`, places in plan.rooms, have to move along, however far away they are. */
