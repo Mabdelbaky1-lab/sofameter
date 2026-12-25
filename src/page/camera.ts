@@ -15,6 +15,9 @@ export function bringNear(studio: Pick<PageStudio, 'camera' | 'cameraFor' | 'mov
   void studio.moveCamera(studio.cameraFor([[x - w, y - h], [x + w, y - h], [x + w, y + h], [x - w, y + h]], { azimuth, elevation }), seconds);
 }
 
+/** The card or the list that opens or closes now takes its part of the window first: that would stop the flight of the camera. */
+export const afterPanels = (run: () => void): void => { requestAnimationFrame(() => { requestAnimationFrame(run); }); };
+
 /** Where a thing stands, in plan centimetres. */
 export function placeOf(target: Selected, { home, design }: Pick<State, 'home' | 'design'>): Rect | null {
   const cm = (rect: readonly number[]): Rect => rect.map(v => v * 100) as Rect;

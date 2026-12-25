@@ -3,7 +3,7 @@ import { roomAt } from '../../../plan/derive.ts';
 import { setHome, setRoom, setStart } from '../../../plan/edit.ts';
 import { LIMITS } from '../../../plan/types.ts';
 import { roomSize, squareMetres } from '../../../units.ts';
-import { bringNear, placeOf } from '../../camera.ts';
+import { afterPanels, bringNear, placeOf } from '../../camera.ts';
 import { useLang, useSay } from '../../speak.tsx';
 import { go, home, page, take, useHome, usePage, view, type WindowProps } from '../../state.ts';
 import { Button, Row, SizeField } from '../../ui.tsx';
@@ -44,7 +44,7 @@ export function OneRoom({ id, onClose }: WindowProps & { id: string }) {
     if (page.getState().place === 'walk') { studio?.walkTo(room.labelPos); return; }
     const target = { kind: 'surface', id: `${id}.floor` } as const;
     home.getState().select(target);
-    if (studio) bringNear(studio, placeOf(target, home.getState())!);
+    if (studio) afterPanels(() => { bringNear(studio, placeOf(target, home.getState())!); });
   };
   /** The card with colours and materials belongs to "Furnish", and opens for whatever is selected there. */
   const paint = (surface: string) => () => { go('furnish'); home.getState().select({ kind: 'surface', id: surface }); };
