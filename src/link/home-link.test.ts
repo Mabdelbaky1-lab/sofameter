@@ -6,7 +6,6 @@ import { SIDES, type Point } from '../plan/types.ts';
 import { openSample, SAMPLES } from '../samples/index.ts';
 import visitorsHome from '../../tests/homes/my-new-home.home.json' with { type: 'json' };
 import { linkOf, openLink } from './home-link.ts';
-import { LINK } from './hash.ts';
 import { arrived, dice, inventedHome } from './testing.ts';
 import { fromSigns, toDigits } from './text.ts';
 

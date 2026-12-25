@@ -99,7 +99,6 @@ export function isPicture(url: string): boolean {
   }
   return true;
 }
-export const isModel = (url: string): boolean => url.startsWith('data:model/');
 
 function readDesign(o: Obj, path: string, home: Home, notes: Notes, pictures: Map<string, string>): Design {
   const design = emptyDesign(newId('d'), text(own(o, 'name')));

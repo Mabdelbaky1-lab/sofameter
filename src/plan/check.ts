@@ -2,7 +2,7 @@
 import type { Issue, IssueCode, Plan, PlanFixture, Rect } from './types.ts';
 import { LIMITS, isOutdoor } from './types.ts';
 import { BUILD, wallHeights } from './derive.ts';
-import { NOTHING, WALL, inYardWall, layoutOf, seatOpening, type Layout, type Seat } from './layout.ts';
+import { NOTHING, inYardWall, layoutOf, seatOpening, type Layout, type Seat } from './layout.ts';
 import { crossesItself, insideOutline, outlineBounds, runsAlongX, slantedEdge, tileOutline } from './outline.ts';
 import { wayOf } from './way.ts';
 

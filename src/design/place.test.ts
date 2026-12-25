@@ -4,7 +4,7 @@ import { homeOf, roomAt } from '../plan/derive.ts';
 import type { Home, Room } from '../plan/home.ts';
 import { footprint, roomOf, spaceOf } from '../plan/settle.ts';
 import { box, dice, door, drawnHome, fixture, plan, randomHome, realHomes, room, twoRooms, window } from '../plan/testing.ts';
-import type { Plan, Point } from '../plan/types.ts';
+import type { Plan } from '../plan/types.ts';
 import { CATALOG, catalogById, standOf } from '../furniture/catalog.ts';
 import { SAMPLES, openSample } from '../samples/index.ts';
 import { boxOf, clashes, placeItem, placeNew, strays, upright } from './place.ts';

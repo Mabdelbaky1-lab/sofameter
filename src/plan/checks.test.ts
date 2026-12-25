@@ -237,7 +237,7 @@ test('300 plans with one wrong size, 200 of them random: the way contains it, th
     const { plan: right, id } = addCheck(truth, ends, distance(ends)), check = id!, before = checkResult(right, check)!;
     assert.deepEqual([before.state, before.off, before.order, before.give], ['same', 0, [], undefined], name);
     // one of the rooms on the way was measured wrong
-    const parts = before.parts.filter((p, i, all) => p.kind === 'room' && roomOf(truth, p.room).corners.length === 4 && all.length > 2), part = parts[roll(0, Math.max(0, parts.length - 1))];
+    const parts = before.parts.filter((p, _, all) => p.kind === 'room' && roomOf(truth, p.room).corners.length === 4 && all.length > 2), part = parts[roll(0, Math.max(0, parts.length - 1))];
     if (part?.kind !== 'room') continue;
     const side = sideOf(roomOf(truth, part.room), part.size)!, by = roll(before.normal + 1, 60) * (roll(0, 1) ? 1 : -1);
     if (part.cm + by < 60) continue;

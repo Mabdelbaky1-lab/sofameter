@@ -2,7 +2,7 @@
 //
 // It never throws. A door that does not sit on a wall is left out, so a drawing with problems can still be shown;
 // checkPlan() is what tells people about them.
-import type { Plan, PlanDoor, Point, Rect, RoomUse, Side } from './types.ts';
+import type { Plan, PlanDoor, Point, Rect, Side } from './types.ts';
 import { hasWalls, isOutdoor } from './types.ts';
 import { NOTHING, WALL, inYardWall, layoutOf, mergeCells, seatOpening, stepAt, traceCells, type Layout, type Seat } from './layout.ts';
 import { edgesOf, insideOutline, inwardOf, largestRects, outlineArea, outlineBounds, runsAlongX, type Edge } from './outline.ts';

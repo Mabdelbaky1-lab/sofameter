@@ -3,7 +3,7 @@ import type { Plan, PlanCheck, Point } from './types.ts';
 import { LIMITS } from './types.ts';
 import { checkPlan, hasErrors } from './check.ts';
 import { allIds, setHome, type Edit } from './edit.ts';
-import { edgesOf, runsAlongX } from './outline.ts';
+import { edgesOf } from './outline.ts';
 import { pushSideWith, pushWall } from './push.ts';
 import { freeId } from './read.ts';
 import { isTyped, moveSides, sidesOfWall, untrueSizes, type RoomSide } from './sides.ts';

@@ -280,7 +280,6 @@ export function createHomeStore(first: HomeFile, open: Partial<OpenHome> = {}) {
     };
   });
 }
-export type HomeStore = ReturnType<typeof createHomeStore>;
 
 /** A new piece from the catalogue, before it has a place. */
 export const freshItem = (catalogId: string): FurnitureItem | null => {

@@ -6,7 +6,7 @@ import { clashes, placeItem } from '../design/place.ts';
 import { standOf } from '../furniture/catalog.ts';
 import { addDoor, addRoom, addWindow, moveFixture, moveOpening, moveRoom, moveWall, rectCorners, type Edit } from '../plan/edit.ts';
 import { pickPlan, snapMove, snapRect, snapWall, wallSpot, type Picked } from '../plan/snap.ts';
-import type { Plan, Point, Rect } from '../plan/types.ts';
+import type { Point } from '../plan/types.ts';
 import { isLamp, type Hit, type Studio } from '../scene/studio.ts';
 import { app, home, lines, say, set, words } from './state.ts';
 

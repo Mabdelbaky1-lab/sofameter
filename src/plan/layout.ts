@@ -146,11 +146,6 @@ export function stepAt(lines: number[], value: number): number {
   return lo;
 }
 
-export function cellAt(layout: Layout, x: number, y: number): number {
-  const i = stepAt(layout.xs, x), j = stepAt(layout.ys, y);
-  return i < 0 || j < 0 ? NOTHING : layout.cells[j * layout.nx + i];
-}
-
 /** Finds the wall under an opening, and what lies on both sides of it. */
 export function seatOpening(layout: Layout, from: Point, to: Point): Seat | SeatProblem {
   const alongY = from[0] === to[0], alongX = from[1] === to[1];
