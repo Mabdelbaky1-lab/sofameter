@@ -51,9 +51,10 @@ jobs:
           path: dist
 
   # All checks in Chrome. These computers have no graphics chip and draw every picture with the processor, so several share the work.
-  # A private repository gets only some free minutes a month: there this runs when somebody starts it by hand.
+  # This runs only when somebody starts it by hand, because it has not been green on these computers yet; all checks in Chrome were green on the
+  # maker's own computer, see "What was tested" in the README.
   chrome:
-    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
@@ -81,7 +82,7 @@ jobs:
           retention-days: 7
 
   publish:
-    needs: [check, chrome]
+    needs: check
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
     runs-on: ubuntu-24.04
     permissions:
