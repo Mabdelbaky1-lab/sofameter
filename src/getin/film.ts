@@ -43,7 +43,7 @@ export function showWay(stage: FilmStage, design: Design, question: GetInQuestio
   ];
   if (!first) {
     const space = freeFloor(floor);
-    undo.push(stage.cut(LOW), stage.add(space.mesh), space.free);
+    undo.push(stage.cut(LOW, fromBehind(floor)), stage.add(space.mesh), space.free);
   }
   stage.setOutlines(outlinesOf(made, item, way.jumps));
   const film = run(way, step => stage.each(step), {
@@ -92,8 +92,8 @@ function thinner(shape: THREE.Object3D): { to(share: number): void; free(): void
 }
 
 /** What was counted on, for as long as the card is open: the doors as they stood then, and walls so low that they hide no doorway. */
-export function showCounted(stage: FilmStage, assumptions: readonly Assumption[]): () => void {
-  const { open, off } = doorsFor(assumptions), undo = [stage.cut(LOW), stage.open(open, off)];
+export function showCounted(stage: FilmStage, { assumptions, problem: { floor } }: Omit<Made, 'answer'>): () => void {
+  const { open, off } = doorsFor(assumptions), undo = [stage.cut(LOW, fromBehind(floor)), stage.open(open, off)];
   return () => undo.forEach(back => back());
 }
 
@@ -105,6 +105,14 @@ export function showAnswer(stage: FilmStage, made: Made, item: FurnitureItem | u
     stage.setOutlines([]);
     undo();
   };
+}
+
+/** Does the way begin behind the home? Its walls in the north and in the west would hide what happens in front of the door there. */
+function fromBehind(floor: readonly FloorPart[]): boolean {
+  const outside = floor.filter(({ name }) => name === 'outside').map(({ rect }) => rect);
+  return floor.some(({ name, rect: [x0, y0, x1, y1] }) => name?.startsWith('door:') && outside.some(([left, top, right, bottom]) => (
+    (Math.abs(bottom - y0) < 1 && left < x1 && right > x0) || (Math.abs(right - x0) < 1 && top < y1 && bottom > y0)
+  )));
 }
 
 /** Which doors stand open and which have no leaf, exactly as it was counted. All others are shut. */

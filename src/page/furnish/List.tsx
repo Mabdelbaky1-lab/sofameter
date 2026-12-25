@@ -17,7 +17,9 @@ export { piecesFor } from './pieces.ts';
 
 /** `opened`: with a button, so it can be closed again. On a computer the list is always there, and it has nothing to do while a piece moves. */
 export const List = memo(function List({ small, opened }: { small: boolean; opened: boolean }) {
-  const say = useSay(), lang = useLang(), plan = useHome(s => s.plan), room = useHome(roomForNew), wanted = useDesk(d => d.shelf);
+  const say = useSay(), lang = useLang(), plan = useHome(s => s.plan), wanted = useDesk(d => d.shelf);
+  // the room depends on the chosen part of the list as well: a function that is always the same one is only asked again when the home changes
+  const room = useHome(() => roomForNew());
   const [text, setText] = useState(''), [choosing, setChoosing] = useState(false), heading = useRef<HTMLHeadingElement>(null);
   const shelves = useMemo(() => shelvesOf(plan, lang), [plan, lang]), shelf = shelves.find(s => s.key === wanted) ?? shelves.find(s => s.room === room) ?? shelves[0];
   const kept = usePage(s => s.settings.favourites.items), favourites = wanted === FAVOURITES, found = text.trim() ? findThings(text, lang) : null;

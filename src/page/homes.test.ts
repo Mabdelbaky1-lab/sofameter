@@ -25,6 +25,7 @@ test('a file that cannot be opened says what to do, and the open home stays', as
   await openFile(file(text.replace('"kitchen"', '"cinema"'))); assert.equal(said()?.key, 'error.file'); assert.ok(said()?.lines?.length, 'a plan with a mistake says where it is');
   await openFile({ size: 61e6 } as File); assert.equal(said()?.key, 'error.file'); assert.match(said()?.lines?.[0] ?? '', /too big/);
   assert.equal(home.getState().open, open);
+  await openFile(file(text)); assert.equal(said(), null, 'after the right file the old message is gone');
 });
 
 test('what a file brings along and the page does not know is named', async () => {

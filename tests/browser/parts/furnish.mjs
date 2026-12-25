@@ -261,6 +261,16 @@ export default async function ({ part, open, screens, DEVICES }) {
     }
   });
 
+  await part('furnish-seats', 'seats along the walls go to the room that was chosen in the list, also when nobody has touched that room', async () => {
+    const two = { rooms: [{ id: 'salon', use: 'living', corners: box(0, 0, 500, 400) }, { id: 'guests', use: 'guest', corners: box(0, 415, 500, 815) }], doors: [swing('front', [360, 815], [450, 815], 'north')] };
+    for (const [lang, device] of [['en', 'desktop'], ['ar', 'phone']]) {
+      const page = await furnish(fileOf(two), lang, device), { t } = page;
+      await page.otherRoom(roomName(two, 'guests', lang)); await page.tapOn('.thing', t('item.majlis'));
+      assert.equal(await page.run(() => window.planner.page.getState().majlisRoom), 'guests', `${lang}, ${device}`);
+      await page.done();
+    }
+  });
+
   // --- moving --------------------------------------------------------------------------------------------------------------
 
   await part('furnish-search', 'people find a piece with the word that they use for it, also when it is misspelled, and in either language', async () => {

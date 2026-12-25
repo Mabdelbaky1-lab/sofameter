@@ -663,7 +663,10 @@ export class Studio implements PageStudio, FilmStage {
   hide(items: readonly string[]): () => void { return this.unseen.add(items); }
   pale(items: readonly string[]): () => void { return this.thin.add(items); }
   open(doors: readonly string[], off: readonly string[] = []): () => void { return this.stands.add({ open: doors, off }); }
-  cut(height: number): () => void { return this.cuts.add({ near: height / 100, inner: height / 100, hiding: height / 100 }); }
+  cut(height: number, behind = false): () => void {
+    const low = height / 100;
+    return this.cuts.add(behind ? low : { near: low, inner: low, hiding: low });
+  }
 
   each(step: (seconds: number) => void): () => void {
     this.steps.add(step); this.invalidate();

@@ -74,8 +74,8 @@ export interface FilmStage extends Pick<PageStudio, 'camera' | 'moveCamera' | 'c
   pale(items: readonly string[]): () => void;
   /** These doors stand open at a right angle, those in `off` have no leaf, and every other door is shut. */
   open(doors: readonly string[], off?: readonly string[]): () => void;
-  /** All walls only so high, but for the outer ones behind the home: they never hide the way. */
-  cut(height: number): () => void;
+  /** All walls only so high. The outer ones behind the home hide nothing inside, so they stay, unless the way comes from `behind` them. */
+  cut(height: number, behind?: boolean): () => void;
   hide(items: readonly string[]): () => void;
   /** Called before every picture with the seconds since the last one, as long as it is needed. */
   each(step: (seconds: number) => void): () => void;

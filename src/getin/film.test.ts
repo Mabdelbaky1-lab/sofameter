@@ -7,6 +7,7 @@ import { fromPlan, type Carry } from '../fit/from-plan.ts';
 import { solve } from '../fit/solve.ts';
 import type { Position } from '../fit/types.ts';
 import { standOf } from '../furniture/catalog.ts';
+import { door, twoRooms } from '../plan/testing.ts';
 import type { Stand } from '../plan/settle.ts';
 import type { FilmStage, Outline } from '../scene/page.ts';
 import visitorsHome from '../../tests/homes/my-new-home.home.json' with { type: 'json' };
@@ -37,7 +38,7 @@ function fakeStage() {
       return new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d).translate(...middle[standOf(item)])));
     },
     add: thing => { things.add(thing); return () => { things.delete(thing); }; },
-    pale: items => during('pale', items), hide: items => during('hidden', items), open: (doors, off) => during('doors', { open: doors, off }), cut: height => during('cut', height),
+    pale: items => during('pale', items), hide: items => during('hidden', items), open: (doors, off) => during('doors', { open: doors, off }), cut: (height, behind = false) => during('cut', behind ? { all: height } : height),
     each(step) {
       assert.equal(this, stage, 'the real stage is an object that knows itself');
       steps.add(step);
@@ -188,12 +189,26 @@ test('at the end everything in the picture is as it was', () => {
 });
 
 test('while the card is open the doors stand as they were counted, and no wall hides an outline in a doorway', () => {
-  const { stage, now } = fakeStage(), back = showCounted(stage, made(228, 95, 83).assumptions);
+  const { stage, now } = fakeStage(), back = showCounted(stage, made(228, 95, 83));
   assert.deepEqual(now, { cut: 34, doors: { open: ['d5', 'd1', 'd3', 'd4'], off: [] } });
   back();
   assert.deepEqual(now, {});
-  showCounted(stage, made(280, 100, 80, { doors: { d5: { clearWidth: 91, leafOff: true } } }).assumptions);
+  showCounted(stage, made(280, 100, 80, { doors: { d5: { clearWidth: 91, leafOff: true } } }));
   assert.deepEqual(now.doors, { open: ['d1', 'd3', 'd4'], off: ['d5'] });
+});
+
+test('a way that begins behind the home is not hidden by the high walls there, on any other side they stay', () => {
+  const home = twoRooms(), piece = { length: 200, depth: 90, height: 80 };
+  const north = door('d', [500, 0], [600, 0], { opens: 'south' }), west = door('d', [0, 50], [0, 150], { opens: 'east' }), east = door('d', [700, 150], [700, 50], { opens: 'west' });
+  for (const [side, front, cut] of [['north', north, { all: 34 }], ['west', west, { all: 34 }], ['south', home.doors[1], 34], ['east', east, 34]] as const) {
+    const asked = fromPlan({ ...home, doors: [home.doors[0], front] }, { frontDoor: front.id, room: 'left', piece });
+    assert.ok('problem' in asked, side);
+    const { stage, now } = fakeStage(), by = { ...asked, answer: solve(asked.problem) }, back = showCounted(stage, by);
+    assert.deepEqual(now.cut, cut, side);
+    back();
+    showWay(stage, design, question(200, 90, 80, null), by, wayOf(by.answer, by.problem.piece)!, { second: () => undefined, end: () => undefined });
+    assert.deepEqual(now.cut, cut, `the film: ${side}`);
+  }
 });
 
 test('the answer in the picture: where the piece goes and where it stands, but it is gone where it gets stuck', () => {

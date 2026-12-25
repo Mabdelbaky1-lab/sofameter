@@ -1,7 +1,6 @@
 // What the card needs from the browser: the focus, and the answer in the picture.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { FurnitureItem } from '../design/types.ts';
-import type { Assumption } from '../fit/from-plan.ts';
 import type { NarrowPlace } from '../fit/solve.ts';
 import type { Home } from '../plan/home.ts';
 import type { FilmStage } from '../scene/page.ts';
@@ -81,7 +80,7 @@ export function useFocusKept(answer: RefObject<HTMLElement>): { onFocus(): void;
 interface Shown {
   stage: FilmStage | null;
   /** What is counted on. It is known at once, the answer comes a little later. */
-  assumptions: readonly Assumption[] | undefined;
+  counted: Omit<Made, 'answer'> | null;
   made: Made | null;
   item: FurnitureItem | undefined;
   home: Home;
@@ -92,8 +91,8 @@ interface Shown {
 }
 
 /** The answer in the picture, except while the film runs, and once for every way a view of all of it. Gives back how to look at one place. */
-export function usePicture({ stage, assumptions, made, item, home, way, filming, calm }: Shown): (place: NarrowPlace) => void {
-  useEffect(() => (stage && assumptions && !filming ? showCounted(stage, assumptions) : undefined), [stage, assumptions, filming]);
+export function usePicture({ stage, counted, made, item, home, way, filming, calm }: Shown): (place: NarrowPlace) => void {
+  useEffect(() => (stage && counted && !filming ? showCounted(stage, counted) : undefined), [stage, counted, filming]);
   useEffect(() => (stage && made && !filming ? showAnswer(stage, made, item, calm) : undefined), [stage, made, filming, item, calm]);
   const seen = useRef('');
   useEffect(() => {

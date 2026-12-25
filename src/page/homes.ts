@@ -48,6 +48,8 @@ export async function openFile(file: File): Promise<void> {
   const tooBig: Issue = { code: 'too-big', level: 'error', ids: [], data: { size: Math.round(file.size / 1e6), max: FILE_MOST / 1e6 } };
   const { file: read, issues, plan } = file.size > FILE_MOST ? { file: null, issues: [tooBig], plan: null } : readHome(await file.text());
   if (!read) { await notOpened(issues, plan); return; }
+  // whoever has chosen a wrong file before is told so no longer
+  if (page.getState().message?.tone === 'wrong') tell(null);
   await show(read, issues);
   // an opened file is kept on this device from the start
   home.setState({ revision: 1 });

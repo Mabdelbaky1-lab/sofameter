@@ -87,12 +87,13 @@
 .counted li { margin-top: 8px; color: var(--ink-soft); font-size: 15px; line-height: 1.45; }
 [lang="ar"] .counted li { line-height: 1.65; }
 
-/* the player. Time runs to the right in every language */
+/* the player. Time runs to the right in every language. Without a time line it is only as wide as its button */
 body:has(.player) .modes { display: none; }
 .player {
   position: fixed; bottom: var(--edge); left: 50%; display: flex; align-items: center; gap: 12px; width: 640px; max-width: calc(100vw - 2 * var(--edge));
   padding: 8px; transform: translateX(-50%); border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: var(--shade);
 }
+.player:not(:has(.track)) { width: auto; }
 .player .ib { width: 44px; height: 44px; }
 .player .btn.small { min-height: 44px; white-space: normal; }
 .player .big { width: 48px; height: 48px; background: var(--fill); color: var(--on-fill); }

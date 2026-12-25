@@ -54,7 +54,7 @@ function Asked({ question, plan, home, design, lang, stage, calm, onEdit, onSize
 
   const shown = useMemo<Made | null>(() => made && answer && { ...made, answer }, [made, answer]), way = useMemo(() => shown && wayOf(shown.answer, shown.problem.piece), [shown]);
   const over = useMemo(() => shown && ceilingThatCounts(shown.problem, shown.answer), [shown]);
-  const show = usePicture({ stage, assumptions: made?.assumptions, made: shown, item, home, way: `${door} ${room}`, filming, calm }), paper = usePaper(stage);
+  const show = usePicture({ stage, counted: made, made: shown, item, home, way: `${door} ${room}`, filming, calm }), paper = usePaper(stage);
   useEffect(() => setFilming(false), [asked]);
 
   // that furniture on the way is moved aside stands in way.box already
