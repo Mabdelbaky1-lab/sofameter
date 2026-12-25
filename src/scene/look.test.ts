@@ -9,6 +9,13 @@ test('a design whose light nobody has touched looks exactly like the numbers her
   for (const time of times) for (const place of places) assert.deepEqual(lightAt({ ...LIGHTING[time] }, place), LIGHT[time][place]);
 });
 
+test('the sun of the model stands where the design says, so nobody reads "south-west" while the light comes from the east', () => {
+  for (const time of times) for (const [compass, fromSouth] of [[180, 0], [90, 90], [270, -90], [0, 180]]) {
+    const { from, height } = lightAt({ ...LIGHTING[time], sunFrom: compass, sunElevation: 20 }, 'model');
+    assert.deepEqual([from, height], [fromSouth, 20], `${time}, ${compass}`);
+  }
+});
+
 test('every light setting of a design counts, at every time of day', () => {
   for (const time of times) for (const place of places) {
     const usual = LIGHTING[time], look = LIGHT[time][place], where = `${time} ${place}`;

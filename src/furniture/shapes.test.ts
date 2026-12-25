@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Box3, type BufferGeometry } from 'three';
+import { Box3, Vector3, type BufferGeometry } from 'three';
 import type { Vec3 } from '../design/types.ts';
 import { materialsById } from '../materials/library.ts';
+import { openSample, SAMPLES } from '../samples/index.ts';
 import { CATALOG, catalogById, partsOf } from './catalog.ts';
 import { SOFT, softShape } from './shapes.ts';
 
@@ -58,6 +59,25 @@ test('the shapes are sound: no gaps in the numbers, the same ones every time, an
     home += corners / 3;
   }
   assert.ok(home < 130000, `all pieces together: ${Math.round(home)} triangles`);
+});
+
+test('no leaf grows through its pot: it goes over the rim or stays inside', () => {
+  const there = SAMPLES.flatMap(({ id }) => openSample(id).designs.flatMap(d => d.furniture));
+  for (const id of ['plant', 'plant-small']) for (const size of [...sizes(id), ...there.filter(f => f.catalogId === id).map(f => f.size)]) {
+    const parts = softShape(id, size)!, pot = parts.find(p => p.part === 'pot')!.geometry, middle = boxOf([pot]).getCenter(new Vector3()), rim = pot.boundingBox!.max.y;
+    const corners = (g: BufferGeometry): Vector3[] => { const at = g.getAttribute('position'); return Array.from({ length: at.count }, (_, i) => new Vector3().fromBufferAttribute(at, i)); };
+    const away = ({ x, z }: Vector3): number => Math.hypot(x - middle.x, z - middle.z), ring = corners(pot).filter(c => c.y > rim - 1e-6).map(away), opening = Math.min(...ring), outside = Math.max(...ring);
+    for (const { geometry } of parts.filter(p => p.part === 'leaves')) {
+      const leaf = corners(geometry.toNonIndexed());
+      leaf.forEach((from, i) => {
+        const to = leaf[i % 3 === 2 ? i - 2 : i + 1]!;
+        for (let step = 0; step < 20; step++) {
+          const at = from.clone().lerp(to, step / 20);
+          assert.ok(at.y > rim - 0.001 || away(at) < opening + 0.001 || away(at) > outside - 0.001, `${id} ${size.map(v => Math.round(v * 100)).join(' × ')}: a leaf in the wall of the pot, ${((rim - at.y) * 100).toFixed(1)} cm below the rim`);
+        }
+      });
+    }
+  }
 });
 
 test('two pictures side by side do not show the same', () => {

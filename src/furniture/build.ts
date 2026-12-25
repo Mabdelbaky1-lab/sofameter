@@ -15,20 +15,25 @@ type Part = Omit<ShapePart, 'glow' | 'above'> & { glow?: string };
 interface Shape { parts: Part[]; users: number }
 
 const shapes = new Map<string, Shape>();
-/** Two pictures on one wall do not show the same: which one it is depends on the name of the piece. */
-const variantOf = ({ id, catalogId }: Pick<FurnitureItem, 'id' | 'catalogId'>): number => (catalogId === 'art-frame' ? [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 2 : 0);
-const shapeKey = (item: FurnitureItem): string => [item.catalogId, ...item.size, variantOf(item)].join('|');
+/** Two pictures on one wall do not show the same: the two motifs take turns, in the order in which the home names its pictures. This order
+ *  is the same in every file and link, so a home looks the same every time it is opened. */
+export function motifOf({ id, catalogId }: Pick<FurnitureItem, 'id' | 'catalogId'>, furniture: readonly FurnitureItem[]): number {
+  if (catalogId !== 'art-frame') return 0;
+  const frames = furniture.filter(f => f.catalogId === catalogId), place = frames.findIndex(f => f.id === id);
+  return (place < 0 ? frames.length : place) % 2;
+}
+const shapeKey = (item: FurnitureItem, motif: number): string => [item.catalogId, ...item.size, motif].join('|');
 
-function buildParts(def: CatalogItem, item: FurnitureItem): Part[] {
-  const plain = def.build(item.size), soft = softShape(def.id, item.size, variantOf(item)), light = plain.find(p => p.glow)?.glow;
+function buildParts(def: CatalogItem, item: FurnitureItem, motif: number): Part[] {
+  const plain = def.build(item.size), soft = softShape(def.id, item.size, motif), light = plain.find(p => p.glow)?.glow;
   if (soft) return soft.map(({ glow, above: _, ...part }) => ({ ...part, ...(glow ? { glow: light } : {}) }));
   const groups = new Map<string, Prim[]>();
   for (const p of plain) { const k = `${p.part}|${p.mat}|${p.glow ?? ''}`; groups.set(k, [...(groups.get(k) ?? []), p]); }
   return [...groups.values()].map(list => ({ part: list[0].part, mat: list[0].mat, glow: list[0].glow, geometry: bodies(list) }));
 }
 
-function takeShape(def: CatalogItem, item: FurnitureItem): Shape {
-  const key = shapeKey(item), shape = shapes.get(key) ?? { parts: buildParts(def, item), users: 0 };
+function takeShape(def: CatalogItem, item: FurnitureItem, motif: number): Shape {
+  const key = shapeKey(item, motif), shape = shapes.get(key) ?? { parts: buildParts(def, item, motif), users: 0 };
   shapes.set(key, shape);
   shape.users++;
   return shape;
@@ -43,12 +48,14 @@ export interface BuiltFurniture {
   materials: string[];
   /** Is it a lamp that is switched on? */
   lit: boolean;
+  /** Which of the two motifs a picture shows. */
+  motif: number;
   dispose: () => void;
 }
 
-export function buildFurniture(item: FurnitureItem, materials: MaterialStore, lit = false): BuiltFurniture {
+export function buildFurniture(item: FurnitureItem, materials: MaterialStore, { lit = false, motif = 0 } = {}): BuiltFurniture {
   const def = catalogById.get(item.catalogId) ?? catalogById.get('own-model')!;
-  const shape = takeShape(def, item), group = new THREE.Group(), keys: string[] = [];
+  const shape = takeShape(def, item, motif), group = new THREE.Group(), keys: string[] = [];
   const meshes = shape.parts.map(p => {
     const paint = (p.own ? undefined : item.materials?.[p.part]) ?? (p.color ? { materialId: p.mat, color: p.color } : undefined);
     const { key, material } = materials.get(paint, p.mat, { slab: true, ...(lit && p.glow ? { glow: { color: p.glow, strength: def.light?.glow ?? 2.3 } } : {}) });
@@ -62,13 +69,13 @@ export function buildFurniture(item: FurnitureItem, materials: MaterialStore, li
   place(group, item);
   let gone = false;
   return {
-    group, item, def, meshes, materials: keys, lit,
+    group, item, def, meshes, materials: keys, lit, motif,
     dispose: () => {
       group.removeFromParent();
       if (gone || --shape.users > 0) { gone = true; return; }
       gone = true;
       shape.parts.forEach(p => p.geometry.dispose());
-      shapes.delete(shapeKey(item));
+      shapes.delete(shapeKey(item, motif));
     },
   };
 }

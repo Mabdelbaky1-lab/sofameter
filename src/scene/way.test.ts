@@ -77,6 +77,18 @@ test('1,000 ways in the four homes touch nothing and end where they should; wher
   assert.ok(ways > 500 && sideways > 0, `${ways} ways, ${sideways} of them sideways`);
 });
 
+test('with the arrow keys alone, and never sideways, everybody gets from the front door into every room, onto the balcony and into the yard', () => {
+  for (const { id, home, solid } of homes) {
+    const floor = floorOf(home, solid, RADIUS - 0.02), far = reachable(floor, home.start.position);
+    for (const room of home.rooms) {
+      let all = 0, reached = 0;
+      for (const [x0, z0, x1, z1] of room.rects) for (let x = x0 + STEP / 2; x < x1; x += STEP) for (let z = z0 + STEP / 2; z < z1; z += STEP) if (floor.open[floor.cell([x, z])]) { all++; if (far([x, z]) < Infinity) reached++; }
+      // a corner behind a desk or a bed may stay out of reach
+      assert.ok(reached > all * 0.85, `${id}: he gets to ${Math.round((reached / all) * 100)} % of the free floor of ${room.id}`);
+    }
+  }
+});
+
 test('whoever points at a wall or at a piece is brought to the nearest place that he can reach, in the same room', () => {
   for (const { id, home, solid, free } of homes) {
     const ground = new Ground(home, solid, RADIUS), from = places(home, free, 1, dice(3))[0];

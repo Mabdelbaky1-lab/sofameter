@@ -26,21 +26,32 @@ export async function showFirst(page, name, time) {
   }, { first: openSample(SAMPLES[0].id), insets: FIRST[name].insets, time });
 }
 
-/** Runs in the page: how far the live picture and the still one are apart, in percent, on average over the free part of the window. The
- *  second number is the same with the still picture two pixels aside. */
+/** Runs in the page: how far the live picture and the still one are apart, in percent, over the free part of the window: on average, and
+ *  in the square of 20 pixels where they differ most. The third number is the average with the still picture two pixels aside. */
 async function compare(address, { width, height, insets: { left, top, right, bottom } }) {
   const { studio } = window.planner.view, still = new Image(); still.src = address; await still.decode();
+  const wide = width - left - right, high = height - top - bottom, SQUARE = 20;
   const read = (image, aside = 0) => {
     const paper = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
     paper.imageSmoothingQuality = 'high'; paper.drawImage(image, aside, 0, width, height);
-    return paper.getImageData(left, top, width - left - right, height - top - bottom).data;
+    return paper.getImageData(left, top, wide, high).data;
   };
   let live;
   // the canvas can be read only right after it was drawn; the last picture is the one at rest
   const stop = studio.onDrawn(() => { live = read(studio.canvas); });
   studio.wake(); await studio.settled(); stop();
-  const apart = other => { let sum = 0; for (let i = 0; i < live.length; i++) if (i % 4 < 3) sum += Math.abs(live[i] - other[i]); return (sum / (live.length * 0.75) / 255) * 100; };
-  return { apart: apart(read(still)), aside: apart(read(still, 2)) };
+  const other = read(still), percent = (sum, pixels) => (sum / (3 * pixels) / 255) * 100;
+  const between = (one, two, x0, y0, w, h) => {
+    let sum = 0;
+    for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) for (let c = 0; c < 3; c++) { const i = 4 * (y * wide + x) + c; sum += Math.abs(one[i] - two[i]); }
+    return percent(sum, w * h);
+  };
+  let worst = { apart: 0 };
+  for (let y = 0; y + SQUARE <= high; y += SQUARE) for (let x = 0; x + SQUARE <= wide; x += SQUARE) {
+    const apart = between(live, other, x, y, SQUARE, SQUARE);
+    if (apart > worst.apart) worst = { apart, at: [left + x, top + y] };
+  }
+  return { apart: between(live, other, 0, 0, wide, high), worst, aside: between(live, read(still, 2), 0, 0, wide, high) };
 }
 
 const DESK = { width: 1440, height: 900, scale: 2 }, PHONE = { width: 390, height: 844, scale: 2, phone: true };
@@ -94,10 +105,11 @@ export default async ({ part, open, root, pictures }) => {
       await showFirst(page, name, time);
       // without a graphics chip, as at GitHub, the picture is drawn in another way
       if ((await page.run(() => window.planner.view.studio.measure(800))).fps < 45) return 'not compared, because there is no graphics chip here';
-      const still = await readFile(join(root, `src/scene/stills/${name}-${time}.webp`), 'base64'), { apart, aside } = await page.run(compare, `data:image/webp;base64,${still}`, FIRST[name]);
+      const still = await readFile(join(root, `src/scene/stills/${name}-${time}.webp`), 'base64'), { apart, worst, aside } = await page.run(compare, `data:image/webp;base64,${still}`, FIRST[name]);
       assert.ok(apart < 3, `${name}, ${time}: ${apart.toFixed(2)} % apart`);
+      assert.ok(worst.apart < 12, `${name}, ${time}: ${worst.apart.toFixed(0)} % apart at ${worst.at.join(', ')}`);
       assert.ok(aside > apart + 0.5, `two pixels aside must be seen: ${aside.toFixed(2)} instead of ${apart.toFixed(2)} %`);
-      seen.push(`${name} ${time} ${apart.toFixed(2)} %`);
+      seen.push(`${name} ${time} ${apart.toFixed(2)} % (at most ${worst.apart.toFixed(1)} %)`);
       await page.done();
     }
     return seen.join(', ');

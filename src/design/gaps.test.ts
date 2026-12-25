@@ -31,7 +31,7 @@ test('picture 10: the sofa of the small courtyard home', () => {
   assert.deepEqual(shownGaps(alone, null).map(g => g.side), ['north', 'south'], 'at the two ends of the sofa');
   // with everything else in the room the lamp and the small table come first
   const gaps = gapsOf(sofa, furniture, home), idOf = (catalogId: string) => furniture.find(f => f.catalogId === catalogId)!.id;
-  assert.deepEqual([at(gaps, 'north').cm, at(gaps, 'north').at], [30, { kind: 'item', id: idOf('floor-lamp') }]);
+  assert.deepEqual([at(gaps, 'north').cm, at(gaps, 'north').at], [61, { kind: 'item', id: idOf('floor-lamp') }]);
   assert.deepEqual([at(gaps, 'south').cm, at(gaps, 'south').at], [12, { kind: 'item', id: idOf('side-table') }]);
   assert.deepEqual([at(gaps, 'south').from, at(gaps, 'south').to], [[505, 334], [505, 346]], 'the tape lies where the two meet');
 });

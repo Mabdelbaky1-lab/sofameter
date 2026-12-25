@@ -58,7 +58,7 @@ function blades(add: Add, stuff: Stuff, n: number, [w, h, d]: Size, throws: () =
   for (let i = 0; i < n; i++) {
     const at = from(), steep = up[0] + throws() * (up[1] - up[0]), [s, c] = [Math.sin(steep), Math.cos(steep)];
     const room = (a: number): number => Math.min((w / 2 - Math.sign(Math.sin(a)) * at[0]) / Math.abs(Math.sin(a)), (d / 2 - Math.sign(Math.cos(a)) * at[2]) / Math.abs(Math.cos(a)));
-    const to = throws() * Math.PI, turn = room(to) < room(to + Math.PI) ? to + Math.PI : to;
+    const to = throws() * 2 * Math.PI, turn = room(to) < room(to + Math.PI) ? to + Math.PI : to;
     // the tip hangs, so the highest point may lie before it
     const highest = Math.min(1, s / c / (2 * bend)), high = highest * s - bend * highest ** 2 * c;
     add(stuff, leaf(Math.min(room(turn) / (c + bend * s), (h - at[1]) / high) * (0.7 + throws() * 0.3), width, bend, 4), ...at, [-steep, turn, 0]);
@@ -402,7 +402,7 @@ const picture: Build = ([w, h, d], add, variant) => {
   add(wooden('frame'), block(w, h, d - 0.006), 0, h / 2, (d - 0.006) / 2);
   for (const x of SIDES) { add(wooden('frame'), block(0.02, h, d), x * (w / 2 - 0.01), h / 2, d / 2); add(wooden('frame'), block(w, 0.02, d), 0, h / 2 + x * (h / 2 - 0.01), d / 2); }
   add(china('border', '#f1e9da'), block(sw, sh, 0.002), 0, h / 2, z - 0.001);
-  if (variant % 2) {
+  if (variant === 0) {
     // a red sun over two hills
     add(paint('#9e3328'), new THREE.CircleGeometry(sw * 0.17, 40), sw * 0.12, h / 2 + sh * 0.16, z + 0.001);
     add(paint('#c79a63'), hill(sw, -sh / 2, -sh * 0.12, sh * 0.02, -sh * 0.06, z + 0.0015), 0, h / 2, 0);
@@ -431,27 +431,28 @@ const bush: Build = ([w, h], add) => {
     }
   }
 };
-/** A young palm in a large pot of clay. */
+/** A young palm in a pot of clay: the outer fronds bend down to all sides, the inner ones still stand. */
 const palm: Build = ([w, h], add) => {
-  const throws = dice(6), r = Math.min(0.345, w * 0.36), k = r / 0.345, rim = 0.44 * k, top = h * 0.55, fronds = 17;
-  add({ part: 'pot', mat: 'ceramic-plain', color: CLAY }, turnedBody([[0, 0], [0.26 * k, 0], [0.33 * k, 0.4 * k], [r, rim], [0.3 * k, rim], [0.29 * k, 0.38 * k], [0, 0.38 * k]], 44));
-  add(earth, rod(0.29 * k, 0.29 * k, 0.02, 32), 0, 0.39 * k, 0);
+  const throws = dice(6), r = w * 0.29, k = r / 0.345, rim = Math.min(0.5 * k, h * 0.24), top = h * 0.56, crown = h - top, fronds = 26;
+  add({ part: 'pot', mat: 'ceramic-plain', color: CLAY }, turnedBody([[0, 0], [0.26 * k, 0], [0.33 * k, rim * 0.9], [r, rim], [0.3 * k, rim], [0.29 * k, rim * 0.86], [0, rim * 0.86]], 44));
+  add(earth, rod(0.29 * k, 0.29 * k, 0.02, 32), 0, rim * 0.87, 0);
   for (let i = 0; i < 9; i++) { const t = i / 8; add({ ...bark, color: i % 2 ? '#7c5e41' : '#6a4e34' }, rod(0.085 - 0.014 * t, 0.066 - 0.012 * t, (top - rim) / 8, 12), 0, rim + (top - rim) * t, 0, [0, i * 0.7, 0]); }
   for (let i = 0; i < fronds; i++) {
-    const up = 0.35 + 0.95 * (i / fronds) + throws() * 0.12, long = (w / 2) * (1.02 + throws() * 0.16), green = GREENS[i % 3]!, around: Vec3 = [0, i * 2.399, 0];
-    const at = (t: number): Vec3 => [0, long * (Math.sin(up) * t - (0.35 + 0.55 * Math.cos(up)) * t * t * 0.95), long * (Math.cos(up) * 0.55 + 0.45) * t];
-    const frond = [pipe(Array.from({ length: 7 }, (_, n) => at(n / 6)), 0.006, 8)];
-    for (let n = 2; n <= 18; n++) {
-      const t = n / 18, p = at(t), q = at(Math.min(1, t + 0.02)), slope = Math.atan2(q[1] - p[1], q[2] - p[2]), blade = long * 0.36 * Math.sin(Math.PI * (0.16 + 0.78 * t));
-      for (const side of SIDES) frond.push(put(leaf(blade, 0.024, 0.18, 2), ...p, [-slope + 0.12, side * (0.95 - 0.35 * t), 0]));
+    const t = i / (fronds - 1), green = GREENS[i % 3]!, reach = (w / 2) * (1 - 0.35 * t) * (0.9 + throws() * 0.1), tip = crown * (1.15 * t - 0.62), bow = [reach * (0.62 - 0.3 * t), crown * (0.42 + 0.75 * t)] as const;
+    const at = (s: number): Vec3 => [0, 2 * s * (1 - s) * bow[1] + s * s * tip, 2 * s * (1 - s) * bow[0] + s * s * reach];
+    const frond = [pipe(Array.from({ length: 9 }, (_, n) => at(n / 8)), 0.006, 8)];
+    for (let n = 2; n <= 19; n++) {
+      const s = n / 20, p = at(s), q = at(s + 0.02), slope = Math.atan2(q[1] - p[1], q[2] - p[2]), blade = w * 0.26 * Math.sin(Math.PI * (0.16 + 0.76 * s));
+      for (const side of SIDES) frond.push(put(leaf(blade, 0.03, 0.18, 2), ...p, [-slope + 0.12, side * (1.05 - 0.45 * s), 0]));
     }
-    add(green, joined(frond), 0, top, 0, around);
+    add(green, joined(frond), 0, top, 0, [0, i * 2.399, 0]);
   }
 };
+/** A small pot under long leaves: some hang to all sides, others stand. They start just below the rim, steep enough to clear it. */
 const herbs: Build = (size, add) => {
-  const throws = dice(2), pot = size[1] * 0.52, r = Math.min(size[0], size[2]) * 0.37;
-  add({ part: 'pot', mat: 'paint-terracotta' }, turnedBody([[0, 0], [r * 0.74, 0], [r * 0.96, pot * 0.9], [r, pot], [r * 0.85, pot], [r * 0.81, pot * 0.85], [0, pot * 0.85]], 32));
-  for (const [mat, color] of [['leaf-green', '#76a058'], ['leaf-dark', '#5d8a47']] as const) blades(add, { part: 'leaves', mat, color }, 14, size, throws, () => [0, pot * 0.86, 0], 0.026, [0.45, 1.3], 0.6);
+  const throws = dice(2), pot = size[1] * 0.36, soil = pot * 0.95, r = Math.min(size[0], size[2]) * 0.27, wide = size[0] * 0.1;
+  add({ part: 'pot', mat: 'paint-terracotta' }, turnedBody([[0, 0], [r * 0.74, 0], [r * 0.96, pot * 0.9], [r, pot], [r * 0.86, pot], [r * 0.84, soil], [0, soil]], 32));
+  for (const [mat, color, up, bend] of [['leaf-green', '#76a058', [0.75, 1.05], 0.75], ['leaf-dark', '#5d8a47', [1.15, 1.5], 0.35]] as const) blades(add, { part: 'leaves', mat, color }, 14, size, throws, () => [0, soil, 0], wide, up, bend);
 };
 const planter: Build = (size, add) => {
   const [w, h, d] = size, throws = dice(22), box = Math.min(0.38, h * 0.55), at = (margin: number, up: number): Vec3 => [(throws() - 0.5) * (w - margin), box + up, (throws() - 0.5) * (d - margin)];

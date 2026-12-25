@@ -76,8 +76,8 @@ export interface Design {
 }
 
 export const LIGHTING: Record<TimeOfDay, Lighting> = {
-  day: { time: 'day', exposure: 1, sunFrom: 222, sunElevation: 46, sunIntensity: 2.8, skyIntensity: 0.9, lamps: false, lampLevel: 1 },
-  evening: { time: 'evening', exposure: 0.95, sunFrom: 262, sunElevation: 11, sunIntensity: 1.6, skyIntensity: 0.45, lamps: true, lampLevel: 1 },
+  day: { time: 'day', exposure: 1, sunFrom: 120, sunElevation: 44, sunIntensity: 2.8, skyIntensity: 0.9, lamps: false, lampLevel: 1 },
+  evening: { time: 'evening', exposure: 0.95, sunFrom: 250, sunElevation: 30, sunIntensity: 1.6, skyIntensity: 0.45, lamps: true, lampLevel: 1 },
   night: { time: 'night', exposure: 0.85, sunFrom: 130, sunElevation: 38, sunIntensity: 0.05, skyIntensity: 0.12, lamps: true, lampLevel: 1 },
 };
 

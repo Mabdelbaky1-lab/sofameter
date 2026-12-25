@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { LIGHTING, type Design, type FurnitureItem, type SurfaceAssignment, type Vec3 } from '../design/types.ts';
 import { usualMaterial } from '../design/styles.ts';
-import { buildFurniture, place, type BuiltFurniture, type FurnitureMeta } from '../furniture/build.ts';
+import { buildFurniture, motifOf, place, type BuiltFurniture, type FurnitureMeta } from '../furniture/build.ts';
 import { catalogById, standOf } from '../furniture/catalog.ts';
 import { loadModel, placeModel } from '../furniture/ownModel.ts';
 import { distanceTo, doorColliders, furnitureCollider, homeColliders, type Collider } from '../geometry/collision.ts';
@@ -423,7 +423,7 @@ export class Studio implements PageStudio, FilmStage {
     const { ghost } = this;
     if (ghost && (!item || ghost.piece.item.catalogId !== item.catalogId || ghost.piece.item.size !== item.size)) { ghost.solid(); ghost.piece.dispose(); this.ghost = null; }
     if (item && !this.ghost) {
-      const piece = buildFurniture(item, this.materials);
+      const piece = this.build(item);
       piece.meshes.forEach(m => { m.userData = {}; });
       this.ghost = { piece, solid: pale(piece.meshes, GHOST) };
       this.scene.add(piece.group);
@@ -647,7 +647,7 @@ export class Studio implements PageStudio, FilmStage {
   }
 
   piece(item: FurnitureItem): THREE.Object3D {
-    const built = buildFurniture(item, this.materials);
+    const built = this.build(item);
     if (item.modelId) this.ownModel(built, item);
     this.lent.set(built.group, built);
     return built.group;
@@ -671,12 +671,12 @@ export class Studio implements PageStudio, FilmStage {
   // --- inside ----------------------------------------------------------------------------------------------------
 
   /** The checks in tests/browser look for the light and the cameras under these names. */
-  private get sun(): THREE.DirectionalLight { return this.lights.sun; }
-  private get eye(): THREE.PerspectiveCamera { return this.view.eye; }
-  private get eyes(): THREE.PerspectiveCamera { return this.view.eyes; }
-  private get top(): THREE.OrthographicCamera { return this.view.top; }
-  private get orbit(): View['orbit'] { return this.view.orbit; }
-  private get pan(): View['pan'] { return this.view.pan; }
+  get sun(): THREE.DirectionalLight { return this.lights.sun; }
+  get eye(): THREE.PerspectiveCamera { return this.view.eye; }
+  get eyes(): THREE.PerspectiveCamera { return this.view.eyes; }
+  get top(): THREE.OrthographicCamera { return this.view.top; }
+  get orbit(): View['orbit'] { return this.view.orbit; }
+  get pan(): View['pan'] { return this.view.pan; }
   /** The person has asked the system for less movement. */
   private get calm(): boolean { return this.stillness.matches; }
   /** Seconds of a motion. Whoever asked for less motion sees none of it. */
@@ -1037,19 +1037,21 @@ export class Studio implements PageStudio, FilmStage {
     return keys;
   }
 
+  private build(item: FurnitureItem, lit = false): BuiltFurniture { return buildFurniture(item, this.materials, { lit, motif: motifOf(item, this.design?.furniture ?? []) }); }
+
   /** `shows`: what is new or turned is seen to grow or to turn. */
   private furnish(relight: boolean, shows: boolean): void {
     if (!this.design) return;
-    const lampsOn = this.design.lighting.lamps, wanted = new Set<string>();
-    for (const item of this.design.furniture) {
+    const { furniture, lighting: { lamps } } = this.design, wanted = new Set<string>();
+    for (const item of furniture) {
       wanted.add(item.id);
-      const old = this.pieces.get(item.id), lit = lampsOn && catalogById.get(item.catalogId)?.light !== undefined && (item.light?.on ?? true);
-      if (old && old.item === item && !(relight && old.lit !== lit)) continue;
-      if (old && old.lit === lit && old.item.size === item.size && old.item.materials === item.materials && old.item.catalogId === item.catalogId && old.item.modelId === item.modelId) {
+      const old = this.pieces.get(item.id), lit = lamps && catalogById.get(item.catalogId)?.light !== undefined && (item.light?.on ?? true), sameMotif = old?.motif === motifOf(item, furniture);
+      if (old && old.item === item && sameMotif && !(relight && old.lit !== lit)) continue;
+      if (old && old.lit === lit && sameMotif && old.item.size === item.size && old.item.materials === item.materials && old.item.catalogId === item.catalogId && old.item.modelId === item.modelId) {
         this.put(old, item, shows); continue;
       }
       if (old) { this.solid(old); old.dispose(); }
-      const piece = buildFurniture(item, this.materials, lit);
+      const piece = this.build(item, lit);
       this.pieces.set(item.id, piece);
       this.pieceGroup.add(piece.group);
       if (item.modelId) this.ownModel(piece, item);

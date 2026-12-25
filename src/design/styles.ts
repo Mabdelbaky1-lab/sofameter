@@ -19,7 +19,7 @@ const all = (materialId: string, color?: string): SurfaceAssignment => (color ? 
 export const STYLES: Style[] = [
   {
     id: 'light', names: { en: 'Light and simple', ar: 'فاتح وبسيط' }, ceiling: 'paint-white',
-    floors: { living: 'wood-oak', sleeping: 'wood-oak', kitchen: 'porcelain-greige', wet: 'terrazzo', outdoor: 'stone-travertine' },
+    floors: { living: 'wood-ash', sleeping: 'wood-ash', kitchen: 'ceramic-white', wet: 'ceramic-white', outdoor: 'stone-travertine' },
     walls: { living: all('paint-white'), sleeping: all('paint-white'), kitchen: all('paint-white'), wet: all('ceramic-white'), outdoor: all('paint-white') },
   },
   {
@@ -40,12 +40,14 @@ export const STYLES: Style[] = [
 ];
 
 const PLAIN: Record<Exclude<SurfaceType, 'wall' | 'floor'>, string> = {
-  ceiling: 'paint-white', skirting: 'paint-white', rail: 'paint-white', outside: 'paint-white', top: 'paint-charcoal', step: 'concrete',
-  frame: 'paint-white', leaf: 'oak', glass: 'glass-clear', fixture: 'ceramic-plain', counter: 'marble-carrara', cabinet: 'paint-white',
+  ceiling: 'paint-white', skirting: 'paint-white', rail: 'paint-white', outside: 'plaster-lime', top: 'paint-charcoal', step: 'concrete',
+  frame: 'paint-white', leaf: 'paint-white', glass: 'glass-clear', fixture: 'ceramic-plain', counter: 'marble-carrara', cabinet: 'paint-white',
 };
 
 /** The material a surface has as long as nobody paints it. */
 export function usualMaterial(home: Home, surface: Surface): string {
+  // everything with glass in it has slim dark frames, only doors on hinges have white ones
+  if (surface.type === 'frame' && home.doorsById.get(surface.owner!)?.kind !== 'swing') return 'metal-black';
   if (surface.type !== 'wall' && surface.type !== 'floor') return PLAIN[surface.type];
   const zone = zoneOf[(surface.room ? home.roomsById.get(surface.room)?.use : undefined) ?? 'other'];
   return surface.type === 'floor' ? STYLES[0].floors[zone] : STYLES[0].walls[zone].materialId;
