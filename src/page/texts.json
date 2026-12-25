@@ -2403,7 +2403,7 @@
  },
  "about.limit.way": {
   "en": "The answer to \"Will it get in?\" is a careful calculation, not a promise. A piece counts as a full box and is not tilted at a slant. Stairs, lift and landing, handles, skirting boards and radiators are not checked. Measure narrow places again.",
-  "ar": "الجواب عن سؤال «هل تدخل القطعة؟» حساب دقيق وليس وعدًا. تُحسب القطعة كصندوق كامل ولا تُمال بزاوية. ولا يشمل الحساب الدرج والمصعد والبسطة ولا المقابض والنعلات والدفايات. فقِس الأماكن الضيقة مرة أخرى.",
+  "ar": "الجواب عن سؤال «هل تدخل القطعة؟» حساب متحفّظ وليس وعدًا. تُحسب القطعة كصندوق كامل ولا تُمال بزاوية. ولا يشمل الحساب الدرج والمصعد والبسطة ولا المقابض والنعلات والدفايات. فقِس الأماكن الضيقة مرة أخرى.",
   "use": "About, one of the limits"
  },
  "about.limit.guess": {
