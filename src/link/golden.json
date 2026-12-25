@@ -1,0 +1,2545 @@
+[
+  {
+    "name": "courtyard",
+    "link": "#h1AFxycZXZQbNI8g3Y0KZirpKlWo1AWLYGzEchWdQnZmSVFDsGgcWSeegMsW8oZZjfEeH8Nc6zDrs13H5Tf3BSKj4gHIlMu3dLzCUFq57T1RhBk0JnOMERC9i5NTJcZrPT6E9pIK8MycP998SLCGdzXGAcYSKfZVOgbNrvwEeFEI70HM0LOP8HcBXLrKQC0TYBgPha3uKlZnacBlr9AQnuudKgwNuQOkwfvtoy5sjFfB6t7uutb8KMthVCPrLDZJmINHUPPg22T3y3KcNcJfKMRjDzaVOEWnBoyASaYpAumIuhG0UAkd0rEyO2YnwFCe5CwAPv3G109OLGsjuuwBA2WEcWb6T7cDzxQU7Vb9Fma0nFdPqgJgSoCcSEQuttpHr0LAE97AO7IeBkCzqNxkp7d2ZFyIS0zUuoKTQAkiTMWNFWMFNBCXJXbeueKQy6MF3pBgGDy5b4Lz8NY1QrCkBXddX6JEhYu1jjBPrbNwAV5fdE58PBcv4GB1Wm9HSJajHjKzmcqP7Y00l2IjHEEU1DVr5xrMDV44uONikH9CHVGvRXXkzvMRzD5GjiVwQzFKwQctBSwF1NirQjS3eEt9UMJdsFs63QJRmm0s3Vl3wSTwCH3jmOxp4TCRzig3RSbYVHoYlro9QMSER0fgXjVns9TevGOtxw1RCAIk6eRyIJRvB6bAUhHFkUjLQe3lv2zODfLS69TCCa1lCHZYy1d7oAeYRbvXPhSItq0RHqFXwKTeB8HjV8ZXfKfmLMDSMvr7f5AuKtYiAeaB3IBOhjAhMkDdz8Tve90fAzZJPR6mugiwKlrFRYxgdcMJQgVUZaf4JPja4WCADIRHbe58jCnhRPn6yYeKR9CWz3Ob2EjNqC7Kf5itSCTlv6cKZ9sNOEoZWWMQ1zDxVzvMgWPeukGSa03cozpjSDBBiY9eWol",
+    "unpacked": "#h1AAdw6DjPmvwBSJs9obkTDqUwaQemxJQFCRKtbQYZ7D80AZMeE45zNcPBXKafTfLbnuPRltCgBPNh3AaLD9fGJvhlAFVYFbY1CD2AJqup95XT2oNjEN6OuEwqXAEZT51OQItkAJoMTaQCDP9AVTLN69vQciJqn5Om7oEFGAMayRZHiaceAujtDhqFVLGAj0gCshiU31AFZMWPMU0kcFUCyzMjjUjgDQWGbjOUsAFAKuWPyiwwyFHtIEuT90K6mAFUBzsltpgnAALqZSlLtNxAHTG3JKNW5DUqbRE1cXO03UE0ozmzMAljS8Yty6S5nxFK91XmOAIKS6NAa0WbLvhxvToKoeZCG645AFWhl8HjRVPAKYfMOJflMtU6eg4aLbtjtUqU9G6P5imTNtsf8UXtklSAKr6E0nFAJMAVXQXm79uGNCBwIgeeVBKnG6cB2RdVDOpATe5w6uXzPHTy6awt0HtjTQ3LnyDf9RcsAQDVoiOtF1YR1e0rYTzPi9AqmrAOyrjtNAFwm8TWJxWwA1hyLdveSnmBCL1OLZGeCMAVTaf52ZXByAKyXDQDvoafAqmmSRWaWXuAJ90zhxhg1DTSr1PhfqjGgSAUfuIw8pGJFX3TTv4fVb7A7vetKsAYxDIMOKJUfvKMyJby5AUZraKRDJhP0DbUYSXBh2TldytlXFAHTG3JKQ4aEUU6ltX4PIqmFUELzfzbMvkBNOLcVLC2fqNzDeyjOnA2qAVS1Od10XGmAanAi25QhlFESQ9ZFa77OiEJJQ7pgY4NiLfUG1Tq2y1vAFdTYUSvQ5ZAMXfToJ0Qz5EHoMvc10AU5GdMUNXfwuEpAHNMNMVhweYMr0Ol4lnptfALi7GyO29mVDAU0c1J2vAIAAaQQNEBJJWOKUpiJcmM7lDK9AmSyTsCNN08zwl6h3hNHDAahS6i0XnAeEIcI8UyskAGO7fivj94vAQ095lOIIDYAWXjXq9Y8QkOqUl95Nm3VADQQ53JmqXGBECQTo8Z2xFrNIiNWvJPM1mSB0hIOQ9e0ZHuBvSrB3v92AR0Uegna3lPPBkZt7xBfyGADo4SOHoXDQAelpLW7hpDGAG6xqyMiAL0DxC1yRn246tJHpwtsH2iUhM2c8xBKrtY4AKMyfPUyk70EYS0SJbARLDHxa6LYm6EOqAFui4iNVkjQDxSHQLKAHlyIfXMfeNj1lZAT7lbYko3EhAaMVbezXQMAES4fyvF2zS4ABglnIAoTM",
+    "code": "#q1003068820011370402685507948463913567540231169997165561469014464040526663572585990948952982907088442395300879260186650526096247013758994125980352544812089124763222504208395079332393037319344420924479554594067248986615369976501355881492460569098710308198016374102462184202423444600243392852137775087314348622558679985704020070993917335394556051935509323940158459148029682487883972628384198877770385051973538879180334832686793115698864264372971265327964367625270202090361972738115575024800635757264709971311006544226802505585629176651323535966402315770703590229539352199011786494482554001179889119335249665052717305657387738574552441949461724471289159630048319080658331002176558009030026435500619994002851038357008795291604384626816642739824804973771847487351747555064449359333662698586562626955269380436761948520673961547322191876038185213099640129955471153385042613570186609588773562004159615008475895643461184798767583463493719546107383664331599480755171858411631385055552631025599543110321366462231508811033510001464127267529606396600350771054697053676420211362644727245191743286333278306483176794482485352598145342713142649711988080770400552031371352341221920760014771546473520140255236132911865828059983045079665909864627369360642450778835221765890265410041126503603162642071956713581907886433790606805906834378220840835116610039080575783802811557590896029835185634681892697466295979450971844811781667785049970372772068845892020046908129717995382503394482117851084915908691479219582345212107990864769955693483708674571087852718224780004735760880131028668479315451454293600251537529642331559685947023249915286088650576713825563987223815823982349",
+    "home": {
+      "format": "home-plan",
+      "version": 1,
+      "unit": "cm",
+      "name": "",
+      "ceiling": 300,
+      "walls": { "outer": 15, "inner": 15 },
+      "rooms": [
+        { "id": "r1", "use": "living", "corners": [[0, 0], [825, 0], [825, 405], [0, 405]] },
+        { "id": "r2", "use": "bedroom", "corners": [[0, 420], [335, 420], [335, 765], [0, 765]] },
+        { "id": "r3", "use": "bathroom", "corners": [[350, 420], [515, 420], [515, 645], [350, 645]] },
+        { "id": "r4", "use": "courtyard", "corners": [[530, 420], [825, 420], [825, 765], [350, 765], [350, 660], [530, 660]] }
+      ],
+      "doors": [
+        { "id": "d1", "kind": "swing", "from": [348, 0], "to": [443, 0], "height": 215, "hinge": "from", "opens": "south" },
+        { "id": "d2", "kind": "swing", "from": [238, 405], "to": [326, 405], "height": 210, "hinge": "to", "opens": "south" },
+        { "id": "d3", "kind": "swing", "from": [373, 405], "to": [452, 405], "height": 210, "hinge": "from", "opens": "south" },
+        { "id": "d4", "kind": "slide", "from": [578, 405], "to": [812, 405], "height": 245 },
+        { "id": "d5", "kind": "swing", "from": [663, 765], "to": [763, 765], "height": 210, "hinge": "to", "opens": "south", "clearWidth": 91 }
+      ],
+      "windows": [
+        { "id": "w1", "from": [107, 0], "to": [238, 0], "sill": 112, "top": 215 },
+        { "id": "w2", "from": [518, 0], "to": [708, 0], "sill": 85, "top": 235 },
+        { "id": "w3", "from": [0, 551], "to": [0, 711], "sill": 95, "top": 230 },
+        { "id": "w4", "from": [398, 645], "to": [468, 645], "sill": 155, "top": 215 }
+      ],
+      "fixtures": [
+        { "id": "f1", "kind": "kitchen-sink", "corner": [128, 0], "size": [100, 62], "back": "north" },
+        { "id": "f2", "kind": "toilet", "corner": [352, 504], "size": [66, 38], "back": "west" },
+        { "id": "f3", "kind": "basin", "corner": [467, 443], "size": [46, 85], "back": "east" },
+        { "id": "f4", "kind": "shower", "corner": [352, 554], "size": [162, 90], "back": "south" }
+      ],
+      "start": { "at": [395, 70], "look": 170 },
+      "designs": [
+        {
+          "light": "day",
+          "openDoors": ["d2", "d3", "d4"],
+          "paint": {
+            "d1.leaf": "door-najdi",
+            "d5.leaf": "door-najdi",
+            "f1.cabinet": { "material": "paint-sage", "color": "#5f7a6e" },
+            "f1.counter": { "material": "terrazzo", "color": "#f0ece3" },
+            "d2.leaf": { "material": "paint-white", "color": "#efe9dd" },
+            "d3.leaf": { "material": "paint-white", "color": "#efe9dd" },
+            "r1.floor": { "material": "wood-oak", "color": "#d9be97", "size": 16 },
+            "r2.floor": { "material": "wood-oak", "color": "#d9be97", "size": 16 },
+            "r3.floor": { "material": "terrazzo", "color": "#e9e4da" },
+            "r4.floor": "stone-paving",
+            "r1.wall.north": { "material": "paint-white", "color": "#f3f0e8" },
+            "r1.wall.east": { "material": "paint-white", "color": "#f3f0e8" },
+            "r1.wall.south": { "material": "paint-white", "color": "#f3f0e8" },
+            "r1.wall.west": { "material": "paint-white", "color": "#f3f0e8" },
+            "r2.wall.north": { "material": "paint-terracotta", "color": "#ddb7a0" },
+            "r2.wall.east": { "material": "paint-terracotta", "color": "#ddb7a0" },
+            "r2.wall.south": { "material": "paint-terracotta", "color": "#ddb7a0" },
+            "r2.wall.west": { "material": "paint-terracotta", "color": "#ddb7a0" },
+            "r3.wall.north": { "material": "ceramic-white", "color": "#a9c4ba", "size": 10, "joint": 0.4, "jointColor": "#dde6e0" },
+            "r3.wall.east": { "material": "ceramic-white", "color": "#a9c4ba", "size": 10, "joint": 0.4, "jointColor": "#dde6e0" },
+            "r3.wall.south": { "material": "ceramic-white", "color": "#a9c4ba", "size": 10, "joint": 0.4, "jointColor": "#dde6e0" },
+            "r3.wall.west": { "material": "ceramic-white", "color": "#a9c4ba", "size": 10, "joint": 0.4, "jointColor": "#dde6e0" },
+            "building.outside": { "material": "plaster-lime", "color": "#efe6d4" },
+            "building.top": { "material": "paint-charcoal", "color": "#16302b" },
+            "d4.frame": "metal-black",
+            "w1.frame": "metal-black",
+            "w2.frame": "metal-black",
+            "w3.frame": "metal-black",
+            "w4.frame": "metal-black",
+            "r4.wall.north": { "material": "plaster-lime", "color": "#e0d1b8" },
+            "r4.wall.east": { "material": "plaster-lime", "color": "#e0d1b8" },
+            "r4.wall.south": { "material": "plaster-lime", "color": "#e0d1b8" },
+            "r4.wall.west": { "material": "plaster-lime", "color": "#e0d1b8" },
+            "r4.wall.north-2": { "material": "plaster-lime", "color": "#e0d1b8" },
+            "r4.wall.west-2": { "material": "plaster-lime", "color": "#e0d1b8" }
+          },
+          "furniture": [
+            { "item": "fridge", "at": [35, 37], "size": [62, 186, 66] },
+            {
+              "item": "base-cabinet",
+              "at": [99, 31],
+              "size": [58, 90, 62],
+              "paint": {
+                "body": { "material": "paint-sage", "color": "#5f7a6e" },
+                "doors": { "material": "paint-sage", "color": "#5f7a6e" },
+                "top": { "material": "terrazzo", "color": "#f0ece3" }
+              }
+            },
+            {
+              "item": "base-cabinet",
+              "at": [257, 31],
+              "size": [58, 90, 62],
+              "paint": {
+                "body": { "material": "paint-sage", "color": "#5f7a6e" },
+                "doors": { "material": "paint-sage", "color": "#5f7a6e" },
+                "top": { "material": "terrazzo", "color": "#f0ece3" }
+              }
+            },
+            {
+              "item": "cooker",
+              "at": [313, 31],
+              "size": [54, 90, 62],
+              "paint": { "body": { "material": "paint-sage", "color": "#5f7a6e" }, "top": { "material": "terrazzo", "color": "#f0ece3" } }
+            },
+            { "item": "dining-table-round", "at": [168, 255], "size": [120, 74, 120] },
+            { "item": "dining-chair", "at": [168, 179], "size": [48, 79, 50] },
+            { "item": "dining-chair", "at": [168, 331], "turn": 180, "size": [48, 79, 50] },
+            { "item": "dining-chair", "at": [91, 255], "turn": 90, "size": [48, 79, 50] },
+            { "item": "dining-chair", "at": [247, 259], "turn": 262, "size": [48, 79, 50] },
+            { "item": "pendant", "at": [168, 255], "size": [52, 115, 52] },
+            { "item": "art-frame", "at": [0, 213], "turn": 90, "up": 135, "size": [75, 95, 3] },
+            { "item": "art-frame", "at": [0, 305], "turn": 90, "up": 135, "size": [75, 95, 3] },
+            { "item": "sofa-3", "at": [515, 220], "turn": 90, "size": [228, 83, 95] },
+            {
+              "item": "rug",
+              "at": [653, 222],
+              "size": [230, 1, 250],
+              "paint": { "rug": { "material": "carpet-cream", "color": "#e9e1d0" }, "border": { "material": "carpet-grey", "color": "#8a9a92" } }
+            },
+            { "item": "coffee-table-round", "at": [655, 222], "turn": 20, "size": [95, 36, 95] },
+            {
+              "item": "armchair",
+              "at": [655, 75],
+              "turn": 8,
+              "size": [82, 78, 84],
+              "paint": {
+                "frame": { "material": "fabric-linen", "color": "#a15f52" },
+                "back": { "material": "fabric-linen", "color": "#a15f52" },
+                "arms": { "material": "fabric-linen", "color": "#a15f52" },
+                "cushions": { "material": "fabric-linen", "color": "#a15f52" }
+              }
+            },
+            { "item": "tv-unit", "at": [802, 222], "turn": 270, "size": [180, 44, 42] },
+            { "item": "floor-lamp", "at": [502, 24], "size": [42, 155, 42] },
+            { "item": "plant", "at": [783, 50], "size": [86, 162, 86] },
+            { "item": "side-table", "at": [505, 367], "size": [42, 50, 42] },
+            {
+              "item": "plant-small",
+              "at": [505, 367],
+              "up": 50,
+              "size": [42, 40, 42],
+              "paint": { "pot": { "material": "paint-terracotta", "color": "#5c7480" } }
+            },
+            { "item": "bed-double", "at": [108, 631], "turn": 90, "size": [166, 100, 210] },
+            { "item": "nightstand", "at": [24, 523], "turn": 90, "size": [46, 50, 40] },
+            { "item": "nightstand", "at": [24, 739], "turn": 90, "size": [46, 50, 40] },
+            { "item": "table-lamp", "at": [23, 523], "up": 50, "size": [26, 42, 26] },
+            { "item": "table-lamp", "at": [23, 739], "up": 50, "size": [26, 42, 26] },
+            { "item": "chest", "at": [311, 663], "turn": 270, "size": [140, 78, 44] },
+            {
+              "item": "plant-small",
+              "at": [313, 708],
+              "up": 78,
+              "size": [44, 40, 44],
+              "paint": { "pot": { "material": "paint-terracotta", "color": "#b96a45" } }
+            },
+            {
+              "item": "rug",
+              "at": [213, 631],
+              "size": [150, 1, 230],
+              "paint": { "rug": { "material": "carpet-cream", "color": "#eadfcb" }, "border": { "material": "carpet-grey", "color": "#9e3328" } }
+            },
+            { "item": "majlis", "at": [572, 553], "turn": 90, "size": [210, 55, 80] },
+            { "item": "rug", "at": [691, 563], "size": [150, 1, 240], "paint": { "rug": "fabric-sadu", "border": "fabric-sadu" } },
+            { "item": "coffee-table-round", "at": [641, 553], "size": [55, 40, 55] },
+            { "item": "plant", "at": [435, 713], "size": [90, 195, 90] },
+            { "item": "planter", "at": [553, 745], "size": [130, 75, 32] },
+            {
+              "item": "plant-small",
+              "at": [640, 743],
+              "size": [32, 50, 32],
+              "paint": { "pot": { "material": "paint-terracotta", "color": "#8f2f26" } }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "studio",
+    "link": "#h1AKbcuVQtOfNI59mMu78R4ZQYVAbHkkjKLBHXnDYyGPlLOsn9BXU0ZCjAI02Xl7urERQAeMLkE3fqbJ7zWEywRgPoBvAamnFuzNlD9HzcNfZmqUDJAGf7BydLJEG647lgASf6LojOVJZRSWQNmRn9pVKLfPUsz09Ra5gfTVmWIAz9XzY4Jxuii3tTaI4J4HWwn7IVICDA561O6rOZoU9i1Gx9zcCPUyTv7wG5bKlL9tqn5zB3twL5mOlLveW9uUikBy7R7rGZAdM1XxFq8voQpZNEaTd0T9LX60pppn7dCJ3dvjy6byOgCoBuxTiYeDWDyjA1lXu9CpIAy4KYScM3zPA7Cd5lbZyDEW0uWxdKgGJThesNlBiNLvUrZN1SyohlwNm7SShz0EnTSvHBQTTmtKIRjctxW8ap6dIW9Xa1ayJUtU5kO57zYXbsF891Y1HjscXAF13CFiJlnkIGb2yVXMVcLEccTZlxjhnIGXFKbLGVTRPJxlFDyeDGvnPN3Ikhb0gURL1E4VaTfTh5CMCWzkRooboPn91cBgTvT2RcN5ReneSlMIcZ",
+    "unpacked": "#h1AFHbN9c5ezYCD7fWiIEci0Sh8AuwngL76AkfxVm4yuBoAAF7WZFL1AUAKueqrSSg3iAT7lVWosYWtQuLCEdwti3vAPCElIkCMuOAFX3fruMh1OAJxMTmhC3aoNtsPaJf4jJ4QY0bHl4DmSEScgbLPGB5aZAKYmjPWNMJVTTqyoCTVv5vJf92MK0ea2oAHMVvQTPDQlDRmuEtYN5kqDwOYWxNrzMUAFWlXgWy0RDA1OPg2ObKdNAAFKWrqt0IBAAuebHH3hqSAF9dYFz1iQxShxCxDiC5JwBtOSPs44Uj3S3E9cevY5uaAFUQgDqg6VcLknDic2bWnGAQMsCkoHo7AAKodGSmFSPgT48A9enQcRGBA7kDYJXr0lA1OPNgdIWu1UFl6ORs0B4SDgPgtfiRpo4Ab7DmauY1iQLPUhJyLidyEAGMKeayHAHmDIgFuOlAO79TuUKbEag6g2Ak8JrFiThR4Bh2TNdePjo8F7SwfEMqNBAAI2eESPRExNAIBmckuQFY9ABSzs8ilCABADuDaVgZmYASHLaCXL1iT9A3GeJKsXnGPAY4aVcne4cbDq3GIE4Fc1NNtsHmOP7jZPOfywiOZIsiEML4UL4eRVP4Et1rU3ZisvZCvV8eR6cNlVAt",
+    "code": "#q1005522159602313661784735624383868869803315745953599384257454710963442567279948460548841722721691959721550454099187521863267048323737741932670294897155474366142633937376002127684890868165032811489171753734060491265495463485689648014717945454644078238749854440538145069566376794117607630186103936038217667951235168450728294544043608823529852010998843607031378367521904286076203905287122302257829221260684648917393282452524273635250712055979415847900152977824365403741400784361672153428142379111158859651968500895354042578501909631811015212484098008673692691761684383294615386623096705411749153792321879687326508805043171297835668816630037583075010466480893088738801077091869963637864468065450680268137676424046104871265386917069615416366143712119935527014500766172477719255146732108023898663256023219307393671778551138265691627181921770653102922775814248438204032233167318545760536135922219477355628616705210072747182616325177808644165374012100512983408251292749402908092238674418637349872412412673",
+    "home": {
+      "format": "home-plan",
+      "version": 1,
+      "unit": "cm",
+      "name": "",
+      "ceiling": 265,
+      "walls": { "outer": 24, "inner": 10 },
+      "rooms": [
+        { "id": "r1", "use": "living", "corners": [[0, 0], [620, 0], [620, 430], [0, 430]] },
+        { "id": "r2", "use": "kitchen", "corners": [[400, 430], [620, 430], [620, 600], [400, 600]] },
+        { "id": "r3", "use": "entrance", "corners": [[0, 440], [170, 440], [170, 600], [0, 600]] },
+        { "id": "r4", "use": "bathroom", "corners": [[180, 440], [390, 440], [390, 600], [180, 600]] },
+        { "id": "r5", "use": "balcony", "corners": [[300, -170], [620, -170], [620, -24], [300, -24]] }
+      ],
+      "doors": [
+        { "id": "d1", "kind": "swing", "from": [130, 600], "to": [40, 600], "height": 210, "hinge": "to", "opens": "north" },
+        { "id": "d2", "kind": "open", "from": [45, 440], "to": [145, 440], "height": 215 },
+        { "id": "d3", "kind": "swing", "from": [170, 480], "to": [170, 560], "height": 205, "hinge": "to", "opens": "east" },
+        { "id": "d4", "kind": "slide", "from": [350, 0], "to": [550, 0], "height": 225 }
+      ],
+      "windows": [
+        { "id": "w1", "from": [50, 0], "to": [230, 0], "sill": 75, "top": 225 },
+        { "id": "w2", "from": [620, 130], "to": [620, 290], "sill": 75, "top": 225 },
+        { "id": "w3", "from": [620, 450], "to": [620, 530], "sill": 110, "top": 215 }
+      ],
+      "fixtures": [
+        { "id": "f1", "kind": "kitchen-sink", "corner": [530, 540], "size": [90, 60], "back": "south" },
+        { "id": "f2", "kind": "toilet", "corner": [262, 535], "size": [38, 65], "back": "south" },
+        { "id": "f3", "kind": "basin", "corner": [205, 440], "size": [62, 44], "back": "north" },
+        { "id": "f4", "kind": "shower", "corner": [300, 440], "size": [90, 160], "back": "east" }
+      ],
+      "start": { "at": [95, 545], "look": 10 },
+      "designs": [
+        {
+          "light": "day",
+          "openDoors": ["d4"],
+          "paint": { "r1.wall.west": "paint-sage", "r4.wall.east": "ceramic-subway", "r2.wall.south": "ceramic-subway" },
+          "furniture": [
+            { "item": "bed-double", "at": [105, 118], "turn": 90, "paint": { "cover": "fabric-navy" } },
+            { "item": "nightstand", "at": [20, 226], "turn": 90 },
+            { "item": "table-lamp", "at": [20, 226], "up": 50 },
+            { "item": "wardrobe-2", "at": [30, 326], "turn": 90, "size": [140, 220, 60], "paint": { "doors": "paint-white", "body": "paint-white" } },
+            { "item": "art-frame", "at": [0, 118], "turn": 90, "up": 135, "size": [90, 70, 3] },
+            { "item": "bookshelf", "at": [236, 112], "turn": 90, "size": [140, 118, 32] },
+            { "item": "plant-small", "at": [236, 70], "up": 118 },
+            { "item": "sofa-3", "at": [372, 186], "size": [205, 80, 92] },
+            { "item": "rug", "at": [366, 292], "size": [250, 1, 170] },
+            { "item": "coffee-table-round", "at": [366, 292] },
+            { "item": "tv-unit", "at": [300, 409], "turn": 180, "size": [170, 125, 38] },
+            { "item": "floor-lamp", "at": [248, 206] },
+            { "item": "dining-table-round", "at": [570, 238], "size": [85, 75, 85] },
+            { "item": "dining-chair", "at": [570, 172] },
+            { "item": "dining-chair", "at": [570, 304], "turn": 180 },
+            { "item": "pendant", "at": [570, 238] },
+            { "item": "plant", "at": [588, 40] },
+            { "item": "curtain", "at": [140, 0], "size": [230, 245, 12] },
+            { "item": "island", "at": [555, 441], "size": [130, 92, 60], "paint": { "body": "paint-sage", "doors": "paint-sage" } },
+            { "item": "stool", "at": [520, 392] },
+            { "item": "stool", "at": [585, 392] },
+            { "item": "fridge", "at": [435, 565], "turn": 180 },
+            { "item": "cooker", "at": [500, 569], "turn": 180 },
+            { "item": "range-hood", "at": [500, 600], "turn": 180 },
+            { "item": "wall-cabinet", "at": [576, 600], "turn": 180, "size": [86, 70, 34] },
+            { "item": "ceiling-light", "at": [470, 505] },
+            { "item": "coat-rack", "at": [0, 510], "turn": 90 },
+            { "item": "ceiling-light", "at": [85, 520] },
+            { "item": "mirror", "at": [236, 440], "size": [60, 80, 3] },
+            { "item": "ceiling-light", "at": [240, 520] },
+            { "item": "towel-rail", "at": [218, 600], "turn": 180 },
+            { "item": "outdoor-chair", "at": [345, -125], "turn": 90 },
+            { "item": "outdoor-chair", "at": [470, -125], "turn": 270 },
+            { "item": "outdoor-table", "at": [408, -125], "size": [55, 70, 55] },
+            { "item": "planter", "at": [560, -148], "size": [110, 75, 32] },
+            { "item": "plant", "at": [592, -60], "size": [45, 95, 45] }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "family",
+    "link": "#h1AHkCuJmuLDlGjnLJdJW4SzTy5JGX3s1lePfrEWHdWIrUPzsuCncF9ccHzWyGKn5AQWMfkItGvhJ5OLwGJ7zgRS54C6pBw63a5anIbhS1oAKGxiEQgNshnfqmcAhCBVDRB8x4TikxlR45u9jEUpdhZIlIClLiCS5j1yjyBLlIH3CyOwEKRO5nVhfEgv0TmqrLZgyC55AefMuwmIDzzAmv9erpmVlcE04O6b01SepSdHhyrJEgwnLmqPA6q6VKxP3gLMBqWm8DGUcT5GdpMZePHy18XgBJ8FMAOvYEr8cXaMyFZQ9gvDeRIuQooM0H0SzLNnjRgHYVmOAOk1OjLhlRTFHADdMeyhpwTrc0usAZFnVFQHIfNeNF3QNvXLskiBK1iATypNNxuxloUqigNIeH1McUBWQzs6czJvTgf01lTvCO6VbZr610kM8hEhodOZ2oaZQLUvcrYPSZfSUKSL5MXygtTFVuyxCsz6ZhSqCCnRFHRlNF9wMdmQuKf1B7pTsRpgLCoMaP2z7XUGG2Rjnud14ynMyNaA8QWmRPVQGtaUX8JSmnqSY2MTlb5FvaGynXhtepQjUNpiDbhPpx0GScmok9ZTSG8LTtksSmcbWxNxVxPqcPgCCI5cZfNg7aFKTtHebRTwv3jS27fZdy9Z5XFaLLkkp5bcaBBfrQuBvIcyPe3vmtTc8g7CbQtDvMCYA0GmS1TBkuJCgLxD0b57RyqwA20HVJ1ab4VS13xxl3bcXHHZu5fhRrYGUPALNG9vzdgxPrOIbyqkGNsIfSROvKAuCNNrLFZ3xw4AvN0uT4O1pMDlNDQgAaIMZd5T68G6Z1SwQ7Pz5t3DojHBpVnjZvWCD8onCkXYb6dYPz8BB3d1928G2xK9bI746qHQuJAIgFwV6z3pNC4rb1AxWJlJSXEV9mo5cSCjJg2PuxUmSIhtZgfdmG3kIdxLNQRtntnQ0Dc4LDVfFtHZenR1UODZaNrPBqz7IDXLFMVeK34CT7vQx3dwsuD8rFTdvVN9sz4zVFwfnwZlx73lOe3dUisyyobGZ07gSTjPubMRqEnrLqHfARlNPXijCwrjPI8pdzFvGfuST30VeSxivyOAc1zoxD4ErPDyADkWrSj4KGRDDpYqqjlTMi0jML5jHMES67RMwFTAnU73zUMcK3UTGNWpvMoPXZLF6BDZPQHdZTSkHs1j6QiGQI0Eu6xzi66gM4AHHoa1etjDMGbnaoHKJLLAjHhqD3wGFH2CsynrNXEjVRck3oy1AnkPLFMNnB9zuwAAaglsZKZqQAwRMSD2qKKaJvVQ5Ak74kSNqr1sh9GJvqGnX8jzzbPHsFo6prSLwXOhSxc26kICuVYJX9f5bkta9lKDNQbbNeof0RVbdQM5cD22RuqUSkV9SwpNZvW6SnK30eMvJ3tHS0HqJQpyYH34qeM8ETLM6sGwzxmGNIWJyWJyU5Q9KFUnSdAawAs3K5pyVwI1CVnpAKvhckjIzzoTnltZSiSvJ3tflh1dbGIQYCeQnAOQTK3CW3G2Frz",
+    "unpacked": "#h1ACQBNxyz5MOCJUJ1qC0XbaMr42zUKGkR2ATxTTbjwYQ1AAF3l2pCVLuAVbHkXtz1dOAoPzy3ntOK5ViRyslK469VVnayJ2iZQ7eAuuC7FfCbfWN9tIgLFvNNzA1OQpoXXRXzMWmAoZJCoXBAfqtZhLa1LGAExzCrWkprhAAF5Ky1ttSYAasjPtNWpXRUlkY9B9Zx4MAVTRwRZKiDeAYGJwLOEmQsAVgRShb31aXOvsZqPvwHIwATaKvFj59vjAzSXCbgzXWfAFVTq5YyeJqAJqup9xlAR5AjqMryYbwpJAIjJFCPFJrtAC150CFHmEDAFVTrJXrUvXSB0bzBHOxXqAJqup99H7OTAebU3iuQvW0CXPzX6zzrJiAam8qpw0p8aN9siSsG0xOZAFaC6F5Rc7wAFVUcKetF8tSB0cIu96DoQU63CddCY5RFADjuVWzNCB2AVS7KRx71x3SnMrUpJ9nqbAFVOcSPlIR9HXVCrszUS9qKWFNohRmUnGRgERL7pbKmMRVYqTpkz90SAFUy1Nfq8ZcTuS6ej55TBuAHNLRGVHJoXTOZpqiwXDYlRKtYvNzEOjfA1TJBd2A3YSAFV4zU0Yw3vAPX86cHTHIePHFUPX2WRdrMBPyaLHbJdhAFUx41cSCH4ADsvb6zm0VaK9ax0aJdZsNABSJ3Ds7jwPDRoCAEezy35TDuBrLmuYgRAVUYBY3KJngAAGcQxLOaE1BHQMfVff8ISAVZ0KuWBJX0AVUd9KgjaNiAASEkiYdcReRlZfVuHZ8vjAZUNBUUuYLDAfNCrxaX4T8DAUJSpKIF9jAB2K2WBNwAyKUnRgA8CiGuM2dIyzGMjCyGfKwyuSx9ZuAHMRBjhCspGNDKq0wdwgdwAAApgm3qKviAOYGZri1SFrB8hUMth4mJCRKmWUhqJ4DvDVsKIb7XQp8FLCmgZOlKcqAGJmXKpEMGgAGEo9FnE8k6AZCJkHZt1q9AepgcCKrl7bFVxHwPiW5hPD7mR5eG1rKyAI1LjA8SABLMTlGDqaHselDG5BG3ripXMECSg5hQTPsiANepxOxgWrxRFT5CUHjgLKEHnlrxrgCbMG14CnvlJnSiAFbWuCw66vsAHCNQofhywiAOx28fJjz4OS3ErOedsHuQBpAfXDG59XTAAkLRwWA0tsAC7EnHTGrbSDgPtpqJLPU4VHhVMiF5xfhAYQcyTmlycaBCGfTGBa0PoQTYUlUrz9A1KPS8dSdqAjMAFUnGDwnN7cUgN18eGKqYwML4FzMhQD0ODljrbcFDxZ2ADhKGMyZsmdHv8rRRmhKAOQOKzenmG2hHAKoldsKe6AtO6S39EiIOTUFam6S4NGpBpACFxteP4beUAS5JCpyOqPpCZDY6xlhCE1AL4PxC1bKxHPMNteBpOKxCEM4rDNCl9jnDq4TemCmgR3RqlvGi4hqxUAF9gMojpum2FLCmgZOXaAIDq4GX1cNdioHKTHGiOH9jxQDdunn2H6IgMrzupoChvDyESaA7KLmGKKANJHjDVuobWHteLNfv3sVkM2eGbx3DcXHAAXNAyrRXRfL55WC7NgaYDAAGnzwNbIxxML4Jjhiz5exML4JjehE2iKAK4z7Ol5YYiLKA06l0Wd6QML4Kf5I0dQvPcK1pLwFDUPACmAW3xCH7CTuYhz9iKMaUVSIL4tOxICtBaHcy6I7TPuNzB5Y5ljAvxAAy5JX636WBDz7ISotUnWQAJEE1hRVjDyPcJ54HqjR0uD1kyRLZ5t4bUgNWVdirLL6GApyp6G2P4cAKqPKpHoW8RTeZhuDmRPaWAdfVDDJk4t8EHkVT4nDssSECSJqD9mmw0ANepxOs7YsTFFHMnsEjDgSEXffePquliUADS80jliasSLZ8y2lcqjreFAM",
+    "code": "#q10040089654094786025698423148676839443146087183021374451933191898135513132796104568403131507791216218067116343384911835350781916782397032386071027826210904676257666371940967614889978211652024255578443382562256374302862250230914036118774733531451333310528503411546109295071337863505104968992206962166916854132095535509283188140396636564926301183819558886919700435992394891450455930787473811000381803662026645576055317019153290424637186582770761315270920921579793273515534035050232735303969025784062765751510988326749923249664322113045912147007177286747558520379216516441033465908961931103722017566219759957380726036403608204158372132271149674216771707791739096961602298287077728415201047917136348009458638705733442962864108049983718720418110836815500207530242590474394536079053129034545903338335798916017953972653409526611457145097483043134198630304995479209496591483507183548956593608047480442266770265588011006014629641685077360652769250817020134819654439963602847341823442617020750282808572713190975248400107827902518732112475595428493315495314964928264594894388163585315990744910836996945230342145651844198175704552654711813853071524724320786825064574390138543774962258065375621618349156633996086617338548374125792022283790799903201745808146246648428657115491707498685292864997711580243371220718270237362294277487445481447351937481634295006253917044969229341514635614216862752994526530839312238563856500656202096454641663385311473846736113058954071425635706978044699627934176563389158494220026770941272235924005222696506286439834092167531762565635994701421389833635476241269951282612396557176626331991787592926060201788526987710700841592810593652440078867987690604587737187996306071798588751230996105418457849287329149819183976037226823305367432223640177635494346453550946120886442161122699919234972428595288175975321694842371509385280724322617673271230746810130861847511015646698124290004722786177546949652475261499510002346311383108906001204538567615720318131715959748086412519762595042590847579769233012149832292790834108577981035260276873775343423077715560724684510161023191669660592914689993410711253256314138219443934389540682161577705787366174790275715619520606128809360935995800485641389308398977627561748538142208559487818206073267005586517930856155535976613814339857593409039476895855207396041422958644879012467544315496245717574797261346050451643555859477058680731031300337070235540423025816069101698034109977103210186027322718925501505820326942705676834230280984661369385473170121240621539832430300766908684564200436129292346653059502983163017699648762161408288879376212023737461168269873521445535923893145444357119450315354841730621305081744723138939704335400760476622681181122706341633",
+    "home": {
+      "format": "home-plan",
+      "version": 1,
+      "unit": "cm",
+      "name": "",
+      "ceiling": 290,
+      "walls": { "outer": 25, "inner": 12 },
+      "rooms": [
+        { "id": "r1", "use": "kitchen", "corners": [[0, 0], [330, 0], [330, 400], [0, 400]] },
+        { "id": "r2", "use": "storage", "corners": [[202, 412], [330, 412], [330, 690], [202, 690]] },
+        { "id": "r3", "use": "bathroom", "corners": [[0, 412], [190, 412], [190, 690], [0, 690]] },
+        { "id": "r4", "use": "guest", "corners": [[0, 702], [480, 702], [480, 1030], [0, 1030]] },
+        { "id": "r5", "use": "living", "corners": [[342, 0], [930, 0], [930, 500], [690, 500], [690, 690], [342, 690]] },
+        { "id": "r6", "use": "laundry", "corners": [[702, 512], [930, 512], [930, 690], [702, 690]] },
+        { "id": "r7", "use": "entrance", "corners": [[492, 702], [820, 702], [820, 1030], [492, 1030]] },
+        { "id": "r8", "use": "storage", "corners": [[832, 702], [930, 702], [930, 1030], [832, 1030]] },
+        { "id": "r9", "use": "hall", "corners": [[942, 372], [1640, 372], [1640, 492], [942, 492]] },
+        { "id": "r10", "use": "kids", "corners": [[942, 0], [1262, 0], [1262, 360], [942, 360]] },
+        { "id": "r11", "use": "kids", "corners": [[1274, 0], [1640, 0], [1640, 360], [1274, 360]] },
+        { "id": "r12", "use": "bathroom", "corners": [[942, 504], [1190, 504], [1190, 760], [942, 760]] },
+        { "id": "r13", "use": "bedroom", "corners": [[1202, 504], [1640, 504], [1640, 1030], [1202, 1030]] },
+        { "id": "r14", "use": "bathroom", "corners": [[942, 772], [1190, 772], [1190, 1030], [942, 1030]] },
+        { "id": "r15", "use": "balcony", "corners": [[460, -205], [930, -205], [930, -25], [460, -25]] }
+      ],
+      "doors": [
+        { "id": "d1", "kind": "swing", "from": [690, 1030], "to": [790, 1030], "height": 215, "hinge": "to", "opens": "north" },
+        { "id": "d2", "kind": "swing", "from": [480, 895], "to": [480, 795], "height": 215, "hinge": "from", "opens": "west" },
+        { "id": "d3", "kind": "swing", "from": [60, 702], "to": [140, 702], "height": 210, "hinge": "from", "opens": "north" },
+        { "id": "d4", "kind": "swing", "from": [342, 270], "to": [342, 360], "height": 210, "hinge": "from", "opens": "east" },
+        { "id": "d5", "kind": "swing", "from": [230, 412], "to": [310, 412], "height": 210, "hinge": "to", "opens": "south" },
+        { "id": "d6", "kind": "open", "from": [555, 702], "to": [680, 702], "height": 235 },
+        { "id": "d7", "kind": "swing", "from": [720, 702], "to": [800, 702], "height": 210, "hinge": "from", "opens": "north" },
+        { "id": "d8", "kind": "swing", "from": [832, 720], "to": [832, 800], "height": 210, "hinge": "to", "opens": "west" },
+        { "id": "d9", "kind": "swing", "from": [942, 386], "to": [942, 478], "height": 210, "hinge": "to", "opens": "east" },
+        { "id": "d10", "kind": "swing", "from": [960, 372], "to": [1045, 372], "height": 210, "hinge": "from", "opens": "north" },
+        { "id": "d11", "kind": "swing", "from": [1290, 372], "to": [1375, 372], "height": 210, "hinge": "from", "opens": "north" },
+        { "id": "d12", "kind": "swing", "from": [1080, 504], "to": [1160, 504], "height": 210, "hinge": "to", "opens": "south" },
+        { "id": "d13", "kind": "swing", "from": [1230, 504], "to": [1320, 504], "height": 210, "hinge": "from", "opens": "south" },
+        { "id": "d14", "kind": "swing", "from": [1202, 800], "to": [1202, 880], "height": 210, "hinge": "to", "opens": "west" },
+        { "id": "d15", "kind": "slide", "from": [570, 0], "to": [820, 0], "height": 235 }
+      ],
+      "windows": [
+        { "id": "w1", "from": [75, 0], "to": [225, 0], "sill": 110, "top": 230 },
+        { "id": "w2", "from": [365, 0], "to": [450, 0], "sill": 90, "top": 235 },
+        { "id": "w3", "from": [0, 796], "to": [0, 936], "sill": 85, "top": 235 },
+        { "id": "w4", "from": [120, 1030], "to": [330, 1030], "sill": 85, "top": 235 },
+        { "id": "w5", "from": [0, 480], "to": [0, 540], "sill": 160, "top": 225 },
+        { "id": "w6", "from": [530, 1030], "to": [625, 1030], "sill": 90, "top": 220 },
+        { "id": "w7", "from": [1015, 0], "to": [1185, 0], "sill": 90, "top": 230 },
+        { "id": "w8", "from": [1350, 0], "to": [1520, 0], "sill": 90, "top": 230 },
+        { "id": "w9", "from": [1640, 392], "to": [1640, 472], "sill": 90, "top": 225 },
+        { "id": "w10", "from": [1640, 610], "to": [1640, 850], "sill": 60, "top": 235 },
+        { "id": "w11", "from": [1025, 1030], "to": [1100, 1030], "sill": 150, "top": 225 }
+      ],
+      "fixtures": [
+        { "id": "f1", "kind": "kitchen-sink", "corner": [90, 0], "size": [120, 62], "back": "north" },
+        { "id": "f2", "kind": "toilet", "corner": [30, 412], "size": [38, 66], "back": "north" },
+        { "id": "f3", "kind": "basin", "corner": [144, 430], "size": [46, 62], "back": "east" },
+        { "id": "f4", "kind": "basin", "corner": [872, 512], "size": [55, 46], "back": "north" },
+        { "id": "f5", "kind": "bathtub", "corner": [942, 684], "size": [172, 76], "back": "south" },
+        { "id": "f6", "kind": "toilet", "corner": [942, 606], "size": [66, 38], "back": "west" },
+        { "id": "f7", "kind": "basin", "corner": [942, 516], "size": [48, 70], "back": "west" },
+        { "id": "f8", "kind": "shower", "corner": [942, 772], "size": [100, 100], "back": "north" },
+        { "id": "f9", "kind": "basin", "corner": [1055, 772], "size": [62, 46], "back": "north" },
+        { "id": "f10", "kind": "toilet", "corner": [1045, 964], "size": [38, 66], "back": "south" }
+      ],
+      "start": { "at": [660, 950], "look": 350 },
+      "designs": [
+        {
+          "light": "day",
+          "openDoors": ["d2", "d9", "d15"],
+          "paint": {
+            "r4.wall.north": { "material": "paint-terracotta", "color": "#c69a7c" },
+            "r4.floor": "parquet-herringbone-walnut",
+            "r5.wall.east": { "material": "paint-navy-light", "color": "#8ea3b5" },
+            "r13.wall.south": { "material": "paint-sage", "color": "#b3bda6" },
+            "r10.wall.west": { "material": "paint-navy-light", "color": "#a9bccb" },
+            "r11.wall.east": { "material": "paint-terracotta", "color": "#d9b49c" },
+            "r12.floor": "ceramic-grey",
+            "r14.floor": "stone-dark-slate"
+          },
+          "furniture": [
+            { "item": "base-cabinet", "at": [45, 31], "size": [90, 90, 62] },
+            { "item": "base-cabinet", "at": [270, 31], "size": [120, 90, 62] },
+            { "item": "base-cabinet", "at": [31, 77], "turn": 90, "size": [30, 90, 62] },
+            { "item": "cooker", "at": [31, 122], "turn": 90 },
+            { "item": "range-hood", "at": [0, 122], "turn": 90 },
+            { "item": "base-cabinet-wide", "at": [31, 212], "turn": 90, "size": [120, 90, 62] },
+            { "item": "wall-cabinet", "at": [0, 212], "turn": 90, "up": 150 },
+            { "item": "fridge", "at": [35, 310], "turn": 90, "size": [75, 190, 70] },
+            { "item": "tall-cabinet", "at": [31, 378], "turn": 90, "size": [44, 215, 62] },
+            { "item": "dining-table-round", "at": [235, 205], "size": [90, 75, 90] },
+            { "item": "dining-chair", "at": [235, 138] },
+            { "item": "dining-chair", "at": [235, 272], "turn": 180 },
+            { "item": "pendant", "at": [235, 205] },
+            { "item": "bookshelf", "at": [266, 674], "turn": 180, "size": [120, 200, 32] },
+            { "item": "ceiling-light", "at": [266, 550] },
+            { "item": "mirror", "at": [190, 461], "turn": 270, "size": [60, 80, 3] },
+            { "item": "ceiling-light", "at": [95, 550] },
+            { "item": "towel-rail", "at": [168, 690], "turn": 180, "size": [36, 45, 10] },
+            { "item": "majlis", "at": [205, 987], "turn": 180, "size": [400, 62, 85] },
+            { "item": "majlis", "at": [43, 866], "turn": 90, "size": [150, 62, 85] },
+            { "item": "majlis", "at": [325, 745] },
+            { "item": "rug", "at": [250, 866], "size": [300, 1, 170], "paint": { "rug": { "material": "carpet-cream", "color": "#b98f74" } } },
+            { "item": "coffee-table", "at": [245, 866], "size": [130, 36, 62] },
+            { "item": "floor-lamp", "at": [446, 1000] },
+            { "item": "curtain", "at": [225, 1030], "turn": 180, "size": [270, 265, 12] },
+            { "item": "curtain", "at": [0, 866], "turn": 90, "size": [200, 265, 12] },
+            { "item": "art-frame", "at": [325, 702], "up": 125, "size": [110, 80, 3] },
+            { "item": "pendant", "at": [245, 866] },
+            { "item": "sofa-3", "at": [590, 200], "turn": 90, "size": [230, 82, 95] },
+            { "item": "armchair", "at": [735, 385], "turn": 200 },
+            { "item": "rug", "at": [730, 210], "size": [220, 1, 290] },
+            { "item": "coffee-table", "at": [730, 200], "turn": 90, "paint": { "top": "oak", "legs": "oak", "shelves": "oak" } },
+            { "item": "tv-unit", "at": [909, 200], "turn": 270, "size": [210, 135, 40] },
+            { "item": "floor-lamp", "at": [580, 60] },
+            { "item": "plant", "at": [895, 45], "size": [60, 150, 60] },
+            { "item": "curtain", "at": [695, 0], "size": [330, 270, 12] },
+            { "item": "dining-table", "at": [452, 560], "turn": 90, "size": [190, 75, 95] },
+            { "item": "dining-chair", "at": [385, 500], "turn": 90 },
+            { "item": "dining-chair", "at": [385, 560], "turn": 90 },
+            { "item": "dining-chair", "at": [385, 620], "turn": 90 },
+            { "item": "dining-chair", "at": [519, 500], "turn": 270 },
+            { "item": "dining-chair", "at": [519, 560], "turn": 270 },
+            { "item": "dining-chair", "at": [519, 620], "turn": 270 },
+            { "item": "pendant", "at": [452, 520] },
+            { "item": "pendant", "at": [452, 605] },
+            { "item": "art-frame", "at": [342, 560], "turn": 90, "size": [140, 90, 3] },
+            { "item": "sideboard", "at": [365, 145], "turn": 90, "size": [170, 75, 42] },
+            { "item": "table-lamp", "at": [365, 200], "up": 75 },
+            { "item": "washing-machine", "at": [735, 543] },
+            { "item": "washing-machine", "at": [798, 543] },
+            { "item": "wall-shelf", "at": [766, 512], "up": 150, "size": [125, 3, 25] },
+            { "item": "ceiling-light", "at": [816, 600] },
+            { "item": "shoe-cabinet", "at": [806, 850], "turn": 270, "size": [84, 100, 28] },
+            { "item": "mirror", "at": [820, 850], "turn": 270, "up": 120 },
+            { "item": "rug", "at": [645, 880], "size": [170, 1, 110] },
+            { "item": "coat-rack", "at": [492, 735], "turn": 90, "size": [60, 12, 8] },
+            { "item": "plant", "at": [525, 995], "size": [45, 120, 45] },
+            { "item": "ceiling-light", "at": [650, 866] },
+            { "item": "bookshelf", "at": [881, 1013], "turn": 180, "size": [90, 210, 32] },
+            { "item": "art-frame", "at": [1150, 372], "size": [60, 80, 3] },
+            { "item": "ceiling-light", "at": [1080, 432] },
+            { "item": "ceiling-light", "at": [1440, 432] },
+            { "item": "sideboard", "at": [1480, 390], "size": [120, 75, 34] },
+            { "item": "bed-single", "at": [992, 104], "paint": { "cover": "fabric-navy" } },
+            { "item": "nightstand", "at": [1066, 21] },
+            { "item": "table-lamp", "at": [1066, 21], "up": 50 },
+            { "item": "desk", "at": [1229, 92], "turn": 270, "size": [120, 74, 65] },
+            { "item": "office-chair", "at": [1172, 92], "turn": 90 },
+            {
+              "item": "wardrobe-2",
+              "at": [1232, 270],
+              "turn": 270,
+              "size": [150, 225, 60],
+              "paint": { "doors": "paint-white", "body": "paint-white" }
+            },
+            { "item": "rug", "at": [1105, 200], "size": [130, 1, 130] },
+            { "item": "ceiling-light", "at": [1102, 180] },
+            { "item": "bed-double", "at": [1535, 128], "turn": 270 },
+            { "item": "nightstand", "at": [1618, 24], "turn": 270 },
+            { "item": "nightstand", "at": [1618, 234], "turn": 270 },
+            { "item": "desk", "at": [1307, 120], "turn": 90, "size": [130, 74, 65] },
+            { "item": "office-chair", "at": [1364, 120], "turn": 270 },
+            { "item": "wardrobe-3", "at": [1520, 330], "turn": 180, "size": [230, 225, 60] },
+            { "item": "ceiling-light", "at": [1457, 180] },
+            { "item": "mirror", "at": [942, 551], "turn": 90, "size": [70, 80, 3] },
+            { "item": "ceiling-light", "at": [1066, 632] },
+            { "item": "chest", "at": [1167, 640], "turn": 270, "size": [80, 82, 45] },
+            { "item": "mirror", "at": [1086, 772], "size": [60, 80, 3] },
+            { "item": "ceiling-light", "at": [1066, 900] },
+            { "item": "bed-king", "at": [1420, 922], "turn": 180 },
+            { "item": "nightstand", "at": [1300, 1010], "turn": 180 },
+            { "item": "nightstand", "at": [1540, 1010], "turn": 180 },
+            { "item": "table-lamp", "at": [1300, 1010], "up": 50 },
+            { "item": "table-lamp", "at": [1540, 1010], "up": 50 },
+            { "item": "art-frame", "at": [1420, 1030], "turn": 180, "up": 140, "size": [120, 70, 3] },
+            { "item": "rug", "at": [1420, 840], "size": [280, 1, 180] },
+            { "item": "wardrobe-3", "at": [1488, 534], "size": [290, 235, 60] },
+            { "item": "chest", "at": [1226, 690], "turn": 90, "size": [110, 82, 48] },
+            { "item": "armchair", "at": [1585, 660], "turn": 300 },
+            { "item": "curtain", "at": [1640, 730], "turn": 270, "size": [300, 265, 12] },
+            { "item": "ceiling-light", "at": [1420, 700] },
+            { "item": "outdoor-chair", "at": [560, -120], "turn": 70 },
+            { "item": "outdoor-chair", "at": [720, -120], "turn": 290 },
+            { "item": "outdoor-table", "at": [640, -115] },
+            { "item": "planter", "at": [510, -182] },
+            { "item": "planter", "at": [870, -182], "size": [100, 75, 32] }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "house",
+    "link": "#h1AH8gmB29NqJI7VbXZbzPVRNNtb8cW91FHElNlRECUYWiMIs55Im6vvZAtbij08WbJ3M8YzypB3WC2GxTMbuPNdPGBkrBnDxAe9aNxT550neIFmULCeftpJXSCBLYGC3PQxgtFi4XRSJ45rlELimvYO4fxaCEFY76p6ZHeU5qVvwmLXcsJn7QHqzvSPyTsNnpVoZq2XSGzLOfaiBfZEjFFNGxd6oBNnNaFEz8wRsKI5c0K6SBdZNLkF0Q62aHeFL5z0HxlKXoErrxLt0TZj7S01XN0jgPCiHukTapTDbuBTcTlnz9vu0LNFaP6hV6NCTExSPUG604XkEmF5RHuwTK6RedrqZnfXp7FBQaXHJXF8oIfUrnBeKRaFDhfyywTSdVfSIYgOTlXgWmJH3qCFoYcCzT9NB942I8GoLhUNDRkcPYITNNXP3CjVSUGfiVkGX3GB3LLero23lm7oD66HhKilpVmFOpv2Q384yzBiLdr9p2qULGUXzONPor2EIKRRItm6N9fKQJKFxrFgw9TIkAhVdwoBSTS88HAw8wVoThKfyFx8z2MNlDlAh4Nco3N9xGhMLImZ8RWqWSg1hZv4OIWgqmz0k4XPOOWCkBuFzsRl2wV65EotBPw0eYrE6LJwQ6PfoY49H66RGKWLwRhtfjRHsLXLgFSE2KjhqAlj7W8YKtpUols66z6TXtnHUoZf3nFIMu4519jhCK51SccVDhiTCBlo63LgNObNkiDokpwWi2IqwWyUEjphpMZweZBRgQfoGxmo9sWp9HZHLxRqrLzZD1QDpc1l0ngIkQRZoXCxu2MbHAQhL4Y7Nd1FybezZLeM9wC7EN6IOZDRnDgHutsjhlYuHYZqBTrDJdPSKF22Wwh0uQPGEvoAKioUnTCDCKbIR4vHShHcVYELdngTd9nR0F6MVYS2vijTZVeYQGRAfVKv9PXKEYwa5DU0D2uTYj5wZ3a9i1BOpLmBeYg7uBB",
+    "unpacked": "#h1ACofFqFCqXIDF48kb6K6p6RKtYIvf6SasMr47zUkT7n6AaCDqUMFOzqAKueqnD6N8QANdX10wG1loUgPjfYY7eK0Aag8ga0kAt9AamI1OTFrkZShzLt7aPe9uAUCxMBM7NSsRavb9BtEhE4AqlgJp9JhXKAJxMTvwwAr7TuUCnIEWXp9AYmXGOkSuqsN4XWVV3d9UbVnbTkeGSyfnAam3ESupBRHAFkYh03lca9RlOUg8Oh98wSchksAdeUolTz2TGoYcetDUgOWjeW39FFAFVTqFywgG5TuS6K5EeMXaAIOf9D1IX6uAEzF87toL84AX9rTIguhTTAFUvG4diEqFSccjagbrtYmG6gBymfXnD1QeDrSLC3nZZAvYDZ5G2mprRf9V0cFHa74ML3Yd5DguKSA0oJn8gJDrWPBmg0PVynSpNNwoWzcEq0TSHMNHDH47BbAUqss4gqhLiA1Q0oU1ojIBAAHvI5AbGzTAABTfSTirqNAGjw5m6ePXDRTRLCS2Wg1DQnEy4EMi6H7CpBDnea9t1rAGnCK0tA3owAFUZ9DzphP0AP8Px5YKfHGMWhLAz6UyNRDOxZ22BU2BMAHPE879C3H0AamKGtX5FOBPcJuVxJHXDmAFeVZtukPcdDlkISLTMZTSPcJr1C0ZcR4Ai3NizTawBVUlhLsYnTNCfBshod7ynXUcAffFwQIEXoVDmbXqgSMxGKEM5ByeBOsi1FJ1JajS5AjcAN8UDg9F5f3PhitGGuSlP9LfT5kFhq8d9AniXrB1AOVXAV8pQjuxAa9FNhTP78IeCXDq3DqYet8LELPUtZ8MKaLuAVGfNwReRYoVSNPXvMJc4pUgNlt2qvrAsAFNkirCBGLJBHSVMf0sC3nGXPoGsIWqrfB8hJ22U6y58AJkTEsZaR5wHgp2o8nIK6eGWxPpVOoOZhAVS05NJ3sQgAHzySzoLCPOJ7BwZ4NnSGwAFp6zv05JuUAFrOzg4Q1AgAFrOyrWbuK1D1k0cqkC4ZkT49i36RZtGSV3axDoVTcKuC5AHq0LVqHjLPakboPnNraDVrnpKY0aNVD67OZxWEa6tM2dLmoT3g6gRlW35QBpwhZAQQM1eLrfsTD1hWZFscD0PAE9Y9UR4ZKhOvlrx8ZZFL7ADuDXzlcockAG23ZktejAnAMgwQFXREPHEC7bAI",
+    "code": "#q10042177681235912118410585470273264674436051568373396235609274392034232709842091993366133580855573894494173433742341775108543525948926018222785380208268344618228236289576406835254414299458304666293351722001572750938431731442269987552968907617877771926740965490097842523912406773151180349848329191461296585504238885474855707037900530438943937075142414406083806096366107041515026934498740978078566685453862402823325717697623330168567298743297314604206227285395712200168385774536254911162816108156140954787073459927182069697049648244991146813373075429074616443525960991303316303352863426658602724474246963488379554600259143235918074519942272636052241200124499893466011720810635142292159457183380327425502194374962057150302575637355242360649527499191286166853920969056270212717899168456020249164462491010204177065278863541295210694841777024836862412572379427128058134359293454450480284250369763694222843048319128421737081623640641600572771066060905336298208632955766049534106273762346782661808018319030690173399901296955924411505348273060386520359265294656675206249682405641452794993856608850657737976843594648697265093625657033197684457773335151178395553957853224373649875572125924824379860458321315269573980285039879817159211006354689064962862630746500898215063613137133581019807140618103900650201080377609177358250045986763174955506542884794868844313407302220058222951356641903544259480468141219969818692230653224657015781973118597006549363822319562152005507302326685213507638082902825108404446653711534288433367423344346369799201961680254579989686915900848053493060225646315473266065059792651641443306669963382173410677043115093788466190927728428420445116349622081801251570461433614993200327399165986365216451565217547277918670452799",
+    "home": {
+      "format": "home-plan",
+      "version": 1,
+      "unit": "cm",
+      "name": "",
+      "ceiling": 275,
+      "walls": { "outer": 36, "inner": 14 },
+      "rooms": [
+        { "id": "r1", "use": "kitchen", "corners": [[0, 0], [420, 0], [420, 330], [0, 330]] },
+        { "id": "r2", "use": "living", "corners": [[0, 330], [600, 330], [600, 820], [0, 820]] },
+        { "id": "r3", "use": "laundry", "corners": [[434, 0], [600, 0], [600, 170], [434, 170]] },
+        { "id": "r4", "use": "bathroom", "corners": [[434, 184], [600, 184], [600, 316], [434, 316]] },
+        { "id": "r5", "use": "entrance", "corners": [[614, 0], [790, 0], [790, 500], [614, 500]] },
+        { "id": "r6", "use": "study", "corners": [[804, 0], [1160, 0], [1160, 250], [804, 250]] },
+        { "id": "r7", "use": "bathroom", "corners": [[804, 264], [1160, 264], [1160, 500], [804, 500]] },
+        { "id": "r8", "use": "bedroom", "corners": [[614, 514], [1160, 514], [1160, 820], [614, 820]] },
+        { "id": "r9", "use": "terrace", "corners": [[0, 856], [600, 856], [600, 1150], [0, 1150]] }
+      ],
+      "doors": [
+        { "id": "d1", "kind": "swing", "from": [650, 0], "to": [750, 0], "height": 215, "hinge": "to", "opens": "south" },
+        { "id": "d2", "kind": "open", "from": [614, 360], "to": [614, 475], "height": 220 },
+        { "id": "d3", "kind": "swing", "from": [614, 60], "to": [614, 140], "height": 205, "hinge": "to", "opens": "west" },
+        { "id": "d4", "kind": "swing", "from": [614, 205], "to": [614, 285], "height": 205, "hinge": "to", "opens": "east" },
+        { "id": "d5", "kind": "swing", "from": [804, 150], "to": [804, 235], "height": 205, "hinge": "to", "opens": "east" },
+        { "id": "d6", "kind": "swing", "from": [804, 290], "to": [804, 375], "height": 205, "hinge": "from", "opens": "east" },
+        { "id": "d7", "kind": "swing", "from": [650, 514], "to": [740, 514], "height": 205, "hinge": "from", "opens": "south" },
+        { "id": "d8", "kind": "slide", "from": [450, 820], "to": [150, 820], "height": 230 }
+      ],
+      "windows": [
+        { "id": "w1", "from": [120, 0], "to": [300, 0], "sill": 105, "top": 215 },
+        { "id": "w2", "from": [0, 120], "to": [0, 260], "sill": 105, "top": 215 },
+        { "id": "w3", "from": [0, 470], "to": [0, 710], "sill": 45, "top": 230 },
+        { "id": "w4", "from": [480, 0], "to": [550, 0], "sill": 140, "top": 210 },
+        { "id": "w5", "from": [890, 0], "to": [1070, 0], "sill": 85, "top": 220 },
+        { "id": "w6", "from": [1160, 65], "to": [1160, 185], "sill": 85, "top": 220 },
+        { "id": "w7", "from": [1160, 330], "to": [1160, 430], "sill": 130, "top": 215 },
+        { "id": "w8", "from": [1160, 590], "to": [1160, 750], "sill": 80, "top": 225 },
+        { "id": "w9", "from": [690, 820], "to": [850, 820], "sill": 80, "top": 225 }
+      ],
+      "fixtures": [
+        { "id": "f1", "kind": "kitchen-sink", "corner": [140, 0], "size": [140, 62], "back": "north" },
+        { "id": "f2", "kind": "toilet", "corner": [434, 246], "size": [66, 38], "back": "west" },
+        { "id": "f3", "kind": "basin", "corner": [505, 184], "size": [46, 36], "back": "north" },
+        { "id": "f4", "kind": "bathtub", "corner": [1084, 298], "size": [76, 170], "back": "east" },
+        { "id": "f5", "kind": "shower", "corner": [804, 405], "size": [95, 95], "back": "south" },
+        { "id": "f6", "kind": "toilet", "corner": [945, 434], "size": [38, 66], "back": "south" },
+        { "id": "f7", "kind": "basin", "corner": [935, 264], "size": [90, 48], "back": "north" }
+      ],
+      "start": { "at": [700, 150], "look": 190 },
+      "designs": [
+        {
+          "light": "day",
+          "openDoors": ["d5", "d7", "d8"],
+          "paint": {
+            "r2.floor": "wood-ash",
+            "r5.floor": "wood-ash",
+            "r6.floor": "wood-ash",
+            "r8.floor": "wood-ash",
+            "r1.floor": "wood-ash",
+            "r6.wall.south": { "material": "paint-navy", "color": "#3c5270" },
+            "r8.wall.west": { "material": "paint-terracotta", "color": "#c9a189" },
+            "r2.wall.east": { "material": "paint-warm-grey", "color": "#c9c1b4" },
+            "r7.wall.south": "ceramic-subway",
+            "r9.floor": "stone-travertine"
+          },
+          "furniture": [
+            { "item": "tall-cabinet", "at": [31, 31], "size": [62, 215, 62] },
+            { "item": "base-cabinet", "at": [101, 31], "size": [78, 90, 62] },
+            { "item": "cooker", "at": [310, 31] },
+            { "item": "range-hood", "at": [310, 0] },
+            { "item": "fridge", "at": [382, 35], "size": [74, 190, 70] },
+            { "item": "island", "at": [225, 225], "turn": 180, "size": [210, 92, 90], "paint": { "body": "paint-navy", "doors": "paint-navy" } },
+            { "item": "stool", "at": [160, 296], "turn": 180 },
+            { "item": "stool", "at": [225, 296], "turn": 180 },
+            { "item": "stool", "at": [290, 296], "turn": 180 },
+            { "item": "pendant", "at": [180, 225] },
+            { "item": "pendant", "at": [270, 225] },
+            { "item": "sofa-l", "at": [430, 640], "turn": 270 },
+            { "item": "rug", "at": [300, 630], "size": [240, 1, 200] },
+            { "item": "coffee-table-round", "at": [280, 640] },
+            { "item": "armchair", "at": [270, 510], "turn": 10 },
+            { "item": "sideboard", "at": [24, 590], "turn": 90, "size": [200, 42, 42] },
+            { "item": "floor-lamp", "at": [560, 780] },
+            { "item": "plant", "at": [45, 780], "size": [60, 160, 60] },
+            { "item": "bookshelf", "at": [583, 580], "turn": 270, "size": [160, 205, 32] },
+            { "item": "curtain", "at": [300, 820], "turn": 180, "size": [390, 262, 12] },
+            { "item": "art-frame", "at": [510, 330], "size": [110, 80, 3] },
+            { "item": "washing-machine", "at": [465, 31] },
+            { "item": "tall-cabinet", "at": [465, 139], "turn": 180, "size": [60, 200, 60] },
+            { "item": "ceiling-light", "at": [517, 85] },
+            { "item": "ceiling-light", "at": [517, 250] },
+            { "item": "mirror", "at": [528, 184], "size": [45, 70, 3] },
+            { "item": "shoe-cabinet", "at": [776, 60], "turn": 270 },
+            { "item": "coat-rack", "at": [790, 440], "turn": 270 },
+            { "item": "rug", "at": [702, 320], "size": [90, 1, 220] },
+            { "item": "ceiling-light", "at": [702, 130] },
+            { "item": "ceiling-light", "at": [702, 370] },
+            { "item": "desk", "at": [980, 33], "size": [170, 74, 65] },
+            { "item": "office-chair", "at": [980, 92], "turn": 180 },
+            { "item": "bookshelf", "at": [965, 234], "turn": 180, "size": [130, 205, 32] },
+            { "item": "armchair", "at": [1105, 190], "turn": 300 },
+            { "item": "table-lamp", "at": [1045, 28], "up": 74 },
+            { "item": "ceiling-light", "at": [980, 125] },
+            { "item": "mirror", "at": [980, 264], "size": [90, 80, 3] },
+            { "item": "towel-rail", "at": [1040, 500], "turn": 180 },
+            { "item": "ceiling-light", "at": [982, 382] },
+            { "item": "plant-small", "at": [1148, 480] },
+            { "item": "bed-king", "at": [990, 712], "turn": 180 },
+            { "item": "nightstand", "at": [868, 800], "turn": 180 },
+            { "item": "nightstand", "at": [1112, 800], "turn": 180 },
+            { "item": "table-lamp", "at": [868, 800], "up": 50 },
+            { "item": "table-lamp", "at": [1112, 800], "up": 50 },
+            { "item": "wardrobe-3", "at": [960, 544], "size": [260, 225, 60], "paint": { "doors": "paint-white", "body": "paint-white" } },
+            { "item": "chest", "at": [638, 700], "turn": 90, "size": [120, 82, 48] },
+            { "item": "mirror", "at": [614, 700], "turn": 90, "size": [80, 80, 3] },
+            { "item": "rug", "at": [900, 690], "size": [260, 1, 150] },
+            { "item": "ceiling-light", "at": [887, 660] },
+            {
+              "item": "dining-table",
+              "at": [400, 1000],
+              "size": [200, 75, 95],
+              "paint": { "top": "oak", "legs": "metal-black", "frame": "metal-black" }
+            },
+            { "item": "outdoor-chair", "at": [340, 925] },
+            { "item": "outdoor-chair", "at": [460, 925] },
+            { "item": "outdoor-chair", "at": [340, 1075], "turn": 180 },
+            { "item": "outdoor-chair", "at": [460, 1075], "turn": 180 },
+            { "item": "planter", "at": [470, 1130], "size": [220, 75, 36] },
+            { "item": "planter", "at": [580, 960], "turn": 90, "size": [140, 75, 36] },
+            { "item": "outdoor-chair", "at": [85, 1010], "turn": 60 }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "home of a visitor",
+    "link": "#h1AJZpe4YgmhbGNJeTiBBpB1Knq2GHnVhLXAWCCPI1TmwvR6MboVyYTLPOuSKJEGAhPIEBipl3J76neD3TMzC0mcEWNJnNX8YCXOZM5v9PkKeRGbEKYYQyP4nMvIOQ9zUyLBHmIp3VGEiKnDjCQAT0anzKkzDLrzTxSEEzwNjwyDVy5TOuOe64U8Ffk4HPM4dP318ebTG7QXOkVa6WSTeplpA1szv5FBvlwErEVmoBzLdGOWI80INtjieC7ZJdjMtOoreQPhlxIONXRgYneh9NIuTQ2DlFJHLrxomiOGvFaGB1SKnW7qj6TpPv10CDn83FodmVPctofKRGxKsb4rOepEfZkdNJDIUxM7p92nufb0sB0P9FYqGei3DOwWiPO26nlFSL2BPKBnokOeuVWFCdpzyDPqz11cXI6DPQKvde4Dn33DMUIxMmv8otPlcqsfL27xuGUqaWrGiycQR5lncj6gO98Mls1sHZAEz7SHlLUA1DUSuRIJIVKEcPXFA2F53nKSl",
+    "unpacked": "#h1AEFn8ikqsyGBSJtTAqam7OMWqiRVFRxLuO6WkZLI61THAAGD4j1mEXgTOZX4vzf5iIVSNXfQ9odeOAf7Bcl274bxAKgUB7jWQBIAFX3jCBXigoAKGhOeeBUqaAJqup9xrlVnN4WUBn5pZ9wPcNPB6BX4uoAEQSmXd7E0VTuS6OiEgqHoJFeMN1VoCmbQeDuaIJNybSAC4eYKwdhbdAVBV4sALiohAKLrOylxCWeAOo1ecRtlNeAAAATWKZXPuL55zsc6Y1ncCecRcJKRHjPAaMVWmuBt7NAXE77r6gwscOKUh7lrGIPkAVSytmhackeAam5jKQasizESQ9YimP6SgALoUS5QmFLcSMiynXNRnFHBh5tKxeObSWES82zYCHjp4D73w6Hec9erESq7WNucHE8ARApHwBOEIcAPHOBOt5fg9B3Nuj3tggoiLKA2Kc0biJ4GrtldMrvXZkNdwbCrYG4uUU1m0iNA38k0ACuLY3bYIutA1Uq2tgrCPtAVZpV42wQeqHNlt2mKlD4GQTYHG2XZmInAWLBb7BxzNhCIlCkUg",
+    "code": "#q1004978063415146941387183089831292868573773976914704420284755588962132157709911136294554396388477610947324493677207424466365532620697652812760279212705929041091263576351133294311480977678438148944014541831230104833028169764507256665174145305710720087214362217645601884654511045459140961295952528224854912942417535798919732960204728932786379200013524404339956177569473032937130670728846049874641088477103322432059851367252628446772989504526476853891000225908008241773818346212943192956741491505763423455928879194163656967099505341693771783110131664473250685341209459528157226141005992423963936064853661034514081730663121701418423223339435900876120703352559171017509518460756087545111735451705552732929459042453572450683370094285331973450415103558944853118564452090397453681716525603204068669424973216955596696876749840587809402465275257053021666162463853996823130992190614006582428479350952857049676268100802049",
+    "home": {
+      "format": "home-plan",
+      "version": 1,
+      "unit": "cm",
+      "name": "",
+      "ceiling": 300,
+      "walls": { "outer": 15, "inner": 15 },
+      "rooms": [
+        { "id": "r1", "use": "living", "corners": [[0, 0], [520, 0], [520, 390], [0, 390]], "typed": [0] },
+        { "id": "r2", "use": "kitchen", "corners": [[535, 0], [805, 0], [805, 390], [535, 390]] },
+        { "id": "r3", "use": "bathroom", "corners": [[625, 405], [805, 405], [805, 645], [625, 645]] },
+        { "id": "r4", "use": "bedroom", "corners": [[0, 405], [380, 405], [380, 745], [0, 745]] },
+        { "id": "r5", "use": "entrance", "corners": [[395, 405], [610, 405], [610, 645], [395, 645]] }
+      ],
+      "doors": [
+        { "id": "d1", "kind": "open", "from": [520, 113], "to": [520, 293], "height": 230 },
+        { "id": "d2", "kind": "open", "from": [413, 390], "to": [513, 390], "height": 230 },
+        { "id": "d3", "kind": "swing", "from": [380, 448], "to": [380, 535], "height": 210, "hinge": "from", "opens": "west" },
+        { "id": "d4", "kind": "swing", "from": [610, 427], "to": [610, 508], "height": 210, "hinge": "from", "opens": "east" },
+        { "id": "d5", "kind": "swing", "from": [448, 645], "to": [543, 645], "height": 215, "hinge": "from", "opens": "north", "clearWidth": 91 }
+      ],
+      "windows": [
+        { "id": "w1", "from": [153, 0], "to": [353, 0], "sill": 85, "top": 230 },
+        { "id": "w2", "from": [593, 0], "to": [723, 0], "sill": 105, "top": 220 },
+        { "id": "w3", "from": [0, 493], "to": [0, 653], "sill": 90, "top": 230 },
+        { "id": "w4", "from": [805, 493], "to": [805, 563], "sill": 150, "top": 210 }
+      ],
+      "fixtures": [
+        { "id": "f1", "kind": "kitchen-sink", "corner": [619, 0], "size": [100, 62], "back": "north" },
+        { "id": "f2", "kind": "toilet", "corner": [736, 569], "size": [66, 38], "back": "east" },
+        { "id": "f3", "kind": "basin", "corner": [639, 596], "size": [80, 46], "back": "south" }
+      ],
+      "designs": [
+        {
+          "light": "day",
+          "furniture": [
+            { "item": "fridge", "at": [569, 35], "size": [62, 186, 66] },
+            { "item": "base-cabinet", "at": [610, 31], "size": [18, 90, 62] },
+            { "item": "base-cabinet", "at": [728, 31], "size": [18, 90, 62] },
+            { "item": "cooker", "at": [771, 31], "size": [68, 90, 62] },
+            { "item": "dining-table-round", "at": [688, 279], "size": [110, 74, 110] },
+            { "item": "dining-chair", "at": [688, 207], "size": [48, 79, 50] },
+            { "item": "dining-chair", "at": [688, 351], "turn": 180, "size": [48, 79, 50] },
+            { "item": "dining-chair", "at": [761, 281], "turn": 268, "size": [48, 79, 50] },
+            { "item": "bed-double", "at": [108, 579], "turn": 90, "size": [166, 100, 210] },
+            { "item": "nightstand", "at": [24, 471], "turn": 90, "size": [46, 50, 40] },
+            { "item": "nightstand", "at": [24, 687], "turn": 90, "size": [46, 50, 40] },
+            { "item": "table-lamp", "at": [23, 471], "up": 50, "size": [26, 42, 26] },
+            { "item": "table-lamp", "at": [23, 687], "up": 50, "size": [26, 42, 26] },
+            { "item": "rug", "at": [213, 579], "size": [150, 1, 230] },
+            { "item": "chest", "at": [353, 655], "turn": 270, "size": [130, 78, 44] },
+            { "item": "plant-small", "at": [353, 698], "up": 78, "size": [26, 34, 26] },
+            { "item": "washing-machine", "at": [773, 491], "turn": 270 },
+            { "item": "sofa-3", "at": [255, 49], "size": [228, 83, 95] },
+            { "item": "rug", "at": [255, 179], "size": [250, 1, 180] },
+            { "item": "coffee-table-round", "at": [255, 168], "turn": 20, "size": [95, 36, 95] },
+            { "item": "armchair", "at": [79, 183], "turn": 96, "size": [82, 78, 84] },
+            { "item": "bookshelf", "at": [18, 303], "turn": 90, "size": [90, 190, 32] },
+            { "item": "floor-lamp", "at": [105, 35], "size": [42, 155, 42] },
+            { "item": "plant", "at": [43, 49], "size": [72, 150, 72] }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "invented 49",
+    "link": "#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",
+    "unpacked": "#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",
+    "code": "#q100322000053806485307690980461462076515472245907133558439881315789995484088901207655754583469872031959261382054224767385220134370105988050264795126609264130769324473053459245914209428418572994334912658421909192526210671402398580021285001806098154331124491371415924564674445695225909819454474266564932884749068156892766050906231368830550346801023117760985707747647253814894378435640183413811936142036140599191752936567988018961602029301783101624301920506412214120582800359668259655879730432434476140056117522004032423079940472715145739759617206964115458541654975750813711152715490352157897107189286802411326771573431293147146785996719308418838789715510933649186619854385911336018202163716419056901163562021053126786056223672674833814541305428641361531888386979413125303627119330403240468063421872631160120338158976280341785374620073091234430730075305006927834715930246040295086415694816251621551679847696067641766582232102041809649956890104762936145767526937645433645164668440071987078026494572796656711385767106984917553752270267671728540442664491209285232520162027246470319481858206836595332257976725210566643522201071695335227863642900828148587971937795284379287672311356563805187169382200222834952681213530681494898315238217407851795680105629009498199295020800795684426982910383429995731771194970162101539413675438312465132770455994017696710139397388899919420993893078620443450392268936405170026176057802586073566633468914858235381968285836927310919541470211666666473715372999056626162637905364222518439427537634185670592058732167416906199634780316569741767584386666522501294186028164853164349699213488037398189481234399240108349757623038108278058010842207322253915541137194071123843413091269930147485967789224158163626955342828592954701851413205144165153933128712296997086742462307410304006698909024098866382493911926895618938571317243150378982329424430718997810559893754821878380597210849897091790503076578365549329990405431239196581614819855306007308071847297780425496996709967671314953850260563990516548301343196036765568906497970680959409776301993268288207078540189270639591073199243963238608004298577469568578306352773587869775734341004217223902956544339500375521751231313479836460805848777573740633174435615773702241852418936328671817251423700404815628333486022823136014841371618996580419408461937559003675067775130890160403711550359686208134951528301120247007145796263716836404981351178026498192746442607295261932816164973709217897586169418471824260870505002581058787888291517272138757574521781943163476112001105327927734195361619038100151561294281322787594313265558160239084087946865145192133594341189506267699603774559225290953839198383191405760459113817740618624360916103495214944992516175170754868603623356309715691394170146831612073332882052046109193489456001775049559377235103423307333877631066295697922577534152980304091452749147196359890157803204378423812314979711366859311010459159583191821525027287852841133528575304188356376164831804594657978524730624226606955293051002684840589666124416062017799629228284329892463108566480302922024564069438313920309854980699578285128840605188478592093088356492434574888632449566714734099147032036497231975732306808280097814693937062214623892943048856107092652124083199682041081951737599541430766245852683226056244663451875408509302545997567247051149963785232149049893148366636494802898036449274086352905819514220531955073333228008331333760059226536692877901699262731799172588534390429207463447246941804105850933329348962919404221102622523730775171908847021848233124010896379156926500910503533294415890461638414775359313814028974664355359020164456810343222584941101947265900465709471571757190032885035365349493784644445341492710538753599920665785086756745615145261512533794417111270431294867030190533832560198095918393119963535712365954162982990568649500841900140038095862065945795674677530092558246463943112354875916871656470187326227948483453939591622530489793607395116242684020634395386670707218378958650072700113988655667621020719126556016272481802394706395635926444948527355551194459035253771067353967453675714582128178730717819052620853528006809398818211852365379722441765280",
+    "home": {
+      "format": "home-plan",
+      "version": 1,
+      "unit": "cm",
+      "name": "🛋 corner",
+      "ceiling": 323,
+      "walls": { "outer": 40, "inner": 6 },
+      "rooms": [
+        { "id": "r1", "name": "Room 2", "use": "guest", "corners": [[0, 222], [0, 0], [335, 0], [335, 222]], "ceiling": 280, "typed": [0] },
+        { "id": "r2", "use": "bedroom", "corners": [[335, 306], [335, 578], [0, 578], [0, 228], [279, 228], [279, 306]], "typed": [1, 3, 5] },
+        {
+          "id": "r3",
+          "name": "🛋 corner",
+          "use": "other",
+          "corners": [[341, 0], [719, 0], [719, 320], [446, 320], [446, 229], [341, 229]],
+          "typed": [2, 5]
+        },
+        { "id": "r4", "use": "kitchen", "corners": [[719, 326], [719, 578], [341, 578], [341, 326]], "typed": [0] },
+        { "id": "r5", "name": "مجلس الرجال", "use": "dining", "corners": [[0, 584], [201, 584], [201, 800], [0, 800]], "typed": [1] },
+        { "id": "r6", "name": "Room 2", "use": "terrace", "corners": [[420, 584], [420, 800], [207, 800], [207, 584]], "typed": [0, 1] },
+        {
+          "id": "r7",
+          "use": "kitchen",
+          "corners": [[114, 806], [114, 896], [164, 896], [164, 914], [201, 914], [201, 1092], [0, 1092], [0, 806]],
+          "ceiling": 344,
+          "typed": [0, 5, 6]
+        },
+        { "id": "r8", "use": "bathroom", "corners": [[420, 806], [420, 1092], [207, 1092], [207, 806]], "ceiling": 284, "typed": [0, 1] },
+        {
+          "id": "r9",
+          "name": "Zoë’s room",
+          "use": "kitchen",
+          "corners": [[426, 829], [426, 584], [719, 584], [719, 829]],
+          "ceiling": 342,
+          "typed": [1]
+        },
+        {
+          "id": "r10",
+          "use": "laundry",
+          "corners": [[719, 835], [719, 1092], [514, 1092], [514, 1005], [426, 1005], [426, 835]],
+          "typed": [0, 1, 2, 3]
+        }
+      ],
+      "doors": [
+        { "id": "d1", "kind": "slide", "from": [5, 228], "to": [90, 228], "height": 198 },
+        { "id": "d2", "kind": "slide", "from": [341, 90], "to": [341, 5], "height": 213 },
+        { "id": "d3", "kind": "slide", "from": [341, 331], "to": [341, 416], "height": 205, "clearWidth": 68 },
+        { "id": "d4", "kind": "swing", "from": [90, 584], "to": [5, 584], "height": 197, "hinge": "to", "opens": "south" },
+        { "id": "d5", "kind": "swing", "from": [297, 584], "to": [212, 584], "height": 228, "hinge": "to", "opens": "north", "clearWidth": 73 },
+        { "id": "d6", "kind": "slide", "from": [431, 326], "to": [346, 326], "height": 208 },
+        { "id": "d7", "kind": "slide", "from": [516, 584], "to": [431, 584], "height": 215, "clearWidth": 81 },
+        { "id": "d8", "kind": "slide", "from": [207, 589], "to": [207, 674], "height": 202, "clearWidth": 82 },
+        { "id": "d9", "kind": "slide", "from": [5, 806], "to": [90, 806], "height": 219 },
+        { "id": "d10", "kind": "swing", "from": [297, 806], "to": [212, 806], "height": 211, "hinge": "to", "opens": "south" },
+        { "id": "d11", "kind": "swing", "from": [426, 589], "to": [426, 674], "height": 207, "hinge": "from", "opens": "east" },
+        { "id": "d12", "kind": "open", "from": [207, 811], "to": [207, 896], "height": 227 },
+        { "id": "d13", "kind": "open", "from": [426, 840], "to": [426, 925], "height": 205 },
+        { "id": "d14", "kind": "slide", "from": [516, 835], "to": [431, 835], "height": 201 }
+      ],
+      "windows": [
+        { "id": "w1", "from": [40, 0], "to": [140, 0], "sill": 99, "top": 211 },
+        { "id": "w2", "from": [381, 0], "to": [481, 0], "sill": 70, "top": 234 },
+        { "id": "w3", "from": [0, 47], "to": [0, 127], "sill": 113, "top": 192 },
+        { "id": "w4", "from": [0, 278], "to": [0, 358], "sill": 96, "top": 191 },
+        { "id": "w5", "from": [0, 668], "to": [0, 748], "sill": 79, "top": 207 },
+        { "id": "w6", "from": [0, 942], "to": [0, 1022], "sill": 99, "top": 188 }
+      ],
+      "fixtures": [
+        { "id": "f1", "kind": "toilet", "corner": [137, 723], "size": [35, 47], "back": "north" },
+        { "id": "f2", "kind": "toilet", "corner": [249, 622], "size": [38, 72], "back": "north" },
+        { "id": "f3", "kind": "kitchen-sink", "corner": [289, 910], "size": [32, 93], "back": "west" },
+        { "id": "f4", "kind": "kitchen-sink", "corner": [189, 282], "size": [87, 65], "back": "south" },
+        { "id": "f5", "kind": "kitchen-sink", "corner": [433, 157], "size": [48, 62], "back": "south" },
+        { "id": "f6", "kind": "basin", "corner": [49, 697], "size": [35, 68], "back": "west" },
+        { "id": "f7", "kind": "bathtub", "corner": [526, 134], "size": [37, 47], "back": "north" }
+      ],
+      "checks": [
+        { "id": "c1", "from": [0, 357], "to": [719, 357], "cm": 721 },
+        { "id": "c2", "from": [20, 1092], "to": [20, 0], "cm": 1092 }
+      ],
+      "start": { "at": [295, 54], "look": 88 },
+      "designs": [
+        {
+          "light": { "time": "night", "exposure": 0.538, "sunFrom": 200.342, "sunHeight": 11, "sun": 7.4, "sky": 2.5, "lamps": true, "lampLevel": 1.9 },
+          "openDoors": ["d1", "d2", "d3", "d4", "d8", "d9"],
+          "paint": {
+            "r1.floor": { "material": "paint-navy", "color": "#104037", "turn": -286, "joint": 0.57 },
+            "r1.wall.north": "wallpaper-stripe",
+            "r1.wall.east": {
+              "material": "wood-walnut-dark",
+              "color": "#2f27b5",
+              "roughness": 0.36,
+              "metalness": 0.45,
+              "relief": 0.8,
+              "turn": 245,
+              "joint": 3.28,
+              "pattern": "planks"
+            },
+            "r2.wall.east-2": { "material": "walnut-dark", "color": "#d138fd", "metalness": 0.94, "size": 320.9, "joint": 0.29, "pattern": "herringbone" },
+            "r3.wall.north": "ceramic-grey",
+            "r3.wall.south": { "material": "marble-carrara", "color": "#844313", "opacity": 0.94, "joint": 4.43 },
+            "r3.wall.south-2": "concrete",
+            "r3.wall.west-2": "fabric-charcoal",
+            "r3.skirting": "leaf-dark",
+            "r3.ceiling": { "material": "glass-clear", "color": "#dd774b", "roughness": 0.56, "opacity": 0.39, "joint": 1.63, "jointColor": "#ae61a1" },
+            "r4.floor": { "material": "paint-navy", "color": "#de2fd9", "metalness": 0.24, "relief": 0.36, "opacity": 0.96, "turn": 92 },
+            "r4.wall.east": {
+              "material": "wallpaper-stripe",
+              "color": "#994cbd",
+              "roughness": 0.53,
+              "metalness": 0.18,
+              "opacity": 0.93,
+              "turn": -266,
+              "joint": 1.76,
+              "pattern": "planks"
+            },
+            "r4.ceiling": {
+              "material": "wood-walnut-dark",
+              "color": "#a3a2f5",
+              "roughness": 0.48,
+              "metalness": 0.02,
+              "turn": -334,
+              "jointColor": "#c84ac4",
+              "pattern": "planks"
+            },
+            "r5.wall.west": { "material": "walnut-dark", "color": "#61a9c8", "roughness": 0.53, "opacity": 0.92, "size": 112.06, "turn": 42 },
+            "r5.skirting": "ceramic-grey",
+            "r7.wall.east": "marble-carrara",
+            "r7.wall.north": { "material": "concrete", "color": "#869d06", "joint": 3.33, "jointColor": "#620c5f" },
+            "r7.wall.north-2": { "material": "fabric-charcoal", "color": "#37fb17", "metalness": 0.41, "turn": -66 },
+            "r7.wall.east-3": { "material": "leaf-dark", "color": "#961d17", "roughness": 0.22, "size": 213.91, "pattern": "grid" },
+            "r7.wall.west": "glass-clear",
+            "r7.wall.north-3": "paint-navy",
+            "r8.wall.south": { "material": "wallpaper-stripe", "color": "#badbc2", "metalness": 0.68, "size": 78.33 },
+            "r8.ceiling": { "material": "wood-walnut-dark", "color": "#df4445" },
+            "r9.floor": "walnut-dark",
+            "r9.wall.north": "ceramic-grey",
+            "r9.wall.east": "marble-carrara",
+            "r9.wall.south": { "material": "concrete", "color": "#756a45", "relief": 2.71, "turn": -1, "joint": 0.8, "pattern": "herringbone" },
+            "r9.ceiling": "fabric-charcoal",
+            "r10.floor": "leaf-dark",
+            "r10.wall.south": "glass-clear",
+            "r10.wall.west-2": "paint-navy",
+            "r10.wall.north": { "material": "wallpaper-stripe", "color": "#89d228", "roughness": 0.22, "opacity": 0.1, "turn": 323 },
+            "d1.frame": "wood-walnut-dark",
+            "d1.glass": "walnut-dark",
+            "d2.frame": "ceramic-grey",
+            "d2.glass": "marble-carrara",
+            "d3.glass": { "material": "concrete", "color": "#a3fab8", "metalness": 0.53, "joint": 2.56 },
+            "d5.leaf": "fabric-charcoal",
+            "d6.frame": { "material": "leaf-dark", "color": "#be524a", "roughness": 0.43, "turn": 84, "jointColor": "#1694b9", "pattern": "brick" },
+            "d6.glass": {
+              "material": "glass-clear",
+              "color": "#535fef",
+              "opacity": 0.98,
+              "size": 157.31,
+              "turn": 341,
+              "jointColor": "#762060",
+              "pattern": "planks"
+            },
+            "d7.frame": "paint-navy",
+            "d7.glass": { "material": "wallpaper-stripe", "color": "#3733ce", "turn": 231, "jointColor": "#577932" },
+            "d8.frame": "wood-walnut-dark",
+            "d9.frame": { "material": "walnut-dark", "color": "#eb9c11", "size": 184.21 },
+            "d9.glass": "ceramic-grey",
+            "d10.frame": { "material": "marble-carrara", "color": "#69bf50", "roughness": 0.72, "size": 107.22, "turn": 325, "joint": 0.07 },
+            "d11.leaf": "concrete",
+            "w2.glass": "fabric-charcoal",
+            "w3.frame": { "material": "leaf-dark", "color": "#d70ab1", "turn": -118 },
+            "w3.glass": { "material": "glass-clear", "color": "#3b2365", "roughness": 0.16, "joint": 0.5, "pattern": "herringbone" },
+            "w4.frame": "paint-navy",
+            "w4.glass": "wallpaper-stripe",
+            "w5.frame": "wood-walnut-dark",
+            "w6.frame": { "material": "walnut-dark", "color": "#39831f", "relief": 2.95 },
+            "w6.glass": "ceramic-grey",
+            "f1.body": "marble-carrara",
+            "f3.counter": "concrete",
+            "f4.counter": { "material": "fabric-charcoal", "color": "#c3bb4c", "turn": -63, "joint": 0.37, "jointColor": "#a1f6a5" },
+            "f6.body": { "material": "leaf-dark", "color": "#a212a9", "size": 84.88, "turn": 186, "pattern": "grid" },
+            "f7.body": "glass-clear",
+            "building.outside": "paint-navy",
+            "building.top": "wallpaper-stripe"
+          },
+          "furniture": [
+            {
+              "item": "majlis",
+              "at": [644, 527],
+              "turn": 30,
+              "size": [173, 271, 64],
+              "locked": true,
+              "paint": {
+                "base": { "material": "wood-walnut-dark", "color": "#551267", "roughness": 0.82, "metalness": 0.64, "size": 222.22 },
+                "cushions": "walnut-dark",
+                "arms": { "material": "ceramic-grey", "color": "#286c4a", "roughness": 0.18, "metalness": 0 }
+              }
+            },
+            {
+              "item": "coffee-table-round",
+              "at": [27, 929],
+              "up": 22,
+              "paint": { "top": { "material": "marble-carrara", "color": "#35d8d1", "metalness": 0.05, "opacity": 0.49, "joint": 2.41 } }
+            },
+            {
+              "item": "bed-single",
+              "at": [360, 587],
+              "up": 415,
+              "paint": {
+                "mattress": "concrete",
+                "legs": { "material": "fabric-charcoal", "color": "#718bff", "metalness": 0.83, "size": 110.99, "joint": 1.99, "jointColor": "#74726d" },
+                "pillows": { "material": "leaf-dark", "color": "#c1bc8c", "size": 25.26, "turn": -135, "pattern": "brick" }
+              }
+            },
+            {
+              "item": "wardrobe-2",
+              "at": [367, 404],
+              "up": 265,
+              "paint": {
+                "body": "glass-clear",
+                "base": "paint-navy",
+                "doors": { "material": "wallpaper-stripe", "color": "#5e589c", "turn": -164, "pattern": "herringbone" },
+                "handles": { "material": "wood-walnut-dark", "color": "#4b8d0a", "roughness": 0.08, "metalness": 0.98, "joint": 2.93, "pattern": "grid" }
+              }
+            },
+            {
+              "item": "tv-unit",
+              "at": [582, 248],
+              "up": 166,
+              "name": "Our new home",
+              "locked": true,
+              "paint": { "base": "walnut-dark", "doors": "ceramic-grey" }
+            },
+            {
+              "item": "base-cabinet-wide",
+              "at": [14, 1070],
+              "paint": {
+                "body": { "material": "marble-carrara", "color": "#77db42", "jointColor": "#9e2f37" },
+                "doors": "concrete",
+                "handles": { "material": "fabric-charcoal", "color": "#ab63c0", "opacity": 0.69, "turn": -308, "joint": 1.41, "pattern": "herringbone" },
+                "top": { "material": "leaf-dark", "color": "#4e34a2", "size": 304.8, "turn": 89, "jointColor": "#2f8e27" },
+                "splashback": {
+                  "material": "glass-clear",
+                  "color": "#b6d452",
+                  "roughness": 0.3,
+                  "relief": 0.8,
+                  "opacity": 0.83,
+                  "size": 354.61,
+                  "joint": 2.89,
+                  "pattern": "planks"
+                }
+              }
+            },
+            {
+              "item": "cooker",
+              "at": [649, 909],
+              "paint": { "body": "paint-navy", "oven": "wallpaper-stripe", "top": { "material": "wood-walnut-dark", "color": "#627675", "turn": -17 } }
+            },
+            {
+              "item": "towel-rail",
+              "at": [100, 111],
+              "turn": 53,
+              "paint": { "rail": "walnut-dark", "curtain": { "material": "ceramic-grey", "color": "#72f296", "roughness": 0.74, "pattern": "herringbone" } }
+            },
+            {
+              "item": "table-lamp",
+              "at": [474, 1046],
+              "paint": { "base": { "material": "marble-carrara", "color": "#ae82c5", "metalness": 0.87 }, "shade": "concrete" },
+              "lamp": { "on": true, "power": 4.749, "kelvin": 7098 }
+            },
+            { "item": "plant-small", "at": [520, 824], "up": 553, "name": "x", "paint": { "pot": "fabric-charcoal", "leaves": "leaf-dark" } },
+            { "item": "coffee-table", "at": [154, 522], "locked": true, "paint": { "top": "glass-clear", "shelves": "paint-navy" } },
+            {
+              "item": "base-cabinet",
+              "at": [180, 647],
+              "up": 517,
+              "locked": true,
+              "paint": {
+                "body": "wallpaper-stripe",
+                "base": "wood-walnut-dark",
+                "doors": "walnut-dark",
+                "handles": { "material": "ceramic-grey", "color": "#288341", "relief": 2.62, "opacity": 0.84, "pattern": "herringbone" },
+                "top": {
+                  "material": "marble-carrara",
+                  "color": "#cdfea5",
+                  "metalness": 0.42,
+                  "opacity": 0.46,
+                  "joint": 0.08,
+                  "jointColor": "#ad9412",
+                  "pattern": "brick"
+                }
+              }
+            },
+            {
+              "item": "coffee-table-round",
+              "at": [550, 574],
+              "locked": true,
+              "paint": { "top": "concrete", "legs": { "material": "fabric-charcoal", "color": "#2a3e99" } }
+            },
+            {
+              "item": "wall-light",
+              "at": [18, 74],
+              "paint": {
+                "base": {
+                  "material": "leaf-dark",
+                  "color": "#200dce",
+                  "roughness": 0.57,
+                  "metalness": 0.2,
+                  "relief": 1.72,
+                  "jointColor": "#21d279",
+                  "pattern": "brick"
+                },
+                "shade": "glass-clear"
+              },
+              "lamp": false
+            },
+            {
+              "item": "vanity",
+              "at": [19, 435],
+              "turn": 108,
+              "name": "🛋 corner",
+              "locked": true,
+              "paint": {
+                "doors": {
+                  "material": "paint-navy",
+                  "color": "#dface0",
+                  "metalness": 0.78,
+                  "relief": 1.75,
+                  "opacity": 0.07,
+                  "size": 278.73,
+                  "pattern": "grid"
+                },
+                "top": "wallpaper-stripe",
+                "basin": { "material": "wood-walnut-dark", "color": "#a6008a", "turn": 282 },
+                "handles": "walnut-dark"
+              }
+            },
+            {
+              "item": "towel-rail",
+              "at": [657, 849],
+              "size": [292, 9, 115],
+              "name": "Room 2",
+              "paint": {
+                "rail": {
+                  "material": "ceramic-grey",
+                  "color": "#22e073",
+                  "metalness": 0.17,
+                  "relief": 1.2,
+                  "opacity": 0.76,
+                  "size": 84.85,
+                  "jointColor": "#12b118"
+                },
+                "curtain": {
+                  "material": "marble-carrara",
+                  "color": "#7ca857",
+                  "relief": 0.3,
+                  "opacity": 0.72,
+                  "size": 175.37,
+                  "turn": 320,
+                  "joint": 1.94,
+                  "pattern": "brick"
+                }
+              }
+            },
+            {
+              "item": "vanity",
+              "at": [103, 417],
+              "paint": {
+                "body": { "material": "concrete", "color": "#07c1ee", "metalness": 0.67, "opacity": 0.43, "size": 221.2, "joint": 2.63 },
+                "base": "fabric-charcoal",
+                "doors": { "material": "leaf-dark", "color": "#2f32e9", "size": 119.08, "pattern": "planks" },
+                "top": { "material": "glass-clear", "color": "#789de6", "relief": 0.12, "joint": 1.19 },
+                "handles": { "material": "paint-navy", "color": "#7c7a44", "opacity": 0.35, "turn": 254, "jointColor": "#136b43" }
+              }
+            },
+            {
+              "item": "island",
+              "at": [223, 130],
+              "size": [194, 94, 70],
+              "name": "🛋 corner",
+              "paint": {
+                "body": { "material": "wallpaper-stripe", "color": "#2d8a50", "metalness": 0.34, "size": 294.65, "joint": 4.95 },
+                "handles": "wood-walnut-dark",
+                "top": { "material": "walnut-dark", "color": "#eefb5e", "opacity": 0.1, "turn": -290 }
+              }
+            },
+            {
+              "item": "wardrobe-3",
+              "at": [288, 995],
+              "size": [93, 279, 165],
+              "paint": { "body": "ceramic-grey", "base": "marble-carrara", "doors": "concrete", "handles": "fabric-charcoal" }
+            },
+            {
+              "item": "dining-chair",
+              "at": [373, 1065],
+              "size": [246, 149, 71],
+              "name": "Zoë’s room",
+              "paint": {
+                "seat": "leaf-dark",
+                "back": "glass-clear",
+                "frame": { "material": "paint-navy", "color": "#0ca08d", "roughness": 0.94, "metalness": 0.67, "size": 29.83, "jointColor": "#a6e7b5" },
+                "legs": "wallpaper-stripe"
+              }
+            },
+            {
+              "item": "pendant",
+              "at": [424, 149],
+              "size": [14, 57, 194],
+              "paint": { "cord": { "material": "wood-walnut-dark", "color": "#a54c1e", "roughness": 0.09 }, "shade": "walnut-dark" },
+              "lamp": false
+            },
+            {
+              "item": "pendant",
+              "at": [159, 957],
+              "locked": true,
+              "paint": {
+                "cord": "ceramic-grey",
+                "shade": { "material": "marble-carrara", "color": "#11ceb6", "relief": 1.23, "size": 81.3, "turn": 180, "jointColor": "#5463e2" }
+              }
+            },
+            {
+              "item": "fridge",
+              "at": [369, 273],
+              "turn": 292,
+              "name": "غرفة الجلوس",
+              "paint": { "body": { "material": "concrete", "color": "#1faa9b", "roughness": 0.96, "jointColor": "#18427e" }, "handles": "fabric-charcoal" }
+            },
+            {
+              "item": "desk",
+              "at": [81, 588],
+              "turn": 266,
+              "size": [239, 242, 86],
+              "name": "غرفة الجلوس",
+              "paint": { "legs": { "material": "leaf-dark", "color": "#551481", "metalness": 0.64, "size": 203.01 } }
+            },
+            {
+              "item": "fridge",
+              "at": [291, 776],
+              "locked": true,
+              "paint": {
+                "doors": { "material": "glass-clear", "color": "#9d75ae", "relief": 0.6 },
+                "handles": { "material": "paint-navy", "color": "#19cb17", "metalness": 0.16, "pattern": "grid" }
+              }
+            },
+            { "item": "own-model", "at": [420, 663], "up": 24, "size": [143, 190, 214] }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "invented 13",
+    "link": "#h1AJWGBP0wRMvGhHQQ0JQGurVSAu2rGMEHLIDQsWSLHDMAAeepMcoPm4XPWocOljri9dMSlxaowkyAmIplz2jdPCigOR70shHzbGARmkdahp1eNFRoDjZwjXCNcLQ5oClSJGNCC9iL36SRqxhDcPaH6mhYB4TCf4FssVS2wOBOkRErnuMjJVSKX0PN3dvAgrNRvbBdNFUl3fvH7ShycFCqsBhy4lceDnmbUTDykg9OrEPjVEaJCgFifRwIl7A2vIZlvvZNgbJ7Pg22EFrjnZsPMEWIzoFc30JHqzF8HQMEGDKCAPrZOB1wTpkQ4D8k8NoBAgPa9OSDWvCj41cRIHnWwPO4UwCrd0CQIgE7sShkfn7UAzHVFXDQRqN2Nr5bHb7TYI0WRBlg0jDXBLbHgHSyze7LDEgV1iVzWZCL4sT2S1BodSTFUSLejzYnD0RQBR5FfLEIB0ynt5jOEuEdlgVNQ9kWnGdnes3RqZuoBh23ZiIi0qEOs4JM0af7nxCQrw1Ij7MeSRBxtDg6wg3mFxDSu63nPp2NZbTwr8ehDzRCQoS9ynSDRR7UDEQwQ30xIyF6pFDQU89EMjwUv0TLw2KvsQdfXsoY5A6U8mqVoQ1ZVdmgOGp5EAiQ2LDrSTcDncA4TjZJqO1NPR7pngZrckveGDyahsrV9rVIdKj8w4PP5uVFfYtnpTJrGVrmJgFDr4S9NyCwAKwNaCBG6rAkCsp7rCNyQ4bTSAkeFClm05Gw3CpGKuvrArtnr8jJ2uCCeaFzHvJ28UwC6F7O6Guy8L4ZhN9OLRbkzhj0Q6uILvdqTI8MfLNTAeqDizHxgDgh0qTpr7r6EYSyP2GH7hwQ2itrRnBrNfTNdrEkweeo8I3g52fLi3OVVXxzNler4RKES83M2wOegFPuSxzG5COIzMbIirsnYactE8lXWg1XYWDFLz37D9N8Z0MQyG8V44NMZGGWH3mH0XvUGYY1DNjNk4GNmudhgCd6ZHCMrC1PfofS7D5CSlt0DkJ5OOHYmRZpajXSSHYnLuqamwNs6cKbgtZzJC3Gx70s3ULrC6IcCD0TeDBTDD7pcNJe7APkBnlqXEgvpIwHei6pfcdHDsCt4Ge4qBoAif5USiHzFiI9cGUoT7vSbLOpXnSOm34tDLoydpRaEccNoxy2QyoC7QOvYHev1BKI2RTIQrQvdKViB0LnbBmlMEoL7GUFRYhfsxAPGhx8ebN",
+    "unpacked": "#h1AECEe4C6dQrKFJ96u8VPPyJjHuxDCGIx0AgBUFnnc5LIBXOUzdQyK68Lfmk5hTzUQZLkzG5MOeU97AP9P6j1RepzBwx5pIIVmXGAFyyG6RqvACAd6YbJ3LwzvPccr1IdNrVbS8lGTpBKhdaLPYMv4xs4fvPxnflaTmz39AJNHWYT1WnyASdEuR5A4A3Pm58eFvcEc9NYgiLWerQwzBf9ADholYbmAIBnoVNwmZrAhoaAPv8We2AAUnKISwDbHPNcDKAISJpAAKpXKcAYPfRD5MBB0hZIJqAKsAwqvP34gAZWxL0vsZNoAl044WT0ipQAKv6lSN2WSsAa8PLVGIbw0Aq7aHq5mYXuAwQM0F2EbTTANjAsuRE8xHQoucv7hpGLtAAQ0sae5OivEghWTPj5L5uDgRrbAZWuWBQzVYwWKIYI1AALvlVjXufvB9SiSdOeGscEk1dz5CVW8iAJPq8k5G4mxIT4lXDMhPEMO0Eni6cuHvZSp0kWPjTlLxSpzfCqvHMJXN0zP5lUTbxZJ2g6iY7VO92AHoFcUUNAnQJk48fnLjJa4JzIcQQl3Lg9AiLPww3HqhJUa3QPMVhMauLXhtG9WkvoHNzDsfW8rZmBI0PHpSjPIirAKpamatyYoJPq1KBMjphcJBBm0EJoiTSMTLbOnj571hXBNLlCSbCM65AVUvlqtn3IcDWQ66L3xm3fD61V2aNzN9UAF1jE9zGH4dOwbILv7wgZIAIWQiIsqovOEHyLDTGx6ZCBRGEKqjEucyVhLtgbI3kkGDgpQpo1a33pTeZA9olofPSSHPhvTG5hGnAo7pWuVNGKsPQquOmw0bAbSp0kV2I6v0ESleEuGucstLFwGl2yBEZjqIVQiWLGHPSzCzRph0EgcZrAAd2rgSh63MAx5yWpOKuJtOwnZZuVpjnEN4X2MEKr9rPQuPYiGNFU69Oml2FjbiOF1CCd8UMOk0UkVNsFRPkrWd1OntjaJEBcnGArQZfKrMfV5DK7FkydZHK7QotrzaFpHUFBipUzaE8mroOvx54aUDPFnBSxphPVyyWgBEuM5yXeZaBL7jyXUcwssqDg6c1FBT6c5ALLmKIbYWHKK9wHCOGaNtpFqLzwP8wl4MQDfEFuzaNtHL6rhCMf6D3eB8aqNagHlaSBBchvf1Ivk8LEqjBBb8Ma0DNu634kASX0LqHrwHtZnD1DZtiBM1LndEMWiCmw8BCk2LvRE1DKzlhOALHsnNFbb5yLTUEHTSz6dtBy2xBACjcR8AAnBGdyt6",
+    "code": "#q10049475961816007934705102948008176675451638884182871595493319990110254818543090645654426640437479800242096592067154011119276658020951758284284248488459152607870245505477065470201944550773058245761021340312698691809295101528068988788941531576697955788552081799987425362884662424719543938787283270465101497740280971962500396408434186296001160009346628630656825201603916806419019360235916360234278186843905408774817661732656210958617955875374206338422892638200162703014348904253718847956345092955025462792791271097101006884722230859633149683417994644907354452617503547876119833024656364393607534837012455091343105505533450275253175318665378235935003330948023617455694361490294003957428996823704320783622211390574056965051981352843707271319070544796168457012063421885780221070331289107544298426884403805381077914722242461467955255412037854970582420972125446314533620325205591119994190091941969721261321994415677604565335930736058561484192332676345715704536439659522662976512752125509533677568358635721297982358623816423574582999366529115444120926850642115952453787294939282026915537549850918370415127383109130525704438019189680025733116050016964640124603350651640617489906140514754575936004983317167460867686645457172310479759167115512439652795213969098074691096228668908380761312195127131105272516825591711817004559198527283848351408411893439269108124481507727845324135567736036415469265718772323829643397848343485446518989488245491754372588824100655099440255609102444449108505334271125734884546182655341316492968402343045835349860215360823393959886329491195253253422134849547250012351681296636075812153112787359194000626691247509394691631868561328872022303001693625798398227260106176591266564070509553760608547536926787419409672010871546305705997467368949002611735205923128516181391407895394393071725739950843432270507353618043587331834954603840082383001509251886040162871399036382378055336343607898943655451082747762472846617554132574110944597406530870573248840229305184372588571292997206573822660153635708907248611723594021095864401899817804477833221352399754795227829760271638143217354621614565519347873695930146150645053979718870825767527372821386271",
+    "home": {
+      "format": "home-plan",
+      "version": 1,
+      "unit": "cm",
+      "name": "Our new home",
+      "ceiling": 296,
+      "walls": { "outer": 35, "inner": 12 },
+      "rooms": [
+        { "id": "r1", "use": "hall", "corners": [[0, 0], [466, 0], [466, 1027], [0, 1027]], "typed": [0, 1] },
+        { "id": "r2", "use": "kids", "corners": [[1122, 0], [1122, 1027], [478, 1027], [478, 0]], "typed": [1] }
+      ],
+      "doors": [
+        { "id": "d1", "kind": "swing", "from": [478, 90], "to": [478, 5], "height": 230, "hinge": "from", "opens": "west" }
+      ],
+      "windows": [
+        { "id": "w1", "from": [40, 0], "to": [140, 0], "sill": 20, "top": 209 },
+        { "id": "w2", "from": [518, 0], "to": [618, 0], "sill": 23, "top": 225 },
+        { "id": "w3", "from": [0, 351], "to": [0, 431], "sill": 53, "top": 225 }
+      ],
+      "fixtures": [
+        { "id": "f1", "kind": "toilet", "corner": [986, 0], "size": [73, 51], "back": "east" },
+        { "id": "f2", "kind": "bathtub", "corner": [299, 782], "size": [76, 86], "back": "east" },
+        { "id": "f3", "kind": "shower", "corner": [105, 286], "size": [74, 96], "back": "south" },
+        { "id": "f4", "kind": "toilet", "corner": [773, 296], "size": [57, 53], "back": "north" },
+        { "id": "f5", "kind": "shower", "corner": [663, 10], "size": [72, 90], "back": "east" },
+        { "id": "f6", "kind": "shower", "corner": [857, 70], "size": [60, 90], "back": "north" },
+        { "id": "f7", "kind": "toilet", "corner": [348, 545], "size": [96, 41], "back": "north" }
+      ],
+      "checks": [
+        { "id": "c1", "from": [0, 943], "to": [1122, 943], "cm": 1120 },
+        { "id": "c2", "from": [20, 1027], "to": [20, 0], "cm": 1027 }
+      ],
+      "start": { "at": [277, 492], "look": 153 },
+      "designs": [
+        {
+          "name": "Room 2",
+          "light": "evening",
+          "paint": {
+            "r1.floor": { "material": "paint-terracotta", "color": "#3db13d", "metalness": 0.81, "relief": 2.77, "joint": 1.55, "pattern": "brick" },
+            "r1.skirting": { "material": "plaster-micro", "color": "#188f2d", "relief": 0.28, "pattern": "herringbone" },
+            "r1.ceiling": "wood-walnut",
+            "r2.wall.south": { "material": "walnut", "color": "#69c1c5", "metalness": 0.29, "opacity": 0.29 },
+            "r2.wall.north": "ceramic-white",
+            "r2.skirting": { "material": "ceramic-plain", "color": "#1c33dd", "joint": 0.43 },
+            "r2.ceiling": "stone-dark-slate",
+            "w1.glass": "fabric-linen",
+            "w2.glass": "leaf-green",
+            "f1.body": "metal-brass",
+            "f2.body": "paint-terracotta",
+            "f3.tray": "plaster-micro",
+            "f3.glass": "wood-walnut",
+            "f4.body": { "material": "walnut", "color": "#8c5f64", "relief": 1.93, "opacity": 0.35, "size": 2.89, "jointColor": "#6c5d01" },
+            "f6.glass": "ceramic-white",
+            "f7.body": { "material": "ceramic-plain", "color": "#bb7b34", "opacity": 0.41, "size": 286.65, "jointColor": "#8b7029", "pattern": "brick" }
+          },
+          "furniture": [
+            { "item": "armchair", "at": [367, 469], "turn": 324, "locked": true, "paint": { "back": "stone-dark-slate", "legs": "fabric-linen" } },
+            {
+              "item": "coffee-table",
+              "at": [858, 970],
+              "paint": { "legs": { "material": "leaf-green", "color": "#9eda9e", "size": 34.14, "turn": 13, "joint": 0.35, "pattern": "grid" } }
+            },
+            {
+              "item": "side-table",
+              "at": [935, 747],
+              "turn": 260,
+              "up": 312,
+              "size": [37, 96, 236],
+              "name": "مجلس الرجال",
+              "paint": { "legs": { "material": "metal-brass", "color": "#eda157", "metalness": 0.69, "size": 48.38, "turn": 280, "jointColor": "#7312b6" } }
+            },
+            {
+              "item": "cot",
+              "at": [219, 841],
+              "size": [111, 192, 10],
+              "name": "Zoë’s room",
+              "paint": {
+                "mattress": { "material": "paint-terracotta", "color": "#6be7d2", "turn": 61, "jointColor": "#5467ee", "pattern": "grid" },
+                "base": { "material": "plaster-micro", "color": "#b18332", "size": 89.62 },
+                "legs": "wood-walnut",
+                "headboard": { "material": "walnut", "color": "#ebdcbd", "size": 110.23, "jointColor": "#66fee9" }
+              }
+            },
+            {
+              "item": "sideboard",
+              "at": [889, 681],
+              "locked": true,
+              "paint": { "body": { "material": "ceramic-white", "color": "#313799", "size": 289.55, "turn": -286 } }
+            },
+            {
+              "item": "base-cabinet",
+              "at": [122, 931],
+              "locked": true,
+              "paint": {
+                "doors": { "material": "ceramic-plain", "color": "#df742b", "roughness": 0.22, "relief": 0.67, "pattern": "grid" },
+                "top": "stone-dark-slate"
+              }
+            },
+            { "item": "fridge", "at": [778, 632], "paint": { "body": "fabric-linen", "doors": "leaf-green" } },
+            { "item": "mirror", "at": [704, 477], "paint": { "glass": "metal-brass" } },
+            {
+              "item": "wall-light",
+              "at": [558, 57],
+              "locked": true,
+              "paint": { "base": { "material": "paint-terracotta", "color": "#27daa9", "relief": 2.71, "opacity": 0.78, "pattern": "brick" } },
+              "lamp": false
+            },
+            {
+              "item": "plant",
+              "at": [641, 386],
+              "name": "Zoë’s room",
+              "paint": {
+                "pot": "plaster-micro",
+                "soil": {
+                  "material": "wood-walnut",
+                  "color": "#c3ae17",
+                  "metalness": 0.92,
+                  "relief": 1.39,
+                  "opacity": 0.27,
+                  "size": 242.79,
+                  "jointColor": "#fad5c8",
+                  "pattern": "herringbone"
+                },
+                "leaves": "walnut"
+              }
+            },
+            {
+              "item": "own-model",
+              "at": [651, 338],
+              "turn": 50,
+              "name": "Room 2",
+              "paint": { "body": { "material": "ceramic-white", "color": "#391f2a", "roughness": 0.62, "size": 380.8, "turn": 108, "pattern": "grid" } }
+            },
+            {
+              "item": "art-frame",
+              "at": [191, 683],
+              "name": "غرفة الجلوس",
+              "paint": {
+                "frame": { "material": "ceramic-plain", "color": "#614346", "metalness": 0.84, "relief": 1.42, "jointColor": "#2ab861" },
+                "border": "stone-dark-slate",
+                "picture": "fabric-linen"
+              }
+            },
+            {
+              "item": "cot",
+              "at": [1014, 926],
+              "paint": {
+                "base": "leaf-green",
+                "legs": "metal-brass",
+                "frame": "paint-terracotta",
+                "headboard": { "material": "plaster-micro", "color": "#6bd814", "size": 260.47, "turn": 335 }
+              }
+            },
+            {
+              "item": "base-cabinet-wide",
+              "at": [630, 243],
+              "up": 418,
+              "name": "غرفة الجلوس",
+              "paint": {
+                "body": { "material": "wood-walnut", "color": "#35c30c", "size": 54.89 },
+                "base": { "material": "walnut", "color": "#aa51fd", "relief": 2.53, "joint": 0.92 },
+                "handles": { "material": "ceramic-white", "color": "#7b8a77", "roughness": 0.77, "turn": -294, "pattern": "brick" },
+                "top": { "material": "ceramic-plain", "color": "#655baa", "metalness": 0.9, "relief": 1.73 },
+                "splashback": "stone-dark-slate"
+              }
+            },
+            { "item": "stool", "at": [406, 780], "paint": { "seat": "fabric-linen" } },
+            {
+              "item": "range-hood",
+              "at": [507, 14],
+              "up": 450,
+              "size": [214, 281, 57],
+              "paint": { "body": { "material": "leaf-green", "color": "#acddf4", "roughness": 0.7, "metalness": 0.79 } }
+            },
+            { "item": "art-frame", "at": [1066, 61], "paint": { "frame": "metal-brass" } },
+            {
+              "item": "sideboard",
+              "at": [9, 875],
+              "turn": 266,
+              "name": "غرفة الجلوس",
+              "locked": true,
+              "paint": { "base": { "material": "paint-terracotta", "color": "#8b50fb", "opacity": 0.68, "size": 237.72 } }
+            },
+            {
+              "item": "floor-lamp",
+              "at": [1060, 505],
+              "turn": 183,
+              "paint": {
+                "base": { "material": "plaster-micro", "color": "#5f4084", "relief": 1.28, "opacity": 0.31, "joint": 3.33, "jointColor": "#0d1342" },
+                "shade": "wood-walnut"
+              }
+            },
+            {
+              "item": "coffee-table",
+              "at": [18, 155],
+              "name": "غرفة الجلوس",
+              "locked": true,
+              "paint": {
+                "top": { "material": "walnut", "color": "#8b26e0", "turn": -352, "joint": 1.32 },
+                "shelves": "ceramic-white",
+                "legs": "ceramic-plain"
+              }
+            },
+            {
+              "item": "bed-king",
+              "at": [751, 593],
+              "turn": 282,
+              "locked": true,
+              "paint": {
+                "mattress": { "material": "stone-dark-slate", "color": "#15b441", "joint": 4.91 },
+                "cover": { "material": "fabric-linen", "color": "#166b36", "roughness": 0.92, "metalness": 0.58, "joint": 2.04 },
+                "pillows": "leaf-green"
+              }
+            },
+            {
+              "item": "outdoor-chair",
+              "at": [139, 373],
+              "turn": 163,
+              "up": 94,
+              "size": [144, 242, 118],
+              "paint": {
+                "back": { "material": "metal-brass", "color": "#54b02b", "relief": 1.14, "joint": 1.32 },
+                "legs": "paint-terracotta",
+                "arms": { "material": "plaster-micro", "color": "#83c108", "roughness": 0.08, "turn": -167, "pattern": "herringbone" }
+              }
+            },
+            { "item": "wardrobe-3", "at": [454, 119], "size": [94, 274, 4], "locked": true, "paint": { "body": "wood-walnut" } }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "invented 25",
+    "link": "#h1AIctNm9gtdBHJiuywHgpmzNhbwZxWXxCuITgIRbKziQVCDbI5m0kcePJDvfCZTE1SpOZQW8CYI6kpNm494v8ef8lN1po3wH5Qm0LQKI8gviceOEVzr3f27CbCLMKBKYmifpFUm2EjdVKBp2CwQiMPjBorzLSVFp0j7qsoGl9tIOVSaWZBwTPN5WdCftTUmNBpgBoHTEuJa1JKngzCPvnB1Qgxn0mUKOmZOHGmu1AzweYCD4y14SB6pLxtoLEmQ6z5qJEEd6lD8024aa0jbZSgVfe87hbugJRhqNbF4pDuF5iaRGPHlzeN0574dJyIn0HR90T82s7oZJGwleDY5mnEAJxFBoEUDA0MWIaAcXxutDBsnDIbu4qkdSTu5z290BpSO7x9SSsrxO6Cg86vP1gDe4JfHjbQw3cdQAU5t91GYxmkEqQWG9hi5e7LgezhquuVj7Jq2rjJcWqHaNjXhHjQ9d8SF44peZQPn4vDYu14i5qEuMRn62Lgh51RyNas41Iwgq1pMu7mLMjMiWpJSqU34E41iXQ9YoXyydKJPF222ymC5eqVTxeHqjXhkm6IjPvLz1fcxdEW6jJNXEI9ySV4gsuwjUZuKx3rn3lmSktF0GlQjdVqipMtonDvyb7eaD4rm4cqb1zWK9DHN3oljYAABJNl6W573qJ1u914vXcj3CItul6GUB0RMuAYqkH8YQkNEUX0xqgdZvATpFq91Zvd0CDXYT0sQqnVQdmDbJojoK2HxVRXNihFOpT4M9K3ByrjnJedirI4sFQhK2dLCmiZJpfDHFZtiRe6DAPHsKWGhrpD8FNcZ6RP7Gg5EqH3tfid6G9PE0iW7CTg2OMh0cAsO5zvBSxi2tpxr5RDDgzNX9pxu01DnDbzgXWgITUHCVAW639gaFu7IZLYQqlfSXVvvvUikspHB0lCouTd70Ah4gXV1bKLMPHnhU9ILEFXLs1JtXb1vLSJIfrbks4nZpL0DCzmm5ZEPOd2nkrT1NssQg31AvqArGvVCdkRn08ZzfSoC37cRkTh6Gr8fi6G36FIAInx17pubRPBvSifnFCkXdKK8iz1jdNRrIlp4y1X5vS0Gb9PIWBBqZOPJEBUEqVXStPWIVkSRmK2sUghlgSLrgZsUps8BCQtcXgKnlc1Zdi5d1TTEkqK5pDHxV4upZt5ZYSvPUmeXlxJjrbBEGVT7QfdimLBBf6ggvvdBDRCMmhkw7dpHd4FIxHRGy8N68ex2kq0fHV7DgCvyyNA8POvdHm9Yvq8JMdDA0QxyM6SCHJr7nvKIOOubwAYhTDzTS11DpI0brZZLapx5nOKDnSUmCf7nEFQUbPB4FKe6T8JRKgCaKeJfR8TOo60u697R5RUpysVpDwypxF3Gr7SqPCG2UTxcZRHqLSPSAxEJwEIZv1HtpSaX92TvpPj95CQkf3USKvLE0CDzawXLsMgvamnfabJp8jlDPNa7BVZszg8LkYAVNvSRDygt6RwCp8WQ9nekxsTTHP8iFLwMSV3mSqEu1LPeCcOiTFPEthSHbTm31Qk5LXJScbwtmf0UiENrUIkbKdg8PZ5jTDjgC9STnE8cIDOvQiOQjmOIkyeXyOf6SEOwJCr6SZ6mDYk745WP7s17p1FPFSMSHLwg9ddZICfgEeQ8Ten",
+    "unpacked": "#h1ADIrrRLtIaEQCj49eZF8VySlPqjNyFkgcSp5uEdmiKZkAKzp7SLbX7dL6jKQegIEFsAjszTlh7e17Gp2vC85ZGbqADYMf7Pt7RQBcfmfS92dUVGF9mIXBgvYMAGz5cE9HpDKRKmf3Wwx063S3PyGYHGMQ6Ad3z5giy2oqASnHdA0PDahAS9BipPWmaAAeYxKl2D6B2AJxO8FITwUjAJTkIq1Oe5dAGca7yJXGnhO041qX1hjcgATXfHxRghpHAr3jWIYW5M7ATYzADjNUHWCOZ6ayibBKOCLeHvqnt3NEAFiQKDjSZuxDjCnz7brpMASce7xJ931lHAgD18ZcIMVcJw37gAPh3fNMigjL6vZoBFU69hiPcYPjqAKpfuInNzytL0mLIOvDeAXQjWXNeNL23MAKqozJQgh6ALEwzHw4K6XaAQT9yFhZhC2QqtbVMdWAXUBSFrhQdTaRSBL9mgCuTtyvBiJEPU4VS0JJzAAv9ODSP3Bs8sn0Du7RBBigQ7FTZMO4AwoOILnrkocDq3HztGrKznD0RwE4EdHnqBh6K7d3J2HvRbDIwWW4zFeBM08LkesfX6CYOZ5vEu0wTAAceNebKNxPFoGwZbrq0cmVyEdKch9pdvAgL4Qd7YCLBAhA28K4Usj4GQmfaUz8NDfG4ufQ7taa3mA7RJPL7Pz6RAK7m6uEjxOAD1YJiwlrl7bAFVXmWduOlULCg7q2IOyBXAgdrH4Vp6QPBY2Aih2Daf6B9GEmHiESIuSHfCAjVZqKbAGAsfY6EVSYNN2n1hODpcsCPFGyqX9mgHAAoJf3tryplAIRFoKIOfmSDu324XaUHX9AF1wnKZn1R5RjKBpwgNNXCBMoE4yOvm91AzPwlKymq5uAKpalhWIGv6NxU0CSZZnikQeOoZUZKWDSAKqvCT2MdGFJVCgGItrPzEANmCiItolRPAiSmARfQerBLaFtPEdijlCVs1YfO70AgxEwQ0BlXlKQ9Cjq9mw9e1eLJPOyt3RUN5yCUbc3g02fcXCYlfEPNXGBJDt1ZnfzlQaVPHJHDV3FioQAAcjvz4KIPyAFcKzPFDaTYAGB1Y0hAaAMBCwSmEv6WQuAKpiFrPkHCpUwM4xhfAuJKDgjnScP2Os5AYmW1G8cB6RAPlmBVyVQDbCJEzrJgFMPtAJJO11QWSLeACktYtj6b4SAGO5AvMhfT6A4Ty5z9qPODT5EtfrPi0MbPnog7MZgxmFAZHVO8StvNRLEy6AyESYubIe93jgD7hX8UaQrB23R1BAAp80z0HJcQPAWaX30VKGmAQJO1P7zSldFOyh5l9snq0jAAgTL0Rh8aAVc7VY0CP7GPCL0GgybDxkuLNomhjnXvifAoJXfhINw0cAFVT4THovQUEINAl6jJltRMr1EdXetHyXRP8GaBl72QLDZzb4Gy4kjsSGWG0pj0ZRXCqAnufsuYfnJwO1LKsMy9VTzoWj7GLvjlAR2o0vymmqwMr2Nz4dvnriA0TikS8LeBiDmmwO5L2344M7xomqX3zx7AJnztztnuqqPcQ8bYeKKn0AA4FKytVPw9DwPUSkZN1ZbVHg1KOtfypXAHl00omjjmfAAd1vb9L9oFCRMyxOcPX5bC2nLCatiJijBMhnQLrhyENCIht4CoBmLGBH5B8iizrbDAQQMiIBapr0VFsugJbj6GuQzlIBCFep1mEIgW2NFnVLoAA7dSSmKrfLPMM51EjnWqUU2YHpJislWbJmeTBN28fBPA844f3n6h",
+    "code": "#q100447536961363409392166434330380486867507408744828552687731244467694129736075436321064439034089304308117254006538914215585744088932461534467869583677913843243244882168875456171017427136404622416546688089939962027078346902017749720034140812166542968876444826149749191992453370334598033389210458828813573326124581870468707186602849163637898505952090228177376623756481239496617374750674635701546307319372428996902738198251802707019197723220386364165254737613261601791813889294202017792844205741820004991604021148759591232279608389036528707556045484541983056836021246818210529686458044919607085137093640636762481706352842806402608657602726236784609361377334374778414926573024016883892490616943422116363887597312953584807802609857571420687701144663921940326709512231520539918886291998266431010276323475046374518731243715644491516605607334017646394543068223286567211919606722817893381291807572062464168715633280659742664821601736032190928236243855866673319435570286919254544308238144852419667385113851883495926196850278569196627741028999161509332674210375162300258746486048063761274046096906413191479164508728342408848386706102432072950013321924312718136475659666546736863721657451781941023765229374056260371806966750262105757681341774942613309604688472754651791811201657844532792267384523992465816063058266879377594248051988787066944363954460383719622960935023892293111820678804185869100687639477025103542567957731833866681183736752908621356878709813534879322920198411520712584499652745034601651021642411319085065494735625427845489018221916741841352514009215847269458654656312135360672623545447485686543085900457756994140316982315446859323047331186662612163325534239989420941917315829749550230525285960046215213096437302912233585838139235865764573204579240490206267933667045419598444700855640520373886720234404244777784183791270508150834428623411504040746911421397204624395604137199606788082238791514793435365282203873938509495975531636358056415354338076565829033434675371956870665669050506057264034737589776586372919724076386516603619019080422363300371601753485337761855742553475990545904660522515390933909181882087676850096253342822101161129731648134415373384535109055430059849524573926431238228556857609580604220637900289031611754975587507226324155275908634906102608514964171437546523400573366729155826005629385211374741603584029470026399148320605804692368044575665084898424342951195361516861159896334418587680370894703073799130130604258503319715273066617151046180003607478039205940765354550379078801243934937207416756393333880492745946010390215337790137564903305677680514900763922118677020899330714494501583631063820656328777306133622093070219094153105637815593390247025473245613789093373492631451151266247929266740062117304827079117379930512060596404973011066256335090971699200785501072835343668384656132758900650153257233127216645345538143828836558321738852335842164196321575783175790426184980619583729596563511",
+    "home": {
+      "format": "home-plan",
+      "version": 1,
+      "unit": "cm",
+      "name": "غرفة الجلوس",
+      "ceiling": 264,
+      "walls": { "outer": 13, "inner": 10 },
+      "rooms": [
+        {
+          "id": "r1",
+          "name": "🛋 corner",
+          "use": "laundry",
+          "corners": [[667, 850], [39, 850], [39, 801], [0, 801], [0, 0], [667, 0]],
+          "typed": [2, 3, 5]
+        },
+        { "id": "r2", "use": "bedroom", "corners": [[677, 850], [677, 0], [1088, 0], [1088, 850]], "typed": [1] }
+      ],
+      "doors": [
+        { "id": "d1", "kind": "slide", "from": [677, 90], "to": [677, 5], "height": 202, "clearWidth": 71 }
+      ],
+      "windows": [
+        { "id": "w1", "from": [40, 0], "to": [140, 0], "sill": 72, "top": 215 },
+        { "id": "w2", "from": [717, 0], "to": [817, 0], "sill": 62, "top": 203 },
+        { "id": "w3", "from": [0, 622], "to": [0, 702], "sill": 94, "top": 232 }
+      ],
+      "fixtures": [
+        { "id": "f1", "kind": "bathtub", "corner": [335, 107], "size": [76, 73], "back": "east" },
+        { "id": "f2", "kind": "kitchen-sink", "corner": [719, 665], "size": [31, 74], "back": "north" },
+        { "id": "f3", "kind": "kitchen-sink", "corner": [454, 386], "size": [72, 43], "back": "west" },
+        { "id": "f4", "kind": "bathtub", "corner": [993, 303], "size": [82, 89], "back": "west" },
+        { "id": "f5", "kind": "toilet", "corner": [373, 367], "size": [65, 89], "back": "south" },
+        { "id": "f6", "kind": "toilet", "corner": [853, 55], "size": [35, 73], "back": "south" },
+        { "id": "f7", "kind": "toilet", "corner": [880, 582], "size": [83, 46], "back": "west" },
+        { "id": "f8", "kind": "kitchen-sink", "corner": [729, 586], "size": [48, 45], "back": "north" },
+        { "id": "f9", "kind": "basin", "corner": [967, 668], "size": [70, 69], "back": "north" },
+        { "id": "f10", "kind": "basin", "corner": [434, 636], "size": [31, 42], "back": "north" }
+      ],
+      "start": { "at": [198, 169], "look": 259 },
+      "designs": [
+        {
+          "light": "night",
+          "paint": {
+            "r1.wall.south": "paint-white",
+            "r1.wall.west": { "material": "paint-navy-light", "color": "#73f9e7", "relief": 1.5, "opacity": 0.9 },
+            "r1.wall.south-2": "wallpaper-lattice",
+            "r1.wall.west-2": { "material": "wood-laminate-grey", "color": "#2986b0", "relief": 2.18, "opacity": 0.6, "size": 219.86, "turn": 331 },
+            "r1.wall.north": { "material": "door-najdi", "color": "#05fdae", "relief": 1.97, "jointColor": "#8b4272", "pattern": "planks" },
+            "r1.ceiling": { "material": "ceramic-subway", "color": "#d39241", "roughness": 0.95, "metalness": 0.62, "relief": 0.71, "opacity": 0.57, "joint": 3.15 },
+            "r2.floor": "marble-nero",
+            "r2.wall.north": { "material": "terrazzo", "color": "#e2bb1d", "joint": 1.33, "jointColor": "#2a7f96" },
+            "r2.wall.south": { "material": "fabric-navy", "color": "#45201e", "turn": 86, "joint": 1.51 },
+            "r2.ceiling": "mirror",
+            "d1.frame": { "material": "glass-smoked", "color": "#f0c65e", "joint": 2.56, "pattern": "planks" },
+            "d1.glass": { "material": "paint-white", "color": "#92e8de", "jointColor": "#c263d1" },
+            "w1.frame": "paint-navy-light",
+            "w3.frame": { "material": "wallpaper-lattice", "color": "#950e72", "metalness": 0.84, "size": 265.47, "turn": -252, "pattern": "herringbone" },
+            "f1.body": "wood-laminate-grey",
+            "f2.cabinet": { "material": "door-najdi", "color": "#7268e2", "metalness": 0.8, "joint": 1.61 },
+            "f3.cabinet": "ceramic-subway",
+            "f3.counter": "marble-nero",
+            "f5.body": "terrazzo",
+            "f6.body": { "material": "fabric-navy", "color": "#540923", "metalness": 0.6, "turn": 143 },
+            "f8.cabinet": "mirror",
+            "f8.counter": { "material": "glass-smoked", "color": "#49512c", "opacity": 0.29 },
+            "f9.body": "paint-white",
+            "f10.body": "paint-navy-light",
+            "building.outside": { "material": "wallpaper-lattice", "color": "#cb1764", "relief": 2.04, "joint": 3.37 },
+            "building.top": "wood-laminate-grey"
+          },
+          "furniture": [
+            {
+              "item": "sofa-3",
+              "at": [764, 155],
+              "turn": 217,
+              "up": 415,
+              "locked": true,
+              "paint": {
+                "frame": "door-najdi",
+                "back": "ceramic-subway",
+                "arms": { "material": "marble-nero", "color": "#41c5f2", "roughness": 0.96, "relief": 1.78, "size": 163.19, "turn": 35, "joint": 0.5 },
+                "cushions": { "material": "terrazzo", "color": "#0c39a7", "jointColor": "#eac187", "pattern": "herringbone" }
+              }
+            },
+            {
+              "item": "dining-chair",
+              "at": [25, 795],
+              "turn": 309,
+              "up": 73,
+              "locked": true,
+              "paint": { "seat": { "material": "fabric-navy", "color": "#fc33dd", "roughness": 0.04, "opacity": 0.71, "size": 55.86 }, "back": "mirror" }
+            },
+            { "item": "dining-table", "at": [961, 439], "up": 153, "paint": { "frame": "glass-smoked", "legs": "paint-white" } },
+            {
+              "item": "bed-double",
+              "at": [4, 163],
+              "size": [42, 59, 241],
+              "name": "Zoë’s room",
+              "paint": {
+                "base": "paint-navy-light",
+                "headboard": "wallpaper-lattice",
+                "mattress": { "material": "wood-laminate-grey", "color": "#ed30a5", "opacity": 0.83, "turn": 151 },
+                "cover": "door-najdi",
+                "legs": { "material": "ceramic-subway", "color": "#d310f3", "opacity": 0.72, "jointColor": "#23ec57", "pattern": "grid" },
+                "pillows": "marble-nero"
+              }
+            },
+            { "item": "wardrobe-3", "at": [541, 560], "up": 352, "paint": { "body": "terrazzo" } },
+            { "item": "wall-shelf", "at": [790, 558], "paint": { "shelves": "fabric-navy" } },
+            {
+              "item": "island",
+              "at": [936, 750],
+              "turn": 179,
+              "size": [142, 51, 253],
+              "paint": {
+                "body": { "material": "mirror", "color": "#7e26f8", "turn": -72, "pattern": "grid" },
+                "base": "glass-smoked",
+                "handles": { "material": "paint-white", "color": "#cc9d7b", "joint": 1.28, "jointColor": "#a85d20" },
+                "top": "paint-navy-light"
+              }
+            },
+            {
+              "item": "range-hood",
+              "at": [471, 144],
+              "turn": 161,
+              "up": 302,
+              "size": [17, 89, 276],
+              "locked": true,
+              "paint": { "body": { "material": "wallpaper-lattice", "color": "#5ff4a0", "opacity": 0.28, "pattern": "herringbone" } }
+            },
+            {
+              "item": "floor-lamp",
+              "at": [763, 816],
+              "up": 336,
+              "size": [178, 68, 36],
+              "name": "غرفة الجلوس",
+              "locked": true,
+              "paint": {
+                "base": {
+                  "material": "wood-laminate-grey",
+                  "color": "#d48d6c",
+                  "roughness": 0.42,
+                  "opacity": 0.51,
+                  "turn": -132,
+                  "joint": 1.37,
+                  "jointColor": "#8eb8fd",
+                  "pattern": "grid"
+                },
+                "shade": { "material": "door-najdi", "color": "#719d09", "opacity": 0.29, "turn": -329, "jointColor": "#850691", "pattern": "planks" }
+              }
+            },
+            {
+              "item": "rug",
+              "at": [451, 305],
+              "up": 32,
+              "paint": { "rug": { "material": "ceramic-subway", "color": "#37a8b4", "turn": 292, "joint": 4.92 }, "border": "marble-nero" }
+            },
+            {
+              "item": "outdoor-chair",
+              "at": [223, 84],
+              "turn": 107,
+              "up": 305,
+              "size": [48, 104, 135],
+              "paint": {
+                "seat": { "material": "terrazzo", "color": "#871002", "turn": -175, "jointColor": "#eae965" },
+                "back": "fabric-navy",
+                "legs": { "material": "mirror", "color": "#abc2cd", "roughness": 0.59, "metalness": 0.92, "relief": 0.97, "joint": 2.49 },
+                "arms": "glass-smoked"
+              }
+            },
+            {
+              "item": "chest",
+              "at": [516, 47],
+              "up": 553,
+              "name": "Room 2",
+              "paint": { "doors": { "material": "paint-white", "color": "#1ed71a", "opacity": 0.77 } }
+            },
+            { "item": "ceiling-light", "at": [972, 405], "turn": 262, "locked": true, "paint": { "shade": "paint-navy-light" }, "lamp": false },
+            {
+              "item": "towel-rail",
+              "at": [915, 590],
+              "turn": 79,
+              "name": "غرفة الجلوس",
+              "paint": { "rail": "wallpaper-lattice", "curtain": "wood-laminate-grey" }
+            },
+            {
+              "item": "art-frame",
+              "at": [756, 289],
+              "turn": 160,
+              "name": "Room 2",
+              "paint": { "frame": { "material": "door-najdi", "color": "#ee93d6", "jointColor": "#163f88" }, "border": "ceramic-subway" }
+            },
+            {
+              "item": "ceiling-light",
+              "at": [315, 165],
+              "turn": 312,
+              "name": "🛋 corner",
+              "locked": true,
+              "paint": { "shade": "marble-nero" },
+              "lamp": { "on": false, "power": 0.062, "kelvin": 2478 }
+            },
+            { "item": "rug", "at": [287, 204], "paint": { "rug": { "material": "terrazzo", "color": "#d26274", "relief": 0.66, "size": 263.14 } } },
+            {
+              "item": "shoe-cabinet",
+              "at": [33, 704],
+              "paint": {
+                "body": {
+                  "material": "fabric-navy",
+                  "color": "#93b629",
+                  "roughness": 0.76,
+                  "relief": 2.9,
+                  "size": 377.22,
+                  "joint": 4.76,
+                  "jointColor": "#ccf621"
+                },
+                "doors": { "material": "mirror", "color": "#93fe28", "joint": 0.12, "jointColor": "#440f63", "pattern": "grid" },
+                "handles": { "material": "glass-smoked", "color": "#76eaed", "jointColor": "#e32f3d", "pattern": "brick" }
+              }
+            },
+            {
+              "item": "sofa-2",
+              "at": [542, 142],
+              "turn": 58,
+              "paint": {
+                "frame": { "material": "paint-white", "color": "#368598", "roughness": 0.86, "metalness": 0.81, "turn": 163, "pattern": "herringbone" },
+                "back": { "material": "paint-navy-light", "color": "#ed1fac", "metalness": 0.84, "size": 96.81 },
+                "arms": "wallpaper-lattice",
+                "cushions": "wood-laminate-grey"
+              }
+            },
+            {
+              "item": "coffee-table",
+              "at": [233, 843],
+              "turn": 63,
+              "paint": {
+                "shelves": "door-najdi",
+                "legs": { "material": "ceramic-subway", "color": "#acf35a", "metalness": 0.18, "jointColor": "#82b06b", "pattern": "herringbone" }
+              }
+            },
+            {
+              "item": "plant",
+              "at": [193, 371],
+              "turn": 267,
+              "up": 345,
+              "size": [75, 105, 172],
+              "name": "x",
+              "paint": { "pot": "marble-nero", "soil": "terrazzo" }
+            },
+            {
+              "item": "bed-double",
+              "at": [336, 313],
+              "turn": 276,
+              "up": 299,
+              "name": "🛋 corner",
+              "paint": {
+                "base": { "material": "fabric-navy", "color": "#757d38", "relief": 1.13, "turn": -251, "jointColor": "#cb9d9b" },
+                "headboard": { "material": "mirror", "color": "#56d2d9", "roughness": 0.12, "opacity": 0.94, "turn": -63 },
+                "mattress": "glass-smoked",
+                "cover": { "material": "paint-white", "color": "#5f7971", "relief": 1.97, "opacity": 0.19, "size": 310.91, "turn": -18 },
+                "legs": "paint-navy-light",
+                "pillows": { "material": "wallpaper-lattice", "color": "#5bfc8f", "roughness": 0.15, "turn": 27, "joint": 2.02, "jointColor": "#8f93b8" }
+              }
+            },
+            { "item": "pendant", "at": [944, 803], "name": "Room 2", "paint": { "cord": "wood-laminate-grey", "shade": "door-najdi" } },
+            {
+              "item": "majlis",
+              "at": [886, 491],
+              "turn": 151,
+              "up": 387,
+              "paint": {
+                "base": { "material": "ceramic-subway", "color": "#cfbd7a", "metalness": 0.47, "relief": 0.42, "opacity": 0.41, "turn": -309, "joint": 0.8 },
+                "cushions": "marble-nero"
+              }
+            },
+            { "item": "ceiling-light", "at": [535, 595], "turn": 44, "lamp": { "on": true, "power": 4.767, "kelvin": 4065 } },
+            {
+              "item": "sofa-l",
+              "at": [786, 116],
+              "turn": 208,
+              "size": [67, 229, 110],
+              "paint": {
+                "frame": "terrazzo",
+                "back": "fabric-navy",
+                "legs": "mirror",
+                "cushions": { "material": "glass-smoked", "color": "#1a871c", "turn": 323, "joint": 1.14 }
+              }
+            },
+            {
+              "item": "desk",
+              "at": [586, 840],
+              "turn": 299,
+              "paint": {
+                "top": "paint-white",
+                "legs": { "material": "paint-navy-light", "color": "#9518e6", "opacity": 0.96, "pattern": "grid" },
+                "drawer": "wallpaper-lattice"
+              }
+            },
+            {
+              "item": "desk",
+              "at": [114, 375],
+              "up": 199,
+              "paint": {
+                "top": "wood-laminate-grey",
+                "legs": { "material": "door-najdi", "color": "#f5acc6", "relief": 1.84, "size": 217.95, "turn": 93, "jointColor": "#35a984" },
+                "drawer": "ceramic-subway"
+              }
+            },
+            { "item": "art-frame", "at": [116, 327], "turn": 12, "locked": true, "paint": { "frame": "marble-nero", "picture": "terrazzo" } },
+            {
+              "item": "dining-table",
+              "at": [710, 174],
+              "locked": true,
+              "paint": {
+                "top": { "material": "fabric-navy", "color": "#d0f32b", "roughness": 0.52, "opacity": 0.09, "jointColor": "#bb6370" },
+                "frame": { "material": "mirror", "color": "#bee669", "turn": -189, "jointColor": "#0883ee", "pattern": "grid" }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "invented 26",
+    "link": "#h1AIUAd4lyYlZGiT7FlC5qXtVlXEiN8902vP5LpBWQ55cfKMAbHSzn60jHslYr0e8eQhItVtnQiSCLkIN3bc8rskZmLWfgisChLg8BcJOtWsWEnQL4rdQ76RKGyCXf6auJ9UdrVcmrtY7xhU6L1oeU9vairfNQbNrJ8MK4IDfSAg5GPXMsNrbowixpTwVF7q8JDrlldnK8h2AE57DRxCsWwT02xwVLOGqvFx2DNtdHN7FjVam3C0JFtgpbXvSQfCAKk43C629IK8KKct6CHZTNnBaKqmUmXuMArcAMDyUuDFGZjbtV6YPsH4O0FotLRIuNftPbAmHkuVLq9AP6KYWahNdeKBGvOwG8RnOmBi0poLgA9H82eCYZlOEfYbvT9VvdaSdldV2ZuJB5J52pHzw79WXBdHowtgVfFORa7MYarvPAWALqgU3xN3sHDxXPlzcuDoCUCfSHoZgIfeCKZgvzMBSQiFUrTb19ynVZEzgiP1sAyv7E01NFf22WNZI07sJD7oBu6AJClqNVEoq4S8hI8UuJDJOSR3Ob94OmyBSZepXNlRjvdB58rGUidqZvMzzUekCF9PpT8MG5pkvPKPBJvpATpQtXJMfXyKZCHo3IOzMKZI9kyxrGoYXiqA73xoNqP2RyHp7lZBacYB6M9tYmABYYw9fzX8vFqbSsIpX6bER3vld9wqxVdKQCiA2VCRavEtpkQyfp6fKFJAQGXkdw1WLO1I2vDJDaDKlq8NKyAwu4QTopzRAySygLyxo9ki15Q7TePbl0kiOaUBvTZQSXCmEyJZHBsXUVmyOEO5cA1vD2xiJsbEgELUal5BSrO6GGXtY6EU7rV9JqCxoCA18021FztAMbaPk9VOXofA6MAgUv9ggoGUCi9y46qcOL2cFCJuYNS9LlhhRZYAlfWULmS9qagZX6Rp2gYH5OpOxOvPKz3QDBEIB3WnG7HUIUWPH6YWERiNaKIkru8VIISECTAVbLELmo4XTqxpcpt2YgaAh3gr3vrSIOOSg59QUNDyqBastfANEVF2NW3jLWfUQSCNQLN0XPAJfuSbQY99K0W8QIkYt1SGkhTXOCNYV46OyV0MHv9J39ZdXQP1uPPEPAr21Jhv7SB6414QNVM51iEZ0dYOoV6haVSGoWP1tFDzlIDEfQIiqE9dnNxzLdxZ6q3IxbvOHVtjXreIXzOtCChwz4McERktNKC2vcNiDFSSyKo5xjINgGa3IHjiB4KZsM40C53ssHlIpbMDWHIjHek5QF90vY6NLgafpF8skEKbs5t6iyo8kKvCWAHftQXxHopImCbGIVsAZJ5noM3vgpBjpxxnHO9ObM2kPb8t1DnfS9F0GH9A49qOKKTPQkEjj4MbBUQQ24k39TJgyDdoOD4UP1DeHUS5t51IDhczOxKAHyOSDQZMxOqnQE5e49Rx8S97R8uMK7MCogOSHKSPg2UJQZSpB6lfOdDy7GmFrewwSBSCDuZokdYsmsIRQduHvNio8rKRjEUXiZlZTEg3CEdqIjtoDfw448sYelzHxI4vQiEn9nHM2ltRdqqHvNY7enKcIN2gU3rN3uEG2OnBG98hRxkHXlHaEK6ExgF6OA7U3jud7sTbD0UAE7E9BFpOfF",
+    "unpacked": "#h1AC987ix8pOgQCj49eZF8VySlPqjNyFkgcSp5uEfMMLvBAVV9HwuBCo1VCPIArjmuTWCmcN5Ck28FuAI856ydRJPsAFce9ikjSGgVHpwZcXBADoAVYWfIqBPzZVCU5Dv8ilSGMRg9hlDTjPcBbx3qtlLWA0AG9KYS4252hAJQ8MVAlqAiPcKimXI9TnOADlDBd1kh3qPxbyHZ4YKi9IYJkoKvtkuGNtrUMM012kmAjQZ41f35hKRf9OCuIxvGbSHLTKlDKP77KRDQLLXUYmEAoOhWaTfW3PAOVhxyHYO0xPMSQiqWjnP7BDgtOImmPdFCwfZ8w5IQruBmL1CEVoHdmI8PynvvLUVjAQAoaLPALTrAK4ebQNfx3uDIhXKWbzPWeBceaewBh14WCOYoMh5RDQ2DAS13QKiZYHDwNFksbHnD9ApQ9VsSjvZAMqTDGWdNvnuAQT9VRVYp2cHHtnuXQL6V6AgPntEKBjv6AwNvGVHKfxmA1kKmJrPXU0BCLq6HgBZrmAgSJ1Gyf8tXLEzXyNKEu6RENxxeP7rK7WBNLcjO3xtEsBGr7EUCMyg4CZFdzQOSZ9XAFX4jfCsrw8LaFr4Mg9Y6JJlwQJgTXG40Sa16opeJYmMAKoFQubX0WqCTvXXtAz8Y4BC27y0KM8qyBcgmwOAGLLaBdVP86KSPKTUozoTv142l0JdndrupdgmZExkHBanKq5JPBnUqGYB1pCAoVGBrhZfWMAVv5WAAfvuZHn40nXiYxGeAVuqswcE3XxG8Jy9g7nik0LPdZAPyKVLaAT2w5fn32tqCU854ORl9mxM2fNbxg1PaCBh7c5jx70RfTD5a2JJsr5ZCZGoCLamIisQ7wzNiN9yMCBxwqlfW1Uc7Rv6PqUcsMjbRX9yWCsKA7JBdNhYARNP0kLPfKi33Kb9wMb50Tw4pYCyJdNLEZuUwhRQxiXHzstgwaJjKW6VOS9YOI5IXAJL9p9wQ4rVCGIRFziAJsC3R78PaPAAdsXkPBZobR1Yu0jNRyxqAgYprJqpw0zB8wdykWRk2eLEvFm0MMFJTLKFAcmYjC5EAM7KAATOMqHAH8NyaJ0icCERIXcaL2DhHO1NCjhDKOyuAbJ1dI1cEHQNzegDxiMcbpBe56rSX2hPSAA4XUcUkRbpBcekPDTdCaOAKqshwHoipaBNOBxwqehlYBNLJzx28M5SDZi8I2T4zjhDDOoQuTTMQbT5mNahqV0vcC3Saq7JMLGVCPPYqVstk6MAVIA7K9UWZERjKgHXWccRgAKoPhhEPS2FAKvDsREw5ZYBECZQIAHi55AUSOBdseFCRLktIShXx4gEAZRWZD3iXX3DJvGtDywXHWC0Ik1FbOvvZS3MVSx0Fc9UIpqlwXtKztwAK6PsIsNZcYEL4gdgHVHMcAAtVOIB37VmAdbjSizoQpHAKpbxLZYbiBLZIlNPu2ec0SlcjkIiG9EoAQQILHh5B1ALL58SWlaMnZOp3qj1dI2pfAptWANBczaPAFVgkLBQUJeAznBNGzmgo4AK7esZapYbqR1fQOd5JuVOD7YoJjTknklFJbZyXfusYDABC8wRfIGBdDGcb5B14t00AaagpkpLFIGC53ikwxsC1iRKF3GHvak2gTHbfuB4xosAAGS2g3fpRn0AGcu6IcwyIPAJOTkIx0qWWNjDTdhtki2YAVzp7uxNJvCBNOQJ8jauBNB1z4brf5WyGNtr6XjpKpsaCxKIUhMZnXZAHa9XMS93dnEYfaTY0CvZ",
+    "code": "#q100440098412307860313276520671806715400799234827028617412741127289200543055622537695650157196710021373746956372158036325504926689464290942696282221668070305775022485492804183663149691804581186607784412086541065380715411073469586081497727941699308300707393014651079520869777434899552984926571805928192886002258046103248867878461822769655836671064562260022727161019004664487841259330107469316202330434922559695923687419406729825440265410701683274985525592841830016792937724077332234077915719106610587498774072829513655123707270971319046346889314062592348677508189707491390487957931588827311724232936827763460875086112840927610364265633988223505560276402434995273938035190190487823588605786955033535725276303688364542624320171219901485352486625663244895820212956693760264179115750796343708793312693081373047444658219598407107591828194564276528566727004321369905704919958824285210623691562317077212778417913023449059190417862212302484706525021223194436747205995929162363158064693556282608131218001138517221022029766146693950100237892734065923618836314102859474336366948460123348089431950519874486064033659155035440985426349447446384681964467923142267315544548181242812570719104515046988354241078037601545777517603504340843058656733633373079349295177935840252577245541124538934129852665114518239605146775649243337450416765190319258969979952490681481480999967371005996389130032364157202274379462451554048932972421578711836951582415481924845832032431417012582082560038810096415652879723438094236991868526066030666331133280747769426592389138257554043392028502322207427526087058087768819981271495689888958253117973298307596590972448722163476857949274203093369342475247249428281795731860352579128533970374544859386997536028148804840401251879254246560193565525989249012317744920900179237401173244753663367062072551196791307009499030708821047944365368179476648457593355901067507033033398635414182717201372301010975733460163651575835403674703306494805834057066916971182365649697164751464106428198390355643477570760911525592693269983146805820190249480680352908821489022679173170020610034313643082506004399942955744626530755070697123418544303420302795290315202586966957899421324409958813678303414481747990801738377915259391513493805415847550194313256383410705435348059675799367155275994823714080861084012417314512435431440808738013304500339238846672974502848272248224124839219356331068700530083984172437570957977506531399357993177025119826886491830684142162889750451983270156000209223397078666488290749938423360449121172789572827134114850672526898875055931646940441662341553265614297263359517719418192168535297898066459157752395579596562342864324274063934377075164412008973402915521750626187131626559781526947711012898655175954467108425236307181136683714774091369979502661476939595573997663301823517442556676051590161566718144724866960165518449106402583485565954378002108355743",
+    "home": {
+      "format": "home-plan",
+      "version": 1,
+      "unit": "cm",
+      "name": "غرفة الجلوس",
+      "ceiling": 350,
+      "walls": { "outer": 22, "inner": 15 },
+      "rooms": [
+        { "id": "r1", "use": "kitchen", "corners": [[379, 323], [0, 323], [0, 0], [379, 0]], "typed": [0, 1] },
+        {
+          "id": "r2",
+          "use": "other",
+          "corners": [[394, 0], [775, 0], [775, 57], [815, 57], [815, 107], [814, 107], [814, 323], [394, 323]],
+          "typed": [0, 1, 2, 3, 4, 7]
+        },
+        {
+          "id": "r3",
+          "use": "kitchen",
+          "corners": [[0, 338], [304, 338], [304, 1037], [91, 1037], [91, 934], [0, 934]],
+          "ceiling": 250,
+          "typed": [0, 1, 2]
+        },
+        { "id": "r4", "use": "storage", "corners": [[814, 1037], [319, 1037], [319, 338], [814, 338]], "typed": [0, 1] }
+      ],
+      "doors": [
+        { "id": "d1", "kind": "open", "from": [394, 5], "to": [394, 90], "height": 215, "clearWidth": 73 },
+        { "id": "d2", "kind": "slide", "from": [90, 338], "to": [5, 338], "height": 228, "clearWidth": 80 },
+        { "id": "d3", "kind": "slide", "from": [484, 338], "to": [399, 338], "height": 190, "clearWidth": 65 },
+        { "id": "d4", "kind": "slide", "from": [319, 428], "to": [319, 343], "height": 198, "clearWidth": 76 }
+      ],
+      "windows": [
+        { "id": "w1", "from": [40, 0], "to": [140, 0], "sill": 80, "top": 184 },
+        { "id": "w2", "from": [434, 0], "to": [534, 0], "sill": 97, "top": 184 },
+        { "id": "w3", "from": [0, 168], "to": [0, 248], "sill": 21, "top": 184 },
+        { "id": "w4", "from": [0, 591], "to": [0, 671], "sill": 18, "top": 220 }
+      ],
+      "fixtures": [
+        { "id": "f1", "kind": "shower", "corner": [294, 165], "size": [74, 74], "back": "west" },
+        { "id": "f2", "kind": "kitchen-sink", "corner": [188, 17], "size": [73, 45], "back": "south" },
+        { "id": "f3", "kind": "toilet", "corner": [128, 360], "size": [69, 58], "back": "north" },
+        { "id": "f4", "kind": "shower", "corner": [612, 160], "size": [77, 68], "back": "west" },
+        { "id": "f5", "kind": "shower", "corner": [459, 505], "size": [38, 94], "back": "north" },
+        { "id": "f6", "kind": "bathtub", "corner": [434, 96], "size": [37, 67], "back": "west" }
+      ],
+      "designs": [
+        {
+          "name": "Our new home",
+          "light": { "time": "evening", "exposure": 1.172, "sunFrom": 164.457, "sunHeight": 72, "sun": 6.7, "sky": 3.2, "lamps": true, "lampLevel": 0.7 },
+          "openDoors": ["d4"],
+          "paint": {
+            "r1.wall.south": "paint-warm-grey",
+            "r1.wall.west": "paint-charcoal",
+            "r1.wall.east": { "material": "wood-oak", "color": "#6e67ab", "turn": 235, "joint": 0.7, "jointColor": "#8fc8b0" },
+            "r1.ceiling": "oak",
+            "r2.wall.north": "parquet-herringbone-oak",
+            "r2.wall.east": "porcelain-greige",
+            "r2.wall.north-2": "stone-travertine",
+            "r2.wall.east-2": "carpet-grey",
+            "r2.wall.south": "fabric-leather",
+            "r2.wall.south-2": "metal-brushed",
+            "r2.skirting": "paint-warm-grey",
+            "r3.wall.south-2": { "material": "paint-charcoal", "color": "#034cbf", "turn": 116, "jointColor": "#93b82f" },
+            "r4.floor": "wood-oak",
+            "r4.wall.south": "oak",
+            "r4.wall.east": { "material": "parquet-herringbone-oak", "color": "#52fc97", "pattern": "planks" },
+            "r4.ceiling": "porcelain-greige",
+            "d2.frame": "stone-travertine",
+            "d3.frame": "carpet-grey",
+            "w1.frame": "fabric-leather",
+            "w2.frame": "metal-brushed",
+            "w2.glass": "paint-warm-grey",
+            "w3.glass": "paint-charcoal",
+            "w4.frame": { "material": "wood-oak", "color": "#c6cfb6", "relief": 0.39 },
+            "f5.tray": "oak",
+            "f5.glass": { "material": "parquet-herringbone-oak", "color": "#ed05e6", "joint": 4.52, "jointColor": "#b5312f", "pattern": "grid" },
+            "building.outside": "porcelain-greige",
+            "building.top": { "material": "stone-travertine", "color": "#55a897", "metalness": 0.8, "size": 72.84, "turn": 216, "jointColor": "#b3ae80" }
+          },
+          "furniture": [
+            {
+              "item": "sofa-2",
+              "at": [268, 304],
+              "up": 209,
+              "name": "Our new home",
+              "paint": {
+                "frame": "carpet-grey",
+                "back": { "material": "fabric-leather", "color": "#8cbc3c", "metalness": 0.09, "jointColor": "#8d6fed", "pattern": "grid" },
+                "legs": { "material": "metal-brushed", "color": "#94d6b4", "metalness": 0.96, "joint": 4.17, "pattern": "herringbone" },
+                "arms": "paint-warm-grey"
+              }
+            },
+            { "item": "office-chair", "at": [733, 716], "turn": 27, "paint": { "seat": "paint-charcoal", "base": "wood-oak" } },
+            {
+              "item": "dining-table-round",
+              "at": [526, 143],
+              "locked": true,
+              "paint": { "top": { "material": "oak", "color": "#b67faf" }, "legs": "parquet-herringbone-oak" }
+            },
+            {
+              "item": "bed-king",
+              "at": [79, 440],
+              "name": "🛋 corner",
+              "paint": {
+                "base": { "material": "porcelain-greige", "color": "#f537e7", "relief": 2.72, "opacity": 0.13 },
+                "cover": {
+                  "material": "stone-travertine",
+                  "color": "#75a033",
+                  "roughness": 0.15,
+                  "metalness": 0.51,
+                  "relief": 1.61,
+                  "size": 281.35,
+                  "joint": 2.9,
+                  "pattern": "planks"
+                },
+                "legs": "carpet-grey",
+                "pillows": { "material": "fabric-leather", "color": "#590845", "roughness": 0.35, "metalness": 0.62, "joint": 2.67 }
+              }
+            },
+            {
+              "item": "chest",
+              "at": [790, 509],
+              "turn": 63,
+              "size": [81, 47, 247],
+              "name": "غرفة الجلوس",
+              "paint": {
+                "body": {
+                  "material": "metal-brushed",
+                  "color": "#e71988",
+                  "roughness": 0.45,
+                  "joint": 1.96,
+                  "jointColor": "#bc463f",
+                  "pattern": "herringbone"
+                },
+                "doors": "paint-warm-grey"
+              }
+            },
+            {
+              "item": "shoe-cabinet",
+              "at": [122, 620],
+              "size": [184, 278, 190],
+              "name": "x",
+              "locked": true,
+              "paint": { "body": "paint-charcoal", "doors": "wood-oak" }
+            },
+            {
+              "item": "wall-cabinet",
+              "at": [809, 383],
+              "turn": 97,
+              "size": [218, 35, 28],
+              "paint": {
+                "body": { "material": "oak", "color": "#e618c5", "roughness": 0.46, "opacity": 0.15, "joint": 4.85 },
+                "base": "parquet-herringbone-oak",
+                "doors": "porcelain-greige"
+              }
+            },
+            {
+              "item": "washing-machine",
+              "at": [755, 87],
+              "paint": {
+                "body": { "material": "stone-travertine", "color": "#a5ca84", "opacity": 0.9, "turn": 29, "joint": 2.51 },
+                "glass": "carpet-grey",
+                "handles": "fabric-leather"
+              }
+            },
+            { "item": "pendant", "at": [177, 122], "paint": { "shade": { "material": "metal-brushed", "color": "#229104", "roughness": 0.56 } } },
+            {
+              "item": "curtain",
+              "at": [568, 177],
+              "size": [81, 11, 70],
+              "name": "Zoë’s room",
+              "locked": true,
+              "paint": {
+                "curtain": { "material": "paint-warm-grey", "color": "#67ea23", "metalness": 0.09, "relief": 2.14, "size": 290.25, "jointColor": "#7e5f4b" }
+              }
+            },
+            {
+              "item": "outdoor-table",
+              "at": [668, 71],
+              "up": 236,
+              "paint": {
+                "top": "paint-charcoal",
+                "legs": { "material": "wood-oak", "color": "#4cf557", "opacity": 0.68, "size": 106.35, "turn": 239, "joint": 4.12 }
+              }
+            },
+            {
+              "item": "chest",
+              "at": [25, 814],
+              "paint": {
+                "legs": "oak",
+                "doors": "parquet-herringbone-oak",
+                "handles": { "material": "porcelain-greige", "color": "#98778b", "pattern": "planks" }
+              }
+            },
+            {
+              "item": "majlis",
+              "at": [282, 44],
+              "turn": 222,
+              "size": [12, 258, 111],
+              "locked": true,
+              "paint": {
+                "base": "stone-travertine",
+                "frame": { "material": "carpet-grey", "color": "#7f5e5a" },
+                "arms": { "material": "fabric-leather", "color": "#31cf3f", "size": 112.02, "jointColor": "#c451ad" }
+              }
+            },
+            {
+              "item": "bed-double",
+              "at": [219, 967],
+              "turn": 295,
+              "paint": {
+                "base": "metal-brushed",
+                "headboard": { "material": "paint-warm-grey", "color": "#a117b5", "roughness": 0.85, "relief": 1.75, "turn": -109, "jointColor": "#758a99" },
+                "mattress": { "material": "paint-charcoal", "color": "#78002b", "turn": -259 },
+                "cover": "wood-oak",
+                "legs": "oak"
+              }
+            },
+            {
+              "item": "tall-cabinet",
+              "at": [740, 321],
+              "name": "غرفة الجلوس",
+              "locked": true,
+              "paint": { "body": "parquet-herringbone-oak", "doors": "porcelain-greige" }
+            },
+            {
+              "item": "side-table",
+              "at": [370, 306],
+              "turn": 327,
+              "paint": {
+                "top": { "material": "stone-travertine", "color": "#89e3b2", "relief": 2.52, "size": 300.47, "jointColor": "#ed30a7" },
+                "legs": { "material": "carpet-grey", "color": "#cb4067", "metalness": 0.2, "relief": 2.1, "joint": 1.26, "jointColor": "#015ac9" }
+              }
+            },
+            {
+              "item": "vanity",
+              "at": [154, 439],
+              "turn": 140,
+              "paint": {
+                "base": {
+                  "material": "fabric-leather",
+                  "color": "#65006b",
+                  "metalness": 0.24,
+                  "relief": 2.94,
+                  "size": 294.74,
+                  "turn": -167,
+                  "jointColor": "#cc9ddd",
+                  "pattern": "herringbone"
+                },
+                "doors": "metal-brushed",
+                "top": "paint-warm-grey",
+                "basin": "paint-charcoal",
+                "handles": { "material": "wood-oak", "color": "#057033", "relief": 0.66, "turn": -273, "jointColor": "#0c6808" }
+              }
+            },
+            {
+              "item": "dining-chair",
+              "at": [508, 203],
+              "turn": 208,
+              "up": 259,
+              "locked": true,
+              "paint": {
+                "seat": { "material": "oak", "color": "#10f0ad", "roughness": 0.8, "metalness": 0.31, "jointColor": "#bfcd51", "pattern": "planks" },
+                "back": { "material": "parquet-herringbone-oak", "color": "#24c6c0", "metalness": 0.31, "size": 36.97, "turn": 213 },
+                "legs": {
+                  "material": "porcelain-greige",
+                  "color": "#c03717",
+                  "roughness": 0.43,
+                  "opacity": 0.44,
+                  "joint": 3.84,
+                  "jointColor": "#834265",
+                  "pattern": "herringbone"
+                }
+              }
+            },
+            { "item": "outdoor-table", "at": [0, 353], "locked": true, "paint": { "top": "stone-travertine", "legs": "carpet-grey" } },
+            {
+              "item": "coat-rack",
+              "at": [554, 705],
+              "locked": true,
+              "paint": { "rail": "fabric-leather", "handles": { "material": "metal-brushed", "color": "#a02f4b", "metalness": 0.32, "relief": 1.54 } }
+            },
+            {
+              "item": "dining-table",
+              "at": [558, 703],
+              "up": 357,
+              "name": "مجلس الرجال",
+              "locked": true,
+              "paint": {
+                "top": "paint-warm-grey",
+                "frame": { "material": "paint-charcoal", "color": "#825db0", "relief": 1.82, "turn": -304, "jointColor": "#fbaaf0" },
+                "legs": "wood-oak"
+              }
+            },
+            { "item": "pendant", "at": [99, 531], "size": [201, 215, 183], "paint": { "shade": "oak" } },
+            {
+              "item": "art-frame",
+              "at": [713, 57],
+              "size": [205, 236, 104],
+              "locked": true,
+              "paint": {
+                "frame": { "material": "parquet-herringbone-oak", "color": "#3a2e4c", "roughness": 1, "size": 188.33, "joint": 2.41, "pattern": "planks" },
+                "picture": "porcelain-greige"
+              }
+            },
+            {
+              "item": "bookshelf",
+              "at": [20, 4],
+              "up": 60,
+              "paint": {
+                "frame": "stone-travertine",
+                "shelves": { "material": "carpet-grey", "color": "#003267", "roughness": 0.35, "size": 284.16 },
+                "books": "fabric-leather"
+              }
+            },
+            {
+              "item": "nightstand",
+              "at": [158, 284],
+              "size": [247, 81, 251],
+              "name": "🛋 corner",
+              "locked": true,
+              "paint": {
+                "doors": "metal-brushed",
+                "legs": {
+                  "material": "paint-warm-grey",
+                  "color": "#b0c7e7",
+                  "roughness": 0.12,
+                  "relief": 2.69,
+                  "opacity": 0.3,
+                  "size": 197.59,
+                  "joint": 2.39,
+                  "jointColor": "#78f120",
+                  "pattern": "grid"
+                }
+              }
+            },
+            {
+              "item": "curtain",
+              "at": [738, 591],
+              "size": [178, 54, 222],
+              "locked": true,
+              "paint": { "rail": { "material": "paint-charcoal", "color": "#bbf201", "roughness": 0.35, "metalness": 0.19, "joint": 0.79 } }
+            },
+            {
+              "item": "base-cabinet",
+              "at": [237, 615],
+              "name": "🛋 corner",
+              "paint": {
+                "base": { "material": "wood-oak", "color": "#75e389", "metalness": 0.92 },
+                "doors": { "material": "oak", "color": "#c153d5" },
+                "handles": { "material": "parquet-herringbone-oak", "color": "#ce98e1", "roughness": 0.18, "turn": 8, "joint": 2.64 },
+                "top": "porcelain-greige"
+              }
+            },
+            {
+              "item": "dining-chair",
+              "at": [497, 84],
+              "paint": {
+                "seat": { "material": "stone-travertine", "color": "#6596fe" },
+                "legs": { "material": "carpet-grey", "color": "#d3622e", "relief": 0.81, "joint": 2.19 }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "invented 7",
+    "link": "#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",
+    "unpacked": "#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",
+    "code": "#q1004375847615952823020614809298739142774841205561267380670260727163761614603801676535446312878837511910604911809955879455607169806004442847689200803815462276588207560592302720345563097310006738367850645642032045431152052025098640775163287347252095775500190341119429677124672281780963006436311409557214870748150819030562277972124418578609024346296952479237566335000400654545945262908470236188905030342090395222700933994734759051680910524946796713943331432611496546990837082396906009962565312708003724944445141429041646968176414934642024924439984207277264578827812539643273969184095595576724640132626519393502387934079712350452623672798551080461484865121806212587547620811551742905026603527801508457111141145581942039240762564694376073032509445944434348698652256309477354544811858122412185898345985276449685570967873297035629247298941803836048655774926642766627184143672433097174199392992508264086039258402783109895635614240322855365960382375300368507078355685282134588820453467283061325221624649869018783453734288114813178010339148487127460121923637924907765311966278486250101174226800582765204486382296886241546278409174098370463344833856246179949690389807401989541144879919219911439141365360190529664957453717853064586155301582263520900762971454832584501954432166254521539573426990264402120264679143082309446731993366639577895642298146683549963057792474514138538058007567916999540804040054006097044511042892562070649264957822068057058255623421710443793593027096928926479900120076113868201054109731662481017511427735973938964750429188027790239461216897401731525212647806414571915396360820558001912903162399635175463238422785468407265094793306690472850512163576466663558382219322114942186727244509129723927729713161343102393916261565408045128418701092242135559177935355305521228818340532558528765381399702940760587345852630107626432557407281030205025673686077068841927481035999512154500009345892824619841102915075254117713369848550270781665526818728859989853101375329718071613995215539375210635984623078244772989589313417677418129901367613321150710837724356376123301416668807503301404363703768505164033959555095793508172287178028619417593116210598545940354481897045047668809802309262623034177267480517432351651691459232288540289201724612850257205041395957907571374613757002285783636384457902651750134005500627078054600087933368785261853705201477551280174737948262305556726266576939542912813402113719589155748025085501381940307696698749866082983610419581270257723921470209178248851123857171865561333880215401381168149374271255992751236939760792681320442281030192020701056318176586869204150643074624196149354222541117461404962496718151218839960550624172134614679023316126784015830166550816365943877511522235520910639487741735398403003758693703841035379599308147918215444307951956006503096976661786148933192158415137815522295591326390462666941655112060627367901218730630271817000465785781123504228135157895783854321846207556478674046963429808175202147950012881848310056944514436030543141514517389570044387067548600403613991395153184768116516119771617867599335662648525302459302789234999561100228242742805588085160026334218132847155983067259286166822813013129033080373714765597363337866715835532718984945415550318152942564302264837365440100437485263777907256634275296642564057065303553925338446880789015237236949197421895684520763754728076608399266899593419622073906002293270059372147968982493918801340760414751846471892553612327168402262031674294512232237253671405622098352037577263072006256731345003174341254148170919504277480220960908840784037416970458464230496766111606907709740111782529442025016350244092105240808807904782160512588250196871712381845949429349039342344813933300693022156845991698514488489627141238384322196719063593435046355783762393808454751204831063078916113341524733363626965961595250341371600139136866785536133036872088305606602632899830529105134071625563572223592414804938573552829353861663841277313788986235383932281121276145400103849370065341931921861228981298370069237965102548093856454786553390123633021938105140857540735773315925292079783126440818890758701510179268831905104715180016627803431898122954960049250736227553090804177320064349285801263969081653444020691168359962210246722027233669511168582681069405104225664281176780036294939663600562705712254250117108612355485506366305109999517645834071990733912696039310328319515760703617691675004128461579746239889551730947018149854454709533931653532566258928245967538090851163972814029447585811570433878848282632703432760965667921786301602317229369259875091367963218201597731465425483264948526221441213931589578049698200089731759600464187908784715012104305080846777329104930022626017342745341943730886330392126979046919",
+    "home": {
+      "format": "home-plan",
+      "version": 1,
+      "unit": "cm",
+      "name": "مجلس الرجال",
+      "ceiling": 278,
+      "walls": { "outer": 39, "inner": 14 },
+      "rooms": [
+        {
+          "id": "r1",
+          "name": "Room 2",
+          "use": "guest",
+          "corners": [[438, 414], [99, 414], [99, 350], [0, 350], [0, 0], [438, 0]],
+          "ceiling": 381,
+          "typed": [1, 2, 3, 4]
+        },
+        { "id": "r2", "use": "dining", "corners": [[438, 654], [0, 654], [0, 428], [438, 428]], "typed": [1] },
+        { "id": "r3", "name": "x", "use": "storage", "corners": [[452, 0], [812, 0], [812, 221], [452, 221]], "typed": [1] },
+        {
+          "id": "r4",
+          "use": "bedroom",
+          "corners": [[452, 235], [812, 235], [812, 543], [754, 543], [754, 654], [452, 654]],
+          "ceiling": 247,
+          "typed": [0, 3, 4]
+        },
+        { "id": "r5", "use": "dining", "corners": [[245, 668], [245, 817], [167, 817], [167, 929], [0, 929], [0, 668]], "typed": [5] },
+        { "id": "r6", "use": "guest", "corners": [[259, 668], [472, 668], [472, 820], [367, 820], [367, 929], [259, 929]], "typed": [2, 5] },
+        { "id": "r7", "use": "kids", "corners": [[812, 668], [812, 929], [486, 929], [486, 668]] },
+        {
+          "id": "r8",
+          "use": "other",
+          "corners": [[1030, 363], [997, 363], [997, 403], [826, 403], [826, 0], [1030, 0]],
+          "ceiling": 267,
+          "typed": [1, 2, 5]
+        },
+        { "id": "r9", "use": "dining", "corners": [[1044, 403], [1044, 0], [1304, 0], [1304, 403]], "typed": [0] },
+        { "id": "r10", "name": "Zoë’s room", "use": "living", "corners": [[826, 417], [1083, 417], [1083, 667], [826, 667]], "typed": [0] },
+        {
+          "id": "r11",
+          "use": "terrace",
+          "corners": [[1202, 504], [1202, 543], [1304, 543], [1304, 667], [1097, 667], [1097, 417], [1204, 417], [1204, 504]],
+          "typed": [0, 3, 4, 5, 7]
+        },
+        {
+          "id": "r12",
+          "name": "مجلس الرجال",
+          "use": "bedroom",
+          "corners": [[826, 681], [1043, 681], [1043, 793], [1075, 793], [1075, 929], [826, 929]],
+          "ceiling": 337,
+          "typed": [1, 2, 4, 5]
+        },
+        {
+          "id": "r13",
+          "use": "guest",
+          "corners": [[1218, 844], [1218, 929], [1089, 929], [1089, 681], [1304, 681], [1304, 844]],
+          "ceiling": 249,
+          "typed": [2, 4, 5]
+        }
+      ],
+      "doors": [
+        { "id": "d1", "kind": "open", "from": [5, 428], "to": [90, 428], "height": 199 },
+        { "id": "d2", "kind": "swing", "from": [452, 90], "to": [452, 5], "height": 210, "hinge": "from", "opens": "east" },
+        { "id": "d3", "kind": "swing", "from": [452, 240], "to": [452, 325], "height": 216, "hinge": "to", "opens": "east" },
+        { "id": "d4", "kind": "slide", "from": [452, 433], "to": [452, 518], "height": 191, "clearWidth": 75 },
+        { "id": "d5", "kind": "slide", "from": [5, 668], "to": [90, 668], "height": 225 },
+        { "id": "d6", "kind": "slide", "from": [349, 668], "to": [264, 668], "height": 207 },
+        { "id": "d7", "kind": "slide", "from": [542, 235], "to": [457, 235], "height": 209, "clearWidth": 70 },
+        { "id": "d8", "kind": "open", "from": [826, 90], "to": [826, 5], "height": 215, "clearWidth": 61 },
+        { "id": "d9", "kind": "swing", "from": [491, 668], "to": [576, 668], "height": 219, "hinge": "to", "opens": "south" },
+        { "id": "d10", "kind": "swing", "from": [826, 240], "to": [826, 325], "height": 197, "hinge": "to", "opens": "east" },
+        { "id": "d11", "kind": "open", "from": [826, 507], "to": [826, 422], "height": 214 },
+        { "id": "d12", "kind": "swing", "from": [259, 758], "to": [259, 673], "height": 198, "hinge": "to", "opens": "west" },
+        { "id": "d13", "kind": "open", "from": [486, 758], "to": [486, 673], "height": 195, "clearWidth": 68 },
+        { "id": "d14", "kind": "open", "from": [826, 771], "to": [826, 686], "height": 229 },
+        { "id": "d15", "kind": "slide", "from": [1044, 5], "to": [1044, 90], "height": 207 },
+        { "id": "d16", "kind": "swing", "from": [916, 417], "to": [831, 417], "height": 210, "hinge": "from", "opens": "north" },
+        { "id": "d17", "kind": "open", "from": [1187, 417], "to": [1102, 417], "height": 203 },
+        { "id": "d18", "kind": "slide", "from": [1097, 422], "to": [1097, 507], "height": 228, "clearWidth": 65 },
+        { "id": "d19", "kind": "swing", "from": [831, 681], "to": [916, 681], "height": 211, "hinge": "to", "opens": "south" },
+        { "id": "d20", "kind": "slide", "from": [1187, 681], "to": [1102, 681], "height": 194, "clearWidth": 63 },
+        { "id": "d21", "kind": "swing", "from": [1089, 686], "to": [1089, 771], "height": 216, "hinge": "from", "opens": "west", "clearWidth": 62 }
+      ],
+      "windows": [
+        { "id": "w1", "from": [40, 0], "to": [140, 0], "sill": 12, "top": 214 },
+        { "id": "w2", "from": [492, 0], "to": [592, 0], "sill": 36, "top": 192 },
+        { "id": "w3", "from": [866, 0], "to": [966, 0], "sill": 94, "top": 202 },
+        { "id": "w4", "from": [1084, 0], "to": [1184, 0], "sill": 55, "top": 187 },
+        { "id": "w5", "from": [0, 126], "to": [0, 206], "sill": 88, "top": 194 },
+        { "id": "w6", "from": [0, 537], "to": [0, 617], "sill": 86, "top": 190 },
+        { "id": "w7", "from": [0, 679], "to": [0, 759], "sill": 86, "top": 233 }
+      ],
+      "fixtures": [
+        { "id": "f1", "kind": "shower", "corner": [1176, 546], "size": [56, 47], "back": "west" },
+        { "id": "f2", "kind": "kitchen-sink", "corner": [1059, 12], "size": [82, 48], "back": "east" },
+        { "id": "f3", "kind": "kitchen-sink", "corner": [373, 691], "size": [71, 59], "back": "north" },
+        { "id": "f4", "kind": "basin", "corner": [632, 613], "size": [61, 32], "back": "south" },
+        { "id": "f5", "kind": "kitchen-sink", "corner": [704, 830], "size": [64, 49], "back": "south" },
+        { "id": "f6", "kind": "basin", "corner": [973, 508], "size": [75, 48], "back": "east" }
+      ],
+      "checks": [
+        { "id": "c1", "from": [0, 292], "to": [1304, 292], "cm": 1302 },
+        { "id": "c2", "from": [20, 929], "to": [20, 0], "cm": 929 }
+      ],
+      "designs": [
+        {
+          "name": "غرفة الجلوس",
+          "light": { "time": "evening", "exposure": 2.51, "sunFrom": 167.905, "sunHeight": 23, "sun": 5, "sky": 0.1, "lamps": true, "lampLevel": 1.5 },
+          "openDoors": ["d3", "d7", "d10", "d16", "d18", "d21"],
+          "paint": {
+            "r1.floor": "paint-sage",
+            "r1.wall.west": "plaster-lime",
+            "r1.wall.south-2": { "material": "wood-ash", "color": "#26daae" },
+            "r1.wall.north": "ash",
+            "r1.wall.east": { "material": "parquet-herringbone-walnut", "color": "#213169", "roughness": 0.43, "jointColor": "#2d12e4" },
+            "r1.skirting": "porcelain-dark",
+            "r2.floor": { "material": "stone-paving", "color": "#18b875", "relief": 0 },
+            "r2.wall.south": { "material": "carpet-cream", "color": "#e748ef", "jointColor": "#eed888" },
+            "r2.wall.west": "fabric-sadu",
+            "r2.wall.north": { "material": "metal-black", "color": "#71d42d", "metalness": 0.5, "opacity": 0.85, "turn": -118, "pattern": "brick" },
+            "r2.wall.east": "paint-sage",
+            "r3.wall.north": { "material": "plaster-lime", "color": "#0aaa1e", "metalness": 1, "relief": 0.33, "opacity": 0.49, "joint": 1.82, "pattern": "grid" },
+            "r3.wall.east": "wood-ash",
+            "r3.wall.south": "ash",
+            "r3.wall.west": { "material": "parquet-herringbone-walnut", "color": "#ac828e", "opacity": 0.19, "pattern": "grid" },
+            "r3.ceiling": { "material": "porcelain-dark", "color": "#ee056f", "roughness": 0.3, "relief": 1.79, "opacity": 0.28, "turn": -143, "pattern": "planks" },
+            "r4.wall.north": "stone-paving",
+            "r4.wall.east": "carpet-cream",
+            "r4.wall.south": "fabric-sadu",
+            "r4.wall.south-2": {
+              "material": "metal-black",
+              "color": "#bb9b1c",
+              "roughness": 0.21,
+              "metalness": 0.55,
+              "turn": -32,
+              "jointColor": "#e7d872",
+              "pattern": "grid"
+            },
+            "r4.wall.west": { "material": "paint-sage", "color": "#4bc2a7", "roughness": 0.59, "size": 353.82 },
+            "r4.skirting": {
+              "material": "plaster-lime",
+              "color": "#5438c9",
+              "roughness": 0.97,
+              "metalness": 0.95,
+              "size": 87.7,
+              "turn": -357,
+              "jointColor": "#962f98"
+            },
+            "r5.wall.east": { "material": "wood-ash", "color": "#6edd3b", "joint": 4.16, "jointColor": "#dde97e", "pattern": "herringbone" },
+            "r5.wall.east-2": { "material": "ash", "color": "#3ccaa4", "roughness": 0.43, "jointColor": "#06f726", "pattern": "brick" },
+            "r5.wall.south-2": { "material": "parquet-herringbone-walnut", "color": "#f475df", "roughness": 0.92, "turn": 147 },
+            "r5.wall.west": {
+              "material": "porcelain-dark",
+              "color": "#144f5c",
+              "metalness": 0.03,
+              "opacity": 0.24,
+              "size": 349.46,
+              "turn": -89,
+              "pattern": "herringbone"
+            },
+            "r5.wall.north": { "material": "stone-paving", "color": "#85362f", "opacity": 0.23, "size": 219.02, "jointColor": "#e036f0" },
+            "r5.skirting": "carpet-cream",
+            "r6.wall.east": "fabric-sadu",
+            "r6.wall.south-2": "metal-black",
+            "r6.skirting": "paint-sage",
+            "r7.floor": { "material": "plaster-lime", "color": "#967a15", "roughness": 0.28, "metalness": 0.91, "relief": 1.49, "pattern": "grid" },
+            "r7.wall.east": { "material": "wood-ash", "color": "#2c8384", "opacity": 0.75 },
+            "r7.wall.south": { "material": "ash", "color": "#e78056", "relief": 2.16, "joint": 1.1 },
+            "r7.skirting": { "material": "parquet-herringbone-walnut", "color": "#683f3e", "opacity": 0.5, "turn": 260, "jointColor": "#133087", "pattern": "grid" },
+            "r8.floor": { "material": "porcelain-dark", "color": "#ac6853", "opacity": 0.39, "size": 201.8, "pattern": "planks" },
+            "r8.wall.south": "stone-paving",
+            "r8.wall.south-2": { "material": "carpet-cream", "color": "#5da8d1", "size": 303.81, "joint": 2.04, "jointColor": "#14569a", "pattern": "grid" },
+            "r8.wall.east-2": "fabric-sadu",
+            "r9.wall.north": "metal-black",
+            "r9.wall.east": { "material": "paint-sage", "color": "#370dbf", "metalness": 0.23, "jointColor": "#fd7d12", "pattern": "planks" },
+            "r9.skirting": "plaster-lime",
+            "r10.wall.east": "wood-ash",
+            "r10.wall.south": "ash",
+            "r10.wall.west": "parquet-herringbone-walnut",
+            "r10.skirting": { "material": "porcelain-dark", "color": "#87488c", "metalness": 0.26, "size": 235.08, "turn": -66 },
+            "r12.wall.east": "stone-paving",
+            "r12.wall.south": { "material": "carpet-cream", "color": "#53514c", "roughness": 0.12, "metalness": 0.52, "size": 269.63, "turn": 178 },
+            "r12.skirting": "fabric-sadu",
+            "r12.ceiling": { "material": "metal-black", "color": "#19e870", "roughness": 0.84, "metalness": 0.88, "opacity": 0.19, "turn": -254, "joint": 4.61 },
+            "r13.wall.east": "paint-sage",
+            "r13.wall.south": "plaster-lime",
+            "d2.frame": { "material": "wood-ash", "color": "#882d5a", "roughness": 0, "joint": 2.64 },
+            "d2.leaf": "ash",
+            "d3.frame": "parquet-herringbone-walnut",
+            "d4.frame": "porcelain-dark",
+            "d4.glass": "stone-paving",
+            "d5.frame": "carpet-cream",
+            "d5.glass": "fabric-sadu",
+            "d6.glass": "metal-black",
+            "d9.frame": "paint-sage",
+            "d12.leaf": { "material": "plaster-lime", "color": "#56b425", "metalness": 0.64, "relief": 1.52 },
+            "d18.frame": { "material": "wood-ash", "color": "#d54f33", "metalness": 0.83, "jointColor": "#962caa" },
+            "d19.leaf": "ash",
+            "d20.glass": { "material": "parquet-herringbone-walnut", "color": "#7a4365", "size": 210.2, "joint": 3.78 },
+            "d21.frame": { "material": "porcelain-dark", "color": "#d0a046" },
+            "d21.leaf": { "material": "stone-paving", "color": "#1ffd24", "opacity": 0.23, "turn": -152, "jointColor": "#c63dfe", "pattern": "grid" },
+            "w1.frame": "carpet-cream",
+            "w2.glass": "fabric-sadu",
+            "w3.frame": { "material": "metal-black", "color": "#c4310a", "relief": 1.98, "turn": 342, "jointColor": "#0f05b9", "pattern": "herringbone" },
+            "w3.glass": { "material": "paint-sage", "color": "#8881d8", "metalness": 0.64, "joint": 0.48 },
+            "w4.frame": { "material": "plaster-lime", "color": "#4581bb", "roughness": 0.97, "metalness": 0.54, "opacity": 0.73 },
+            "w5.frame": { "material": "wood-ash", "color": "#898a03", "roughness": 0.27, "relief": 2.46, "jointColor": "#8e02af" },
+            "w5.glass": "ash",
+            "w6.frame": { "material": "parquet-herringbone-walnut", "color": "#24b71c", "roughness": 0.16, "turn": -50 },
+            "w6.glass": { "material": "porcelain-dark", "color": "#3838c8", "joint": 4.71 },
+            "w7.frame": "stone-paving",
+            "f2.cabinet": { "material": "carpet-cream", "color": "#c3b376", "opacity": 0.08 },
+            "f2.counter": "fabric-sadu",
+            "f3.counter": "metal-black",
+            "f4.body": { "material": "paint-sage", "color": "#6965ca", "roughness": 0.91, "metalness": 0.91, "turn": 150, "jointColor": "#fbb87f" },
+            "f5.cabinet": "plaster-lime",
+            "building.outside": { "material": "wood-ash", "color": "#8d3426", "relief": 1.67, "opacity": 0.23, "size": 277.38 },
+            "building.top": { "material": "ash", "color": "#ce4194", "joint": 0.76, "jointColor": "#74411e" }
+          },
+          "furniture": [
+            {
+              "item": "sofa-l",
+              "at": [943, 877],
+              "turn": 254,
+              "paint": {
+                "frame": { "material": "parquet-herringbone-walnut", "color": "#07c7a2", "relief": 2.79, "joint": 1.37, "jointColor": "#c4477b" },
+                "back": {
+                  "material": "porcelain-dark",
+                  "color": "#b03235",
+                  "roughness": 0.19,
+                  "opacity": 0.25,
+                  "turn": -321,
+                  "joint": 1.66,
+                  "pattern": "herringbone"
+                }
+              }
+            },
+            {
+              "item": "stool",
+              "at": [615, 714],
+              "turn": 249,
+              "size": [49, 50, 10],
+              "paint": { "legs": { "material": "stone-paving", "color": "#d96645", "opacity": 0.34, "joint": 1.84, "pattern": "herringbone" } }
+            },
+            {
+              "item": "desk",
+              "at": [323, 742],
+              "turn": 325,
+              "paint": { "top": { "material": "carpet-cream", "color": "#c2a4b2", "jointColor": "#53bdc2", "pattern": "grid" } }
+            },
+            {
+              "item": "nightstand",
+              "at": [785, 139],
+              "size": [233, 52, 121],
+              "paint": {
+                "body": { "material": "fabric-sadu", "color": "#56d759", "roughness": 0, "metalness": 0.38, "opacity": 0.54, "turn": 305 },
+                "legs": { "material": "metal-black", "color": "#27dd2d", "metalness": 0.58, "relief": 1.04, "pattern": "herringbone" }
+              }
+            },
+            {
+              "item": "bookshelf",
+              "at": [1227, 304],
+              "paint": { "frame": "paint-sage", "books": { "material": "plaster-lime", "color": "#ff117a", "size": 395.6, "turn": -125, "joint": 4.21 } }
+            },
+            { "item": "coat-rack", "at": [53, 485], "turn": 114, "locked": true, "paint": { "handles": "wood-ash" } },
+            {
+              "item": "tall-cabinet",
+              "at": [482, 611],
+              "turn": 158,
+              "size": [176, 132, 238],
+              "paint": {
+                "body": "ash",
+                "base": { "material": "parquet-herringbone-walnut", "color": "#bc89c0", "size": 205.38, "turn": -263 },
+                "handles": "porcelain-dark"
+              }
+            },
+            {
+              "item": "vanity",
+              "at": [1161, 133],
+              "turn": 56,
+              "name": "🛋 corner",
+              "paint": {
+                "body": { "material": "stone-paving", "color": "#bca6a7", "turn": 310, "pattern": "herringbone" },
+                "base": "carpet-cream",
+                "basin": { "material": "fabric-sadu", "color": "#9918b9", "opacity": 0.37, "jointColor": "#47f12d" },
+                "handles": { "material": "metal-black", "color": "#3fb044", "metalness": 0.39, "opacity": 0.24, "joint": 2.68, "jointColor": "#b5dbfe" }
+              }
+            },
+            { "item": "ceiling-light", "at": [644, 572], "turn": 119, "locked": true },
+            { "item": "art-frame", "at": [252, 452] },
+            {
+              "item": "planter",
+              "at": [220, 533],
+              "size": [46, 261, 231],
+              "paint": {
+                "pot": { "material": "paint-sage", "color": "#43404c", "opacity": 0.2, "jointColor": "#46f3d3" },
+                "soil": "plaster-lime",
+                "leaves": "wood-ash"
+              }
+            },
+            {
+              "item": "armchair",
+              "at": [519, 477],
+              "locked": true,
+              "paint": {
+                "back": { "material": "ash", "color": "#ac7e5c", "size": 70.22, "turn": 13, "joint": 0.04 },
+                "legs": {
+                  "material": "parquet-herringbone-walnut",
+                  "color": "#a2b9be",
+                  "opacity": 0.79,
+                  "turn": -147,
+                  "jointColor": "#e973c2",
+                  "pattern": "brick"
+                },
+                "arms": "porcelain-dark",
+                "cushions": { "material": "stone-paving", "color": "#02d802", "size": 321.58, "turn": 33, "joint": 3.35 }
+              }
+            },
+            {
+              "item": "cooker",
+              "at": [685, 200],
+              "turn": 61,
+              "size": [31, 238, 161],
+              "locked": true,
+              "paint": {
+                "oven": "carpet-cream",
+                "handles": { "material": "fabric-sadu", "color": "#ee05cb", "metalness": 0.97, "turn": -35, "joint": 2.34, "pattern": "herringbone" }
+              }
+            },
+            {
+              "item": "sofa-2",
+              "at": [159, 601],
+              "size": [253, 229, 72],
+              "paint": { "frame": "metal-black", "legs": "paint-sage", "arms": "plaster-lime", "cushions": "wood-ash" }
+            },
+            {
+              "item": "sofa-3",
+              "at": [736, 748],
+              "paint": {
+                "legs": "ash",
+                "arms": { "material": "parquet-herringbone-walnut", "color": "#546222", "roughness": 0.57, "size": 56.01 },
+                "cushions": { "material": "porcelain-dark", "color": "#3a5716", "roughness": 0.93, "relief": 2.83, "pattern": "herringbone" }
+              }
+            },
+            {
+              "item": "majlis",
+              "at": [1057, 838],
+              "turn": 251,
+              "paint": {
+                "frame": {
+                  "material": "stone-paving",
+                  "color": "#2727fa",
+                  "metalness": 0.85,
+                  "relief": 1.04,
+                  "opacity": 0.43,
+                  "joint": 1.66,
+                  "jointColor": "#184d74"
+                }
+              }
+            },
+            {
+              "item": "tv-unit",
+              "at": [647, 711],
+              "name": "Room 2",
+              "locked": true,
+              "paint": {
+                "doors": "carpet-cream",
+                "screen": { "material": "fabric-sadu", "color": "#c91fef", "roughness": 0.89, "metalness": 0.95, "joint": 1.52 }
+              }
+            },
+            {
+              "item": "range-hood",
+              "at": [679, 390],
+              "paint": {
+                "body": { "material": "metal-black", "color": "#003d25", "roughness": 0.73, "opacity": 0.98, "size": 94.93, "jointColor": "#c40e78" }
+              }
+            },
+            {
+              "item": "majlis",
+              "at": [1160, 833],
+              "up": 117,
+              "name": "x",
+              "paint": {
+                "base": "paint-sage",
+                "frame": { "material": "plaster-lime", "color": "#0215a3", "size": 158.66 },
+                "cushions": { "material": "wood-ash", "color": "#8a769b", "metalness": 0.96, "opacity": 0.58, "size": 202.4, "turn": -86, "pattern": "brick" },
+                "arms": "ash"
+              }
+            },
+            {
+              "item": "desk",
+              "at": [757, 753],
+              "up": 27,
+              "name": "Zoë’s room",
+              "paint": { "legs": "parquet-herringbone-walnut", "drawer": "porcelain-dark" }
+            },
+            {
+              "item": "towel-rail",
+              "at": [751, 883],
+              "locked": true,
+              "paint": {
+                "rail": "stone-paving",
+                "curtain": {
+                  "material": "carpet-cream",
+                  "color": "#7cf543",
+                  "roughness": 0.07,
+                  "relief": 2.61,
+                  "opacity": 0.93,
+                  "size": 368.08,
+                  "turn": -347,
+                  "jointColor": "#9edcfd",
+                  "pattern": "brick"
+                }
+              }
+            },
+            {
+              "item": "island",
+              "at": [84, 879],
+              "turn": 39,
+              "size": [247, 192, 297],
+              "locked": true,
+              "paint": { "body": { "material": "fabric-sadu", "color": "#9039e2", "turn": 356 }, "base": "metal-black", "handles": "paint-sage" }
+            },
+            {
+              "item": "stool",
+              "at": [419, 779],
+              "turn": 272,
+              "paint": { "seat": "plaster-lime", "legs": { "material": "wood-ash", "color": "#fdda54", "opacity": 0.77 } }
+            },
+            {
+              "item": "coffee-table",
+              "at": [38, 754],
+              "turn": 154,
+              "paint": {
+                "top": { "material": "ash", "color": "#e0779b", "relief": 1.56, "turn": -304, "jointColor": "#40f506" },
+                "shelves": { "material": "parquet-herringbone-walnut", "color": "#9e1661", "turn": 255, "joint": 0.35 },
+                "legs": "porcelain-dark"
+              }
+            },
+            {
+              "item": "sofa-2",
+              "at": [261, 807],
+              "up": 539,
+              "locked": true,
+              "paint": {
+                "legs": { "material": "stone-paving", "color": "#4a40dd", "roughness": 0.76, "turn": -270, "joint": 0.08 },
+                "arms": "carpet-cream",
+                "cushions": { "material": "fabric-sadu", "color": "#d5ad01", "size": 249.36 }
+              }
+            },
+            {
+              "item": "cot",
+              "at": [11, 586],
+              "turn": 110,
+              "paint": {
+                "mattress": "metal-black",
+                "legs": { "material": "paint-sage", "color": "#c1018f", "roughness": 0.65, "joint": 3.78 },
+                "frame": { "material": "plaster-lime", "color": "#424d21", "roughness": 0.92, "turn": -210, "pattern": "planks" },
+                "headboard": { "material": "wood-ash", "color": "#b9d42c", "relief": 1.86, "turn": -6 }
+              }
+            },
+            {
+              "item": "cot",
+              "at": [1084, 288],
+              "size": [48, 40, 95],
+              "name": "غرفة الجلوس",
+              "paint": {
+                "mattress": "ash",
+                "base": { "material": "parquet-herringbone-walnut", "color": "#713897", "roughness": 0.69, "relief": 0.3 },
+                "legs": "porcelain-dark",
+                "frame": "stone-paving",
+                "headboard": { "material": "carpet-cream", "color": "#a7ddb2", "size": 98.61, "joint": 0.51, "pattern": "brick" }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
