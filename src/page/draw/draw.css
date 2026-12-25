@@ -1,0 +1,173 @@
+/* Drawing: the signs on the plan, and what only the sheets of this place need. The signs lie on floors and walls whose colours are not
+   the ones of the page, so they look the same by day and in the evening. */
+.drawing :is(.scene canvas, .flat) { cursor: var(--cursor, crosshair); }
+
+/* The empty mat. These words stand in the middle of the dashed place and never run out of it, and a press goes through them to the mat. */
+.begin { transform: translate(-50%, -50%); pointer-events: none; container-type: inline-size; }
+.begin h1 { font-size: min(38px, 10.3cqi); }
+.begin p { padding-inline: 12px; }
+.begin .btn { pointer-events: auto; max-width: calc(100% - 16px); white-space: normal; text-wrap: balance; }
+.begin.tight h1 { margin-bottom: 10px; }
+.begin.tight .btn { padding-inline: 12px; font-size: 16px; }
+.first-place { fill: rgb(255 255 255 / .07); stroke: #FFFFFF; stroke-width: 2.5; stroke-dasharray: 10 8; }
+
+/* Signs */
+.drawing .over text { text-anchor: middle; fill: #16302B; }
+/* in the evening a floor is almost as dark as the words on it */
+.drawing[data-light="evening"] .over text { stroke: rgb(255 246 230 / .5); stroke-width: .2em; stroke-linejoin: round; paint-order: stroke; }
+.drawing[data-light="evening"] .tag text { stroke: none; }
+.tape rect { fill: var(--tape); }
+.tape path { stroke: #16302B; }
+.tape.pale { opacity: .7; }
+.tag rect { fill: var(--tape); stroke: #16302B; stroke-width: 1.6; }
+.tag.guess rect { fill: #FBFCFA; stroke-width: 1; stroke-dasharray: 4 3; }
+.tag.wrong rect { fill: #B23325; }
+.drawing .over .tag.wrong text { fill: #FFFFFF; }
+.stick { stroke: #16302B; stroke-width: 2; }
+.dot { fill: #16302B; stroke: #FBFCFA; }
+.handle { fill: #FFFFFF; stroke: #16302B; stroke-width: 1.8; }
+.around { fill: none; stroke: var(--tape); }
+.held-wall { fill: none; stroke: var(--tape); }
+.too-much, .missing { fill: #B23325; stroke: #16302B; stroke-width: 1.6; }
+.too-much { fill-opacity: .55; }
+.drawn { fill: rgb(255 255 255 / .2); stroke: var(--tape); }
+.drawn.small { stroke-dasharray: 8 6; }
+.drawn.wrong { fill: rgb(178 51 37 / .4); stroke: #B23325; }
+.ring { fill: rgb(255 255 255 / .5); stroke: #FFFFFF; stroke-width: 2; }
+.door-way { fill: none; stroke: #16302B; opacity: .7; }
+.door-way.full, [data-light="evening"] .door-way { opacity: 1; }
+.swing { fill: var(--tape); fill-opacity: .34; }
+.gap { fill: var(--tape); stroke: #16302B; stroke-width: 1.6; }
+/* what a click would build */
+g.pale { opacity: .6; }
+
+/* A wall that is pulled past the edge of the window is no reason to offer the way back */
+.pulling .all { display: none; }
+
+/* The window with the other view. The studio draws into it from behind, so it is a frame around a hole. */
+.live { background: none; overflow: hidden; }
+.live.aside { visibility: hidden; }
+.live .pic { box-shadow: 0 0 0 60px var(--paper); cursor: pointer; }
+.live .head { position: relative; background: var(--paper); }
+.live .cube { position: absolute; inset-block-end: 0; inset-inline-end: 0; visibility: visible; display: grid; place-items: center; width: 44px; height: 44px; background: var(--paper); border-radius: 6px; }
+.live .grow { position: absolute; inset: 0; place-items: end; padding: 4px; }
+.live .grow .i { width: 32px; height: 32px; padding: 5px; background: var(--paper); border-start-start-radius: 4px; border-end-end-radius: 3px; }
+
+/* What the tapes need, measured from the outer wall: they lie outside of it, with their labels, above and to the left of the home
+   (--above, --beside), and all around one with more than four corners (--after to the right, --under with the places below). To the right
+   there is always a little room for the tape of a new room that is pulled along the last wall. --bar, --places and --sheet: how much the
+   bar, the three places and the sheet beside the plan take of the window, each at its own edge. On a phone the sheet stands on the places */
+.drawing { --above: 48px; --beside: 70px; --after: 8px; --under: 0px; --bar: 72px; --places: 84px; --sheet: calc(var(--edge) + 312px); }
+.drawing.cornered { --after: var(--beside); --under: calc(var(--places) + var(--above)); }
+.air { position: fixed; visibility: hidden; pointer-events: none; }
+.at-top { inset: 0 0 auto; height: calc(var(--bar) + var(--above)); }
+.at-bottom { inset: auto 0 0; height: var(--under); }
+.at-left { inset: 0 auto var(--places) 0; width: var(--beside); }
+.at-right { inset: 0 0 var(--places) auto; width: var(--after); }
+[dir="ltr"] .at-left { width: calc(var(--sheet) + var(--beside)); }
+[dir="rtl"] .at-right { width: calc(var(--sheet) + var(--after)); }
+/* from the small window it only reaches to where a home can stand, and never out of the window */
+.at-small { box-sizing: content-box; }
+[dir="ltr"] .at-small { margin-left: calc(-1 * var(--after)); padding-left: var(--after); }
+[dir="rtl"] .at-small { padding-right: var(--beside); }
+.cornered .at-small { margin-top: calc(-1 * var(--above)); padding-top: var(--above); }
+
+/* The sheets. The arrow beside a name points to where a press on it goes. A size field has a frame of its own while somebody types in it.
+   The dark ring for the keyboard would lie on its unit. The name of a card only keeps the focus, and nothing can be done with it there. */
+.drawing .val input:focus-visible { box-shadow: none; }
+.drawing .sheet h2:focus-visible { outline: none; box-shadow: none; }
+.drawing .pick[aria-expanded="true"] .i { transform: scaleY(-1); }
+.uses, .sides { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.uses button, .sides button { min-width: 44px; min-height: 44px; padding-inline: 11px; border: 1.5px solid var(--field); border-radius: 4px; text-align: center; }
+:is(.uses, .sides) button:hover { background: var(--press); }
+:is(.uses, .sides) [aria-pressed="true"] { border: 2px solid var(--ink); padding-inline: 10.5px; font-weight: 600; }
+.own-name { display: flex; align-items: end; gap: 4px; }
+.own-name label { flex: 1; font-size: 15px; }
+.own-name input { display: block; width: 100%; height: 44px; margin-top: 2px; padding-inline: 12px; border: 1.5px solid var(--field); border-radius: 4px; background: none; }
+.own-name .ib { width: 44px; height: 44px; }
+.offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+.offers .btn, .clear .btn { min-height: 46px; padding-inline: 12px; font-size: 16px; white-space: normal; }
+.joins { display: block; }
+.checking .sign { margin: 10px 0; font-size: 16px; }
+.parts [role="group"] { flex: 1; padding-block: 4px; }
+.parts .size { min-height: 0; }
+.drawing .row-b { margin-inline: -8px; width: calc(100% + 16px); }
+.drawing .row-b small { display: block; color: var(--stop); }
+
+/* The clear width: its note stands under its name, and the field beside both */
+.doorcard .clear { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding-block: 6px; }
+.doorcard .clear .size { display: contents; }
+.doorcard .clear .size .val { grid-area: 1 / 2 / span 2; }
+.doorcard .clear .tip { grid-column: 1; font-size: 14px; line-height: 1.35; }
+.doorcard .clear > :is(.bad, .btn) { grid-column: 1 / -1; }
+
+/* In a window that is not wide a message stands between the sheet and the small window, and covers neither of them */
+@media (min-width: 860px) and (max-width: 1340px) and (min-height: 481px) {
+  .drawing:has(.live) .told { left: calc(50% + 28px); max-width: calc(100% - 640px); }
+  .drawing[dir="rtl"]:has(.live) .told { left: calc(50% - 28px); }
+}
+@media (min-width: 1180px) and (max-width: 1340px) and (min-height: 481px) {
+  .drawing:has(.live) .told { left: calc(50% - 12px); max-width: calc(100% - 720px); }
+  .drawing[dir="rtl"]:has(.live) .told { left: calc(50% + 12px); }
+}
+@media (min-width: 860px) and (max-width: 999px) and (min-height: 481px) {
+  .drawing:has(.live) .told:has(button) { flex-wrap: wrap; justify-content: flex-end; padding-block: 10px 6px; }
+  .drawing:has(.live) .told:has(button) > div { flex: 1 0 100%; }
+}
+
+@media (min-width: 560px) and (min-height: 481px) and (orientation: landscape) {
+  .drawing:has(.cube) .told { left: auto; inset-inline: calc(var(--sheet) + 8px) auto; transform: none; max-width: calc(100% - var(--sheet) - var(--edge) - 60px); }
+}
+
+/* A high window has room for a strip with a message, too: then it never lies over the home */
+@media (min-width: 860px) and (min-height: 800px) {
+  .drawing, .drawing.cornered { --under: calc(var(--places) + 62px); }
+}
+
+/* --after: so that a finger on the last wall of the home is not at the edge of the window yet, where the plan begins to slide. The page
+   overlooks a box that is not wider than its own margin of 10 px. */
+@media (max-width: 559px), (max-width: 859px) and (orientation: portrait) {
+  .drawing { --above: 23px; --beside: 47px; --after: 11px; --under: var(--places); --bar: 58px; --places: calc(63px + env(safe-area-inset-bottom)); --sheet: 0px; }
+  .begin h1 { font-size: min(30px, 10.3cqi); }
+  .at-bottom { height: calc(var(--under) + var(--sheet-height, 0px)); }
+  .at-small { padding-bottom: var(--above); }
+  .live .cube { inset-block: 0 auto; }
+  .doorcard .joins { margin-bottom: 6px; text-align: start; }
+  /* size.tsx leaves no space between a name and its mark, and Arabic letters would join over it. A box of its own keeps them apart. */
+  .drawing .size small { display: inline-block; }
+  /* side by side they leave more of a low phone to the plan */
+  .all-ways { display: grid; grid-template-columns: 1fr 1fr; margin-inline: -8px; }
+  .all-ways .next { margin-inline: 0; white-space: normal; text-align: start; line-height: 1.25; }
+  /* with the arrow open a card scrolls before it covers the small window */
+  .drawing .sheet { max-height: calc(100vh - 228px - env(safe-area-inset-bottom)); max-height: calc(100dvh - 228px - env(safe-area-inset-bottom)); }
+  /* where the window has made place for the plan, only its button has to stay free, and a message reaches to it */
+  .drawing:has(.cube) .sheet { max-height: calc(100vh - 183px - env(safe-area-inset-bottom)); max-height: calc(100dvh - 183px - env(safe-area-inset-bottom)); }
+  .drawing:has(.cube) .told { inset-inline-end: calc(var(--edge) + 52px); }
+}
+
+/* A low phone: the tape under a field is there while a size is in use (focus.ts) */
+@media (max-width: 559px) and (max-height: 760px) {
+  .drawing:not(.sizing) .sheet .pull { display: none; }
+  .drawing.sizing .sheet .pull { display: block; }
+}
+
+/* A phone held sideways has the small window, but no line of words below it */
+@media (min-width: 560px) and (max-height: 480px) {
+  .drawing { --above: 23px; --beside: 47px; --after: 11px; --bar: 56px; --places: 62px; --sheet: calc(var(--edge) + 300px); }
+  .begin h1 { font-size: min(30px, 10.3cqi); }
+  .at-small { padding-bottom: var(--above); }
+  .live .cube { inset-block: 0 auto; }
+  /* beside the small window: page.css thinks of that only for a phone that is held upright */
+  .drawing:has(.live) .told { max-width: calc(100% - 2 * var(--edge) - 310px - 158px); }
+  .drawing:has(.cube) .told { max-width: calc(100% - 2 * var(--edge) - 310px - 52px); }
+  .live .grow.phone-only { display: grid !important; }
+}
+
+/* A finger is gone after a tap, but the button keeps the colour that page.css gives it below a mouse */
+@media (hover: none) {
+  .drawing .sheet { --press: transparent; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawing .over { animation: appear .15s; }
+}
