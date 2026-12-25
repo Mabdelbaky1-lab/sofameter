@@ -163,7 +163,9 @@ async function motions(place) {
   told.moves = await watch(() => st().changeFurniture(chair, { position: [2.4, 0, 2] }), () => piece(chair).position.x);
 
   s.setMode('plan'); s.frame(); s.setSecond(place); await s.settled();
-  const before = small(), pictures = await watch(() => st().setPlan(larger), () => [wall(), small()]), last = pictures.at(-1)[1][1];
+  const before = small(), pictures = await watch(() => st().setPlan(larger), () => [wall(), small(), s.second.soft.count]);
+  // once everything stands, soft light is added up in the small picture: that is another light and no part of the growing
+  const last = pictures.findLast(([, [, , soft]]) => !soft)[1][1];
   told.rises = pictures.map(([ms, [height]]) => [ms, height]);
   // the first picture in which the room is seen, and the first one after which nothing changes there any more
   told.seen = pictures.find(([, [, now]]) => differ(now, before) > 1)?.[0];

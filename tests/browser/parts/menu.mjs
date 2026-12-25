@@ -554,6 +554,8 @@ export default async function ({ part, open, screens, ready, work, root, server,
       assert.equal(await place(page), 'furnish'); assert.equal(await count(), before, 'nothing hangs yet'); assert.equal(await focused(page), t('own.hang.auto'), `${where}: the keyboard can go on`);
       const words = await page.run(() => document.querySelector('.hang').innerText); for (const key of [device === 'phone' ? 'own.hang.touch' : 'own.hang', 'own.stay']) assert.ok(words.includes(t(key)), `${where}: ${key}`);
       await page.typeSize(t('paint.image.width'), '90'); await sound(page, where); await page.shot(`menu-own-1-${device}-${lang}`);
+      // the home moves aside for the card, and the wall with it
+      await page.settled();
       const at = await freeWall(page, 0.9, 0.69); assert.ok(at, `${where}: a wall that can be seen`);
       if (device === 'desktop') {
         const far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))), [wall] = await colours(page, [at]);
