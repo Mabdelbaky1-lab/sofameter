@@ -6,7 +6,7 @@ import { bodies } from '../geometry/bodies.ts';
 import type { FurnitureItem } from '../design/types.ts';
 import type { MaterialStore } from '../materials/build.ts';
 import { catalogById, type CatalogItem, type Prim } from './catalog.ts';
-import { softShape, type ShapePart } from './shapes.ts';
+import { OWN_PICTURE, softShape, type ShapePart } from './shapes.ts';
 
 /** What a mouse click finds on a mesh of furniture. */
 export interface FurnitureMeta { kind: 'furniture'; id: string; part: string }
@@ -16,9 +16,10 @@ interface Shape { parts: Part[]; users: number }
 
 const shapes = new Map<string, Shape>();
 /** Two pictures on one wall do not show the same: the two motifs take turns, in the order in which the home names its pictures. This order
- *  is the same in every file and link, so a home looks the same every time it is opened. */
-export function motifOf({ id, catalogId }: Pick<FurnitureItem, 'id' | 'catalogId'>, furniture: readonly FurnitureItem[]): number {
+ *  is the same in every file and link, so a home looks the same every time it is opened. Somebody's own picture has the frame for itself. */
+export function motifOf({ id, catalogId, materials }: Pick<FurnitureItem, 'id' | 'catalogId' | 'materials'>, furniture: readonly FurnitureItem[]): number {
   if (catalogId !== 'art-frame') return 0;
+  if (materials?.border?.textureAssetId) return OWN_PICTURE;
   const frames = furniture.filter(f => f.catalogId === catalogId), place = frames.findIndex(f => f.id === id);
   return (place < 0 ? frames.length : place) % 2;
 }

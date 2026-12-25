@@ -167,8 +167,6 @@ function carry(stage: FilmStage, item: FurnitureItem | undefined, { width, depth
   edges.visible = boxed;
   group.name = 'carried'; shape.name = 'shape'; edges.name = 'edges'; red.name = 'stuck';
   group.add(shape, edges, red);
-  // the shadow has to move along, and the picture draws its shadows again only when it is told to
-  group.traverse(part => { part.onBeforeRender = renderer => { renderer.shadowMap.needsUpdate = true; }; });
   return {
     group,
     to({ x, y, up, turned }: Picture, wrong: boolean): void {

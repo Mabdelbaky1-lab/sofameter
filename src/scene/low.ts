@@ -34,6 +34,18 @@ export function heightFrom(part: WallPart, cut: Cut, towards: Vec2, now: number,
   return facing > PASSED ? second : facing < -PASSED ? first : now === second ? second : first;
 }
 
+/** How far a piece has to be out of the way, in metres, before the wall that has hidden it comes back. */
+const CLEAR = 0.2;
+
+/** Does a wall between rooms hide a piece? `now`: the height the wall has. A piece close behind a wall counts as it is, and not only with
+ *  the room around it: that reaches through the wall, and then the wall would go up and down for ever. */
+export function hidesBox(part: WallPart, now: number, eye: Vec3, min: Vec3, max: Vec3): boolean {
+  return (now === HIDING ? [0, CLEAR] : [0]).some(more => {
+    const [xs, tops, zs] = [0, 1, 2].map(k => [min[k] - more, max[k] + more]);
+    return isBetween(part, INNER, eye, xs.flatMap(x => zs.flatMap(z => [0.05, tops[1]].map((y): Vec3 => [x, y, z]))));
+  });
+}
+
 /** Does a part of the walls stand between the eye and one of the points? */
 export function isBetween(part: WallPart, height: number, eye: Vec3, points: readonly Vec3[]): boolean {
   return points.some(point => part.blocks.some(({ rect: [x0, y0, x1, y1] }) => {

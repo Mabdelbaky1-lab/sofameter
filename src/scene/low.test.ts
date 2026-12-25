@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { wallsOf, type WallPart } from '../geometry/parts.ts';
 import { homeOf } from '../plan/derive.ts';
+import type { Vec3 } from '../design/types.ts';
 import type { Vec2 } from '../plan/home.ts';
 import { twoRooms } from '../plan/testing.ts';
 import { SAMPLES, openSample } from '../samples/index.ts';
-import { HIDING, INNER, LOW, SIDES, heightFrom, heightsOf, isBetween, type Cut } from './low.ts';
+import { HIDING, INNER, LOW, SIDES, heightFrom, heightsOf, hidesBox, isBetween, type Cut } from './low.ts';
 
 const from = (azimuth: number): Vec2 => [Math.sin((azimuth * Math.PI) / 180), Math.cos((azimuth * Math.PI) / 180)];
 const partsOf = (id: string) => wallsOf(homeOf(openSample(id).plan)).parts;
@@ -59,4 +60,12 @@ test('a wall between rooms that hides the selected piece goes lower', () => {
   assert.equal(isBetween(between, INNER, eye, [[0.5, 0.3, 1.25]]), false);
   assert.equal(isBetween(between, INNER, eye, [[4, 0.3, 1.25]]), false, 'on the side of the viewer');
   assert.deepEqual([true, false].map(hides => heightFrom(between, SIDES, [1, 0], INNER, hides)), [HIDING, INNER]);
+});
+
+test('a wall between rooms stays low as long as the piece close behind it is hidden, and does not flicker', () => {
+  const wall = partsOf('courtyard').find(p => p.id === 'courtyard living')!, [x0, y0, x1, y1] = wall.blocks[0]!.rect, isUpright = x1 - x0 < y1 - y0;
+  // a flat thing right at the wall. With 20 cm of room around it, it would reach through to the side of the viewer
+  const [min, max]: [Vec3, Vec3] = isUpright ? [[x0 - 0.12, 0, y0 + 0.4], [x0 - 0.01, 0.5, y0 + 0.9]] : [[x0 + 0.4, 0, y0 - 0.12], [x0 + 0.9, 0.5, y0 - 0.01]];
+  const eye: Vec3 = isUpright ? [x1 + 6, 6, y0 + 0.65] : [x0 + 0.65, 6, y1 + 6];
+  assert.deepEqual([INNER, HIDING].map(now => hidesBox(wall, now, eye, min, max)), [true, true]);
 });

@@ -397,11 +397,14 @@ function hill(w: number, low: number, left: number, middle: number, right: numbe
   const wave = Array.from({ length: 17 }, (_, i) => { const t = i / 16; return [w * (t - 0.5), left * (1 - t) ** 2 + 2 * middle * t * (1 - t) + right * t * t] as const; });
   return flat([[-w / 2, low], [w / 2, low], ...[...wave].reverse()], z);
 }
+/** The frame and its sheet, with nothing painted on them. */
+export const OWN_PICTURE = 2;
 const picture: Build = ([w, h, d], add, variant) => {
   const sw = w - 0.05, sh = h - 0.05, paint = (color: string): Stuff => ({ part: 'picture', mat: 'paint-terracotta', color }), z = d - 0.004;
   add(wooden('frame'), block(w, h, d - 0.006), 0, h / 2, (d - 0.006) / 2);
   for (const x of SIDES) { add(wooden('frame'), block(0.02, h, d), x * (w / 2 - 0.01), h / 2, d / 2); add(wooden('frame'), block(w, 0.02, d), 0, h / 2 + x * (h / 2 - 0.01), d / 2); }
   add(china('border', '#f1e9da'), block(sw, sh, 0.002), 0, h / 2, z - 0.001);
+  if (variant === OWN_PICTURE) return;
   if (variant === 0) {
     // a red sun over two hills
     add(paint('#9e3328'), new THREE.CircleGeometry(sw * 0.17, 40), sw * 0.12, h / 2 + sh * 0.16, z + 0.001);

@@ -24,7 +24,7 @@ import './finish.ts';
 import { lampsOf, nearby, roomByRoom } from './lamps.ts';
 import { SceneLight } from './light.ts';
 import { CUT_TOP, LIGHT, between, lightAt, type Light } from './look.ts';
-import { HIDING, INNER, SIDES, heightFrom, heightsOf, isBetween, type Cut } from './low.ts';
+import { INNER, SIDES, heightFrom, heightsOf, hidesBox, type Cut } from './low.ts';
 import { Marks, aroundPiece, aroundRoom, onWall, outlined, over, swingOf, type Mark } from './marks.ts';
 import { Mat } from './mat.ts';
 import { Motions } from './motion.ts';
@@ -201,7 +201,7 @@ export class Studio implements PageStudio, FilmStage {
 
     this.view = new View(this.canvas, () => this.invalidate());
     this.lights = new SceneLight(this.scene, this.renderer);
-    this.materials = new MaterialStore(id => this.picture(id), () => { this.second.state = 'old'; this.invalidate(); }, this.lights.shades);
+    this.materials = new MaterialStore(id => this.picture(id), () => { this.second.state = 'old'; this.paleAgain(); this.invalidate(); }, this.lights.shades);
     this.marks = new Marks(look => this.materials.lit(look));
     this.mat = new Mat(this.lights.open);
     this.soft = new Soft(this.renderer, this.scene, this.lights);
@@ -465,6 +465,8 @@ export class Studio implements PageStudio, FilmStage {
   /** A picture of the present view without marks and labels, as a data URL. */
   snapshot(width: number, height: number, type: 'image/png' | 'image/jpeg' | 'image/webp' = 'image/png', free?: Insets): string {
     this.begin(); this.moveThings(Infinity);
+    // on a slow device a sum may be under way, and its light belongs to one of many pictures
+    this.soft.drop(); this.lights.settle();
     const { width: w, height: h } = this.view.size, ratio = this.renderer.getPixelRatio();
     this.helping = false;
     while (this.materials.work(1000));
@@ -734,7 +736,8 @@ export class Studio implements PageStudio, FilmStage {
   private move(now: number): void {
     const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 1 / 60;
     let more = now < this.busyUntil || this.steps.size > 0;
-    for (const step of [...this.steps]) step(dt);
+    // what a step moves throws a shadow, too
+    if (this.steps.size) { for (const step of [...this.steps]) step(dt); this.lights.stale(); }
     if (this.mode === 'walk' && this.player.wantsToMove) { this.player.update(dt, this.colliders()); this.meetDoors(); more = true; }
     if (this.view.update(this.mode, dt)) more = true;
     if (this.shown === 'walk' && this.adapt(dt)) { this.shine(); more = true; }
@@ -970,12 +973,12 @@ export class Studio implements PageStudio, FilmStage {
     this.dress(); this.shine(); this.assignLamps();
   }
 
-  /** Does a wall between rooms hide the piece that is selected? It has to be well out of the way before the wall comes back. */
+  /** Does a wall between rooms hide the piece that is selected? */
   private isHiding(part: WallPart, now: number): boolean {
     const piece = this.marked.selected?.kind === 'furniture' ? this.pieces.get(this.marked.selected.id) : null;
     if (!piece) return false;
-    const { min, max } = this.motions.ended(() => new THREE.Box3().setFromObject(piece.group)).expandByScalar(now === HIDING ? 0.2 : 0);
-    return isBetween(part, INNER, this.view.eye.position.toArray(), [min.x, max.x].flatMap(x => [min.z, max.z].flatMap(z => [0.05, max.y].map((y): Vec3 => [x, y, z]))));
+    const { min, max } = this.motions.ended(() => new THREE.Box3().setFromObject(piece.group));
+    return hidesBox(part, now, this.view.eye.position.toArray(), min.toArray(), max.toArray());
   }
 
   /** Moves doors and walls. True while there is more to move. */
@@ -1004,6 +1007,13 @@ export class Studio implements PageStudio, FilmStage {
   }
 
   private solid(piece: BuiltFurniture): void { this.paled.get(piece)?.(); this.paled.delete(piece); }
+
+  /** A pattern or a photo that has just been drawn also belongs on what is pale at the moment. */
+  private paleAgain(): void {
+    const { ghost } = this;
+    if (ghost) { ghost.solid(); ghost.solid = pale(ghost.piece.meshes, GHOST); }
+    for (const [piece, solid] of this.paled) { solid(); this.paled.set(piece, pale(meshesIn(piece.group), PALE)); }
+  }
 
   /** Lamps on the ceiling are not in the picture from outside. What hangs on a wall goes when the wall is cut below its upper edge; in the
    *  drawing one sees all that begins below the cut. A selected piece can always be seen. */

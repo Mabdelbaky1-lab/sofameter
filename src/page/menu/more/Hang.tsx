@@ -30,9 +30,6 @@ export function Hang({ picture, onClose }: WindowProps & { picture: Waiting }) {
       return true;
     },
   });
-  // The 3D picture copies the materials in the moment it makes a preview, and a photo that it has never shown is not loaded by then. So it
-  // gets the frame once before the pointer comes to a wall.
-  useEffect(() => { view.studio?.setGhost(frame); view.studio?.setGhost(null); }, [frame]);
   useEffect(() => {
     choose.current!.querySelector('button')!.focus({ preventScroll: true });
     return () => { preview(null); };
