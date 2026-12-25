@@ -16,7 +16,7 @@ export const BUILD = {
   railingThickness: 8,
   outdoorFloor: -2,             // balconies lie a little lower
   threshold: 3,                 // thickness of the floor strip under a door
-  wideDoor: 120,                // a door on hinges from this width on gets two leaves
+  wideDoor: 120,                // a door from this width on gets two leaves
   landing: 130,                 // depth of the floor in front of an outside door
   yardWall: 240,                // height of the wall around a courtyard, if the plan gives none
   aboveGate: 10,                // how much of that wall stays above a gate
@@ -257,7 +257,7 @@ function deriveDoor(plan: Plan, d: PlanDoor, seat: Seat, names: OpeningNames): D
   return {
     ...base, kind: d.kind, height: m(d.height),
     hinge: (d.hinge === 'from') === fromEnd ? 's0' : 's1', swingTo,
-    leaves: d.kind === 'swing' && seat.s1 - seat.s0 >= BUILD.wideDoor ? 2 : 1,
+    leaves: d.kind !== 'open' && seat.s1 - seat.s0 >= BUILD.wideDoor ? 2 : 1,
     exterior: seat.sideA === NOTHING || seat.sideB === NOTHING,
   };
 }

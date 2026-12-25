@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { homeOf } from '../plan/derive.ts';
 import { box, door, plan, randomHome, room } from '../plan/testing.ts';
 import { SAMPLES, openSample } from '../samples/index.ts';
-import { doorColliders } from './collision.ts';
+import { blocked, doorColliders } from './collision.ts';
 import { GROUND, WAYS, type WallPart } from './parts.ts';
 import { Shell, type SurfaceMeta } from './shell.ts';
 import { surfacesOf } from './surfaces.ts';
@@ -115,6 +115,23 @@ test('doors that are open stay open in every height, and a height that is no lon
   assert.ok(freed > 20 && freed < before, `${freed} of ${before}`);
   assert.deepEqual([...shell.surfaces.values()].flat().filter(m => !shell.meshes.has(m)), []);
   shell.dispose();
+});
+
+test('a narrow sliding door is pushed aside as a whole, stays between its walls, and lets people through', () => {
+  for (const width of [60, 75, 90, 119]) for (const hinge of ['from', 'to'] as const) for (const height of [whole, cut]) {
+    const home = homeOf(plan({ rooms: [room('a', box(0, 0, 400, 300)), room('b', box(0, 320, 400, 600))], doors: [door('d', [100, 310], [100 + width, 310], { kind: 'slide', hinge })] }));
+    const shell = at(new Shell(home), height), opening = home.doors[0], rig = shell.doors.get('d')!, where = `${width} cm, hinge at ${hinge}`;
+    const glass = (): number[] => { shell.group.updateMatrixWorld(true); const box = new THREE.Box3(); for (const m of seen(shell).filter(m => idOf(m) === 'd.glass')) box.expandByObject(m, true); return [box.min.x - 1, 1 + width / 100 - box.max.x]; };
+    assert.ok(glass().every(gap => gap > 0.05 && gap < 0.11), `shut, ${where}: ${glass()}`);
+    rig.target = 1;
+    while (shell.move(0.05).doors) assert.ok(glass().every(gap => gap > 0.05), `on the way, ${where}: ${glass()}`);
+    const [left, right] = glass(), away = hinge === 'from' ? right : left, near = hinge === 'from' ? left : right;
+    assert.ok(near < 0.11 && away > width / 100 - 0.14, `open, ${where}: ${left}, ${right}`);
+    // a walker is 46 cm wide
+    const free = (open: number) => !blocked(hinge === 'from' ? 1 + width / 100 - 0.23 : 1.23, 3.1, 0.23, doorColliders(opening, open));
+    assert.deepEqual([free(0), free(1)], [false, true], where);
+    shell.dispose();
+  }
 });
 
 test('a sliding door opens the half beyond its hinge, which is the half that the way for furniture is counted on', () => {

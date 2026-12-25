@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { Door, Window } from '../plan/home.ts';
 import { Quads, bodies, box, cyl, type Body } from './bodies.ts';
-import { DOOR_FRAME, angleOf, doorLeaves, leafDirection } from './doors.ts';
+import { DOOR_FRAME, angleOf, doorLeaves, leafDirection, slidingPanels } from './doors.ts';
 import { seenFrom } from './round.ts';
 
 /** Adds a mesh under the name of a surface. `fixed`: a small part with a material of its own, such as a handle, and its colour. */
@@ -33,21 +33,24 @@ export function buildDoor(door: Door, top: number, make: MakeMesh, parent: THREE
   ]), g);
 
   if (door.kind === 'slide') {
-    // two glass panels: the one on the side of the hinge stays, the other slides in front of it
-    const half = w / 2 - f + 0.03, post = 0.045, tall = whole ? h - f - 0.015 : top - 0.012, pane = tall - (whole ? 2 : 1) * post;
-    const panels = [0, 1].map(k => {
-      const panel = new THREE.Group();
-      panel.position.set(k === 0 ? -w / 2 + f + half / 2 : w / 2 - f - half / 2, 0.012, k === 0 ? 0.026 : -0.026);
+    // panels of glass. Two of them run one behind the other, the left one always on the same side
+    const shut = slidingPanels(door, 0), middle = (door.s0 + door.s1) / 2, post = 0.045, tall = whole ? h - f - 0.015 : top - 0.012, pane = tall - (whole ? 2 : 1) * post;
+    const panels = shut.map(([from, to], i) => {
+      const panel = new THREE.Group(), wide = to - from;
+      panel.position.set(0, 0.012, shut.length < 2 ? 0 : from < shut[1 - i][0] ? 0.026 : -0.026);
       g.add(panel);
       make(`${door.id}.frame`, bodies([
-        box(-half / 2 + post / 2, tall / 2, 0, post, tall, 0.04), box(half / 2 - post / 2, tall / 2, 0, post, tall, 0.04), box(0, post / 2, 0, half - 2 * post, post, 0.04),
-        ...(whole ? [box(0, tall - post / 2, 0, half - 2 * post, post, 0.04)] : []),
+        box(-wide / 2 + post / 2, tall / 2, 0, post, tall, 0.04), box(wide / 2 - post / 2, tall / 2, 0, post, tall, 0.04), box(0, post / 2, 0, wide - 2 * post, post, 0.04),
+        ...(whole ? [box(0, tall - post / 2, 0, wide - 2 * post, post, 0.04)] : []),
       ]), panel);
-      make(`${door.id}.glass`, bodies([box(0, post + pane / 2, 0, half - 2 * post, pane, 0.012)]), panel, { cast: false });
-      return panel;
+      make(`${door.id}.glass`, bodies([box(0, post + pane / 2, 0, wide - 2 * post, pane, 0.012)]), panel, { cast: false });
+      return { panel, wide };
     });
-    const [stays, slides] = door.hinge === 's0' ? panels : [panels[1], panels[0]], from = slides.position.x, by = stays.position.x - from;
-    return (open, off) => { slides.position.x = from + by * open; slides.visible = !off; };
+    return (open, off) => {
+      const now = slidingPanels(door, open);
+      panels.forEach(({ panel, wide }, i) => { const [from, to] = now[i]; panel.position.x = (from + to) / 2 - middle; panel.scale.x = (to - from) / wide; });
+      panels[panels.length - 1].panel.visible = !off;
+    };
   }
 
   const leaves = doorLeaves(door).map(leaf => {

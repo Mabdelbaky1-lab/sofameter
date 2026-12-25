@@ -6,6 +6,7 @@ import { shiftInside } from '../plan/follow.ts';
 import { footprint, roomOf, spaceOf, wallOf } from '../plan/settle.ts';
 import { catalogById, standOf } from '../furniture/catalog.ts';
 import { doorColliders, furnitureCollider, rectsOverlap, type Collider } from '../geometry/collision.ts';
+import { slidingPanels } from '../geometry/doors.ts';
 import { levels } from './file.ts';
 import { tidyItem, type FurnitureItem } from './types.ts';
 
@@ -205,11 +206,18 @@ export function doorNeeds(d: Door): Collider[] {
     const s = (s0 + s1) / 2, m = (d.faceA + d.faceB) / 2, along = (s1 - s0) / 2, deep = Math.abs(d.faceB - d.faceA) / 2 + reach;
     return { id: d.id, kind: 'door', cx: d.axis === 'x' ? s : m, cz: d.axis === 'x' ? m : s, hx: d.axis === 'x' ? along : deep, hz: d.axis === 'x' ? deep : along, angle: 0, y0: 0, y1: d.height };
   };
-  const free = d.kind === 'slide' ? (d.s0 * 3 + d.s1) / 4 : (d.s0 + d.s1) / 2;
+  const free = middleOfWay(d);
   return [...(d.kind === 'swing' ? [0.25, 0.5, 0.75, 1].flatMap(k => doorColliders(d, k)) : []), across(d.s0 + 0.05, d.s1 - 0.05, 0.25), across(free - PERSON / 2, free + PERSON / 2, 0.6)];
 }
 /** The room a person needs to go through a door, in metres. */
 const PERSON = 0.5;
+
+/** Where people go through a door, along the wall. An open sliding door leaves the part beside its panels. */
+function middleOfWay(d: Door): number {
+  if (d.kind !== 'slide') return (d.s0 + d.s1) / 2;
+  const [[from, to]] = slidingPanels(d, 1);
+  return d.hinge === 's0' ? (to + d.s1) / 2 : (d.s0 + from) / 2;
+}
 
 /** Everything a piece gets in the way of. An empty list means that it can stand there. */
 export const clashes = (item: FurnitureItem, items: readonly FurnitureItem[], home: Home): Clash[] => [...inTheWay(item, items, home)];

@@ -20,7 +20,7 @@ export interface DoorLeaf {
 
 const at = (door: Door, s: number, a: number): Vec2 => (door.axis === 'x' ? [s, a] : [a, s]);
 
-/** The leaves of a door on hinges: one, or two for wide doors. Sliding doors and open passages have none. */
+/** The leaves of a door on hinges: one, or two for wide doors. Sliding doors have panels, see slidingPanels(). */
 export function doorLeaves(door: Door): DoorLeaf[] {
   if (door.kind !== 'swing') return [];
   const face = door.swingTo > 0 ? door.faceB : door.faceA;
@@ -31,6 +31,19 @@ export function doorLeaves(door: Door): DoorLeaf[] {
     along: at(door, atStart ? 1 : -1, 0), into, width,
   });
   return door.leaves === 2 ? [leaf(true, free / 2 - 0.002), leaf(false, free / 2 - 0.002)] : [leaf(door.hinge === 's0', free)];
+}
+
+/** How far the two panels of a wide sliding door overlap when it is shut, and what is left of a narrow one that is pushed aside, in metres. */
+const OVERLAP = 0.06, PUSHED = 0.08;
+
+/** From where to where the panels of a sliding door reach along the wall when it is open by this much, the one at the hinge first. A wide door
+ *  has two: the first one stays, the other one goes in front of it. A narrow one is pushed together at the hinge, so that people get through. */
+export function slidingPanels(door: Door, open: number): [from: number, to: number][] {
+  const s0 = door.s0 + DOOR_FRAME, s1 = door.s1 - DOOR_FRAME, all = s1 - s0, isFirst = door.hinge === 's0';
+  const from = (gone: number, width: number): [number, number] => (isFirst ? [s0 + gone, s0 + gone + width] : [s1 - gone - width, s1 - gone]);
+  if (door.leaves === 1) return [from(0, all + (PUSHED - all) * open)];
+  const width = (all + OVERLAP) / 2;
+  return [from(0, width), from((all - width) * (1 - open), width)];
 }
 
 /** Rotation around the vertical axis that turns the x axis of an object into this direction on the plan. */

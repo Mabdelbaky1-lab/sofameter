@@ -20,7 +20,7 @@ import { explain } from '../plan/messages.ts';
 import { edgesOf, oppositeSide, outlineBounds } from '../plan/outline.ts';
 import { pickPlan, snapMove, snapRect, snapWall, wallSpot } from '../plan/snap.ts';
 import { dice, homeText, realHomes } from '../plan/testing.ts';
-import { freeSize, openingFor, typedSizes, typeSize, widenDoor } from '../plan/typed.ts';
+import { freeSize, openingFor, typedSizes, typeSize, usualClear, widenDoor } from '../plan/typed.ts';
 import { DOOR_KINDS, FIXTURE_KINDS, type Plan, type PlanDoor, type Point, type RoomUse } from '../plan/types.ts';
 import { LANGS, describe } from '../plan/words.ts';
 
@@ -227,7 +227,7 @@ test('every door and window has a name of its own, can be picked, moved and wide
     }
     for (const d of plan.doors) for (const more of [5, 15, 30, 80]) {
       // as wide as the opening is now with this kind of leaf, and a little more
-      const now = d.kind === 'open' ? width(d) : d.kind === 'slide' ? width(d) / 2 - 20 : width(d) - (width(d) < 120 ? 12 : 16), clear = Math.round(now) + more;
+      const clear = usualClear(d.kind, width(d)) + more;
       const edit = widenDoor(plan, d.id, clear), where = `${name}, ${d.id}, ${clear} cm clear`;
       if (!edit) { seen.full++; continue; }
       const wide = edit.plan.doors.find(o => o.id === d.id)!;

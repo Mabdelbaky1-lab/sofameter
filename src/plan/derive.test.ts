@@ -43,7 +43,7 @@ test('door directions: hinge and swing are read from the drawing', () => {
   const wrong = homeOf({ ...base, doors: [door('d', [500, 250], [600, 250], { opens: 'east' })] }).doorsById.get('d')!;
   assert.deepEqual([wrong.axis, wrong.swingTo, wrong.exterior], ['x', -1, true]);
   const leaves = (cm: number, more: object = {}) => homeOf({ ...base, doors: [door('d', [450, 250], [450 + cm, 250], more)] }).doorsById.get('d')!.leaves;
-  assert.deepEqual([leaves(119), leaves(120), leaves(150), leaves(150, { kind: 'slide' })], [1, 2, 2, 1]);
+  for (const kind of ['swing', 'slide']) assert.deepEqual([50, 119, 120, 150].map(cm => leaves(cm, { kind })), [1, 1, 2, 2], kind);
 });
 
 test('an L-shaped room', () => {

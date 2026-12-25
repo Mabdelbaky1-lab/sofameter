@@ -53,8 +53,8 @@ export function planDrawing(home: Home, design: Design | null, { lang, names = t
     out.push(rect(across(w, w.faceA, w.faceB), `fill="${look.paper}" stroke="${look.wall}"`), rect(across(w, mid - 0.02, mid + 0.02), `fill="none" stroke="${look.wall}"`));
   }
   for (const d of home.doors) {
-    const mid = (d.faceA + d.faceB) / 2, half = (d.s0 + d.s1) / 2;
-    if (d.kind === 'slide') out.push(rect(across({ ...d, s1: half + 0.03 }, mid, mid + 0.04), `fill="${look.paper}" stroke="${look.wall}"`), rect(across({ ...d, s0: half - 0.03 }, mid - 0.04, mid), `fill="${look.paper}" stroke="${look.wall}"`));
+    const mid = (d.faceA + d.faceB) / 2, half = (d.s0 + d.s1) / 2, panel = (s0: number, s1: number, at: number) => rect(across({ ...d, s0, s1 }, at, at + 0.04), `fill="${look.paper}" stroke="${look.wall}"`);
+    if (d.kind === 'slide') out.push(...(d.leaves === 2 ? [panel(d.s0, half + 0.03, mid), panel(half - 0.03, d.s1, mid - 0.04)] : [panel(d.s0, d.s1, mid - 0.02)]));
     for (const leaf of doorLeaves(d)) {
       const [hx, hy] = leaf.hinge, open = leafDirection(leaf, 1), r = leaf.width, turn = leaf.along[0] * leaf.into[1] - leaf.along[1] * leaf.into[0] > 0 ? 1 : 0;
       const from = [hx + leaf.along[0] * r, hy + leaf.along[1] * r], to = [hx + open[0] * r, hy + open[1] * r];

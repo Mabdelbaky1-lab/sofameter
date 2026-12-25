@@ -94,7 +94,7 @@ export interface Door {
   hinge: 's0' | 's1';
   /** Which way the leaf swings: 1 = towards larger coordinates (east or south), -1 = towards smaller ones. */
   swingTo: 1 | -1;
-  /** 2 for wide doors on hinges. */
+  /** 2 for wide doors, on hinges as well as sliding. */
   leaves: 1 | 2;
   /** Leads out of the home. */
   exterior: boolean;

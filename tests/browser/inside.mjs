@@ -14,6 +14,8 @@ export async function shootAtWalls() {
     ray.far = Infinity;
     return hit ? { id: hit.object.userData.id, distance: hit.distance } : null;
   };
+  /** The outside of the house also has no name of its own where a terrace or a yard lies before it. */
+  const isWall = got => !!got && /\.wall\.|^building\.outside/.test(got.id);
   const inside = (x, y) => h.rooms.some(r => r.rects.some(([a, b, c, d]) => x > a && x < c && y > b && y < d));
   const say = (what, where, got) => { if (wrong.length < 20) wrong.push(`${what} at ${where.map(v => Math.round(v * 100)).join(', ')}: ${got ? `${got.id} after ${Math.round(got.distance * 100)} cm` : 'nothing'}`); else wrong.length++; };
 
@@ -41,21 +43,21 @@ export async function shootAtWalls() {
   for (const o of plan.windows) for (const side of sides(o).slice(0, 1)) for (const t of [0.15, 0.35, 0.65, 0.85]) {
     const p = spot(o, t), from = [p[0] + side[0] * 0.5, p[1] + side[1] * 0.5], to = [-side[0], -side[1]];
     for (const height of [o.sill + 8, (o.sill + o.top) / 2 + 3, o.top - 8]) { const got = first(from, to, height / 100, 2); count.window++; if (!got || got.id.split('.')[0] !== o.id) say(`window ${o.id} at height ${height}`, from, got); }
-    for (const height of [o.sill - 8, o.top + 8].filter(v => v > 12)) { const got = first(from, to, height / 100, 2); count.window++; if (!got || !got.id.includes('.wall.')) say(`wall around window ${o.id} at height ${height}`, from, got); }
+    for (const height of [o.sill - 8, o.top + 8].filter(v => v > 12)) { const got = first(from, to, height / 100, 2); count.window++; if (!isWall(got)) say(`wall around window ${o.id} at height ${height}`, from, got); }
   }
   for (const open of [false, true]) {
     s.setDoors(open);
     await studio.settled();
     for (const o of plan.doors) for (const side of sides(o)) {
-      const passable = open || o.kind === 'open', name = `${passable ? 'open' : 'closed'} door`, free = [];
-      // one half of a sliding door stays shut, also when the door is open
-      for (const half of o.kind === 'slide' ? [[0.2, 0.3], [0.7, 0.8]] : [[0.4, 0.5, 0.6]]) for (const [i, t] of half.entries()) {
+      const passable = open || o.kind === 'open', name = `${passable ? 'open' : 'closed'} door`, free = [], width = Math.hypot(o.to[0] - o.from[0], o.to[1] - o.from[1]);
+      // one half of a wide sliding door stays shut, also when the door is open. Between two leaves there is a crack of 4 mm, right in the middle
+      for (const half of o.kind === 'slide' && width >= 120 ? [[0.2, 0.3], [0.7, 0.8]] : [[0.4, 0.49, 0.51, 0.6]]) for (const [i, t] of half.entries()) {
         const p = spot(o, t), from = [p[0] + side[0] * 0.5, p[1] + side[1] * 0.5], got = first(from, [-side[0], -side[1]], 1, 1);
         count[name]++;
         if (!i && !got) free.push(half);
         if (free.includes(half) ? got || !passable : got?.id.split('.')[0] !== o.id) say(`${name} ${o.id}`, from, got);
         const above = first(from, [-side[0], -side[1]], o.height / 100 + 0.1, 1);
-        if (o.height / 100 + 0.2 < h.structure.height && !(above && /\.wall\.|^building\.outside/.test(above.id))) say(`wall above door ${o.id}`, from, above);
+        if (o.height / 100 + 0.2 < h.structure.height && !isWall(above)) say(`wall above door ${o.id}`, from, above);
       }
       if (passable && free.length !== 1) say(`${name} ${o.id}, free halves: ${free.length}`, spot(o, 0.5), null);
     }
@@ -104,7 +106,7 @@ export async function pushWalker(tries, seed) {
   return { count: { steps, metres: Math.round(metres), rooms: rooms.size, closest: Math.round(closest * 1000) / 10 }, wrong };
 }
 
-/** Walks through every open door, there and back, between the furniture. A sliding door lets nobody through the half that stays shut. */
+/** Walks through every open door, there and back, between the furniture. A wide sliding door lets nobody through the half that stays shut. */
 export async function useDoors() {
   const { home, view } = window.planner, s = home.getState(), h = s.home, studio = view.studio, p = studio.player, wrong = [];
   let count = 0;
@@ -113,7 +115,7 @@ export async function useDoors() {
   const colliders = studio.colliders();
   for (const o of h.doors) for (const way of [1, -1]) {
     const low = Math.min(o.faceA, o.faceB), high = Math.max(o.faceA, o.faceB), [from, to] = way > 0 ? [low - 0.35, high + 0.3] : [high + 0.35, low - 0.3], quarter = (o.s1 - o.s0) / 4;
-    const passed = (o.kind === 'slide' ? [o.s0 + quarter, o.s1 - quarter] : [(o.s0 + o.s1) / 2]).filter(along => {
+    const passed = (o.kind === 'slide' && o.leaves === 2 ? [o.s0 + quarter, o.s1 - quarter] : [(o.s0 + o.s1) / 2]).filter(along => {
       [p.x, p.z] = o.axis === 'x' ? [along, from] : [from, along];
       p.yaw = o.axis === 'x' ? (way > 0 ? Math.PI : 0) : way > 0 ? -Math.PI / 2 : Math.PI / 2;
       p.key('KeyW', true);

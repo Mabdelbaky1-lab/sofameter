@@ -84,6 +84,17 @@ test('what is in the way is named', () => {
   assert.deepEqual(kinds(piece('wall-shelf', { position: [5, 1.4, 1.2] })), ['outside:'], 'a shelf cannot hang in the air');
 });
 
+test('the half of a sliding door that opens stays free, and a narrow one opens as a whole', () => {
+  const chair = (x: number) => piece('dining-chair', { position: [x, 0, 2.55], size: [0.45, 0.8, 0.4], rotationY: 180 });
+  /** What is said to a chair 25 to 65 cm in front of the door, on its left side and on its right side. */
+  const said = (width: number, hinge: 'from' | 'to') => {
+    const garden = homeOf(plan({ rooms: [room('living', box(0, 0, 500, 300), { use: 'living' })], doors: [door('d', [250 - width / 2, 300], [250 + width / 2, 300], { kind: 'slide', hinge })] }));
+    return [2.5 - width / 400, 2.5 + width / 400].map(x => clashes(chair(x), [], garden).map(c => c.kind).join());
+  };
+  assert.deepEqual([said(200, 'from'), said(200, 'to')], [['', 'door'], ['door', '']]);
+  assert.deepEqual([said(90, 'from'), said(90, 'to')], [['door', 'door'], ['door', 'door']]);
+});
+
 test('strays are the pieces in no room or in a wall', () => {
   const items = [piece('desk', { id: 'ok', position: [5, 0, 1] }), piece('desk', { id: 'gone', position: [20, 0, 1] }), piece('desk', { id: 'stuck', position: [3.2, 0, 2] }), piece('pendant', { id: 'lamp', position: [5, 2.7, 1] })];
   assert.deepEqual(strays(items, home), ['gone', 'stuck']);

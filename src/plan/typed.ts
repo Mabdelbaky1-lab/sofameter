@@ -5,6 +5,7 @@
 import type { DoorKind, Plan, PlanRoom } from './types.ts';
 import { LIMITS } from './types.ts';
 import { checkPlan, hasErrors } from './check.ts';
+import { BUILD } from './derive.ts';
 import { asDrawn, setDoor, type Edit } from './edit.ts';
 import { layoutOf, seatOpening } from './layout.ts';
 import { edgesOf, runsAlongX } from './outline.ts';
@@ -65,9 +66,20 @@ function marked(plan: Plan, room: string, side: number, typed: boolean): Plan {
   return { ...plan, rooms: plan.rooms.map(r => (r.id === room ? withMarks(r, [...(r.typed ?? []).filter(i => markOf(r.corners, i) !== markOf(r.corners, side)), ...(typed ? [side] : [])]) : r)) };
 }
 
-/** How wide the opening in the wall usually is for a clear way of so many centimetres: the guesses of src/fit/from-plan.ts, turned round. */
+/** What the frame, one leaf, and the frame, the overlap and the handles of a sliding door usually take from an opening, in centimetres. */
+const FRAME = 8, LEAF = 4, SLIDING = 20;
+
+/** The clear way that is counted on as long as nobody has measured a door. Of a wide sliding door only one half opens. */
+export function usualClear(kind: DoorKind, width: number): number {
+  const isWide = width >= BUILD.wideDoor;
+  return kind === 'open' ? width : kind === 'slide' ? Math.floor(width / (isWide ? 2 : 1)) - SLIDING : width - FRAME - LEAF * (isWide ? 2 : 1);
+}
+
+/** The same turned round: how wide an opening has to be for a clear way of so many centimetres. */
 export function openingFor(kind: DoorKind, clear: number): number {
-  return kind === 'open' ? clear : kind === 'slide' ? (clear + 20) * 2 : clear + (clear + 12 < 120 ? 12 : 16);
+  if (kind === 'open') return clear;
+  const narrow = clear + (kind === 'slide' ? SLIDING : FRAME + LEAF);
+  return narrow < BUILD.wideDoor ? narrow : kind === 'slide' ? narrow * 2 : narrow + LEAF;
 }
 
 /**

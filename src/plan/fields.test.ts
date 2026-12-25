@@ -6,9 +6,9 @@ import { setDoor } from './edit.ts';
 import { explain } from './messages.ts';
 import { readPlan } from './read.ts';
 import { box, dice, door, plan as draw, randomHome, room } from './testing.ts';
-import { openingFor, typedSizes, widenDoor } from './typed.ts';
+import { openingFor, typedSizes, usualClear, widenDoor } from './typed.ts';
 import type { Plan, PlanDoor } from './types.ts';
-import { LIMITS } from './types.ts';
+import { DOOR_KINDS, LIMITS } from './types.ts';
 
 const home = (more: Record<string, unknown> = {}, room: Record<string, unknown> = {}, door: Record<string, unknown> = {}) => ({
   format: 'home-plan', version: 1, name: '', ceiling: 270, walls: { outer: 20, inner: 10 },
@@ -76,9 +76,20 @@ test('a saved plan always opens: a wrong clear width or long size is left out wi
   assert.equal(readPlan(home({ checks: Array(40).fill(long) })).plan!.checks!.length, 40);
 });
 
+test('what is counted on when nobody has measured a door, and how wide its opening has to be for a clear way', () => {
+  const clear = { swing: [[90, 78], [119, 107], [120, 104], [150, 134]], slide: [[50, 30], [90, 70], [119, 99], [120, 40], [235, 97]], open: [[50, 50], [235, 235]] } as const;
+  const opening = { swing: [[91, 103], [107, 119], [108, 124]], slide: [[30, 50], [91, 111], [99, 119], [100, 240]], open: [[91, 91]] } as const;
+  for (const kind of DOOR_KINDS) {
+    for (const [width, cm] of clear[kind]) assert.equal(usualClear(kind, width), cm, `${kind}, ${width} cm wide`);
+    for (const [cm, width] of opening[kind]) assert.equal(openingFor(kind, cm), width, `${kind}, ${cm} cm clear`);
+    // it is just enough, and never less than a file may say
+    for (let cm = LIMITS.clearWidth[0]; cm <= 250; cm++) { const width = openingFor(kind, cm); assert.ok(usualClear(kind, width) === cm && usualClear(kind, width - 1) < cm, `${kind}, ${cm} cm`); }
+    for (let width = LIMITS.doorWidth[0]; width <= LIMITS.doorWidth[1]; width++) assert.ok(usualClear(kind, width) >= LIMITS.clearWidth[0], `${kind}, ${width} cm wide`);
+  }
+});
+
 test('a door that is wider than its opening: the opening grows around the same place, and only that', () => {
   const plan = read(home()), old = plan.doors[0];                                       // 95 cm wide, in a wall of 400 cm
-  assert.deepEqual([openingFor('swing', 91), openingFor('swing', 107), openingFor('swing', 108), openingFor('slide', 91), openingFor('open', 91)], [103, 119, 124, 222, 91]);
   const wide = widenDoor(plan, 'd', 97)!.plan;
   assert.deepEqual(wide.doors[0], { ...old, from: [0, 93], to: [0, 202], clearWidth: 97 });
   assert.deepEqual([wide.rooms, wide.doors[1]], [plan.rooms, plan.doors[1]]);

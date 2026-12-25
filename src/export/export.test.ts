@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { homeOf } from '../plan/derive.ts';
-import { fixture, randomHome, twoRooms } from '../plan/testing.ts';
+import { box, door, fixture, plan as planOf, randomHome, room, twoRooms } from '../plan/testing.ts';
 import { emptyDesign, type Design, type FurnitureItem } from '../design/types.ts';
 import { CATALOG } from '../furniture/catalog.ts';
 import { doorLeaves, leafDirection } from '../geometry/doors.ts';
@@ -52,6 +52,13 @@ test('a courtyard has its walls in the drawing, and every door that opens outwar
       const way = leafDirection(leaf, open), x = (leaf.hinge[0] + way[0] * leaf.width) * 100, y = (leaf.hinge[1] + way[1] * leaf.width) * 100;
       assert.ok(x > vx + 5 && x < vx + vw - 5 && y > vy + 5 && y < vy + vh - 5, `${id}: ${d.id} leaves the paper at ${x}, ${y}`);
     }
+  }
+});
+
+test('a wide sliding door is drawn as two panels, one behind the other, and a narrow one as a single one', () => {
+  for (const [width, panels] of [[240, [[100, 123], [217, 123]]], [90, [[100, 90]]]] as const) {
+    const svg = planDrawing(homeOf(planOf({ rooms: [room('a', box(0, 0, 400, 300))], doors: [door('d', [100, 300], [100 + width, 300], { kind: 'slide' })] })), null, { lang: 'en' });
+    assert.deepEqual([...svg.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="4" fill="#ffffff"/g)].map(m => [Number(m[1]), Number(m[2])]), panels, `${width} cm`);
   }
 });
 

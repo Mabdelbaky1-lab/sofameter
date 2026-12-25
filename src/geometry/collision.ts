@@ -2,7 +2,7 @@
 // so that walking can be tested without a browser.
 import type { Rect } from '../plan/types.ts';
 import type { Door, Home } from '../plan/home.ts';
-import { angleOf, doorLeaves, leafDirection } from './doors.ts';
+import { angleOf, doorLeaves, leafDirection, slidingPanels } from './doors.ts';
 import { SCREEN_HEIGHT, showerScreens } from './fixtures.ts';
 
 export interface Collider {
@@ -49,9 +49,7 @@ export function doorColliders(door: Door, open: number): Collider[] {
   const base = { id: door.id, kind: 'door' as const, y0: 0, y1: door.height, loose: door.kind === 'swing' && open > 0 };
   if (door.kind === 'open') return [];
   if (door.kind === 'slide') {
-    // the panel on the side of the hinge stays, the other slides in front of it
-    const middle = (door.faceA + door.faceB) / 2, half = door.width / 4;
-    const s = open < 0.5 ? (door.s0 + door.s1) / 2 : door.hinge === 's0' ? door.s0 + half : door.s1 - half, reach = open < 0.5 ? door.width / 2 : half + 0.03;
+    const middle = (door.faceA + door.faceB) / 2, [from, to] = open < 0.5 ? [door.s0, door.s1] : slidingPanels(door, 1)[0], s = (from + to) / 2, reach = (to - from) / 2;
     return [door.axis === 'x' ? { ...base, cx: s, cz: middle, hx: reach, hz: 0.04, angle: 0 } : { ...base, cx: middle, cz: s, hx: 0.04, hz: reach, angle: 0 }];
   }
   return doorLeaves(door).map(leaf => {
